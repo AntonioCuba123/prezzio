@@ -3,6 +3,7 @@ const fs = require('fs');
 const style = require('../style');
 const { USAGE } = require('./usage');
 const { fail, pct } = require('./util');
+const { optionHint, looksLikeOption } = require('./errors');
 
 function parseCommandLine() {
   const args = style.consume(process.argv.slice(2));
@@ -23,8 +24,8 @@ function parseCommandLine() {
     } else if (a === '-h' || a === '--help') {
       console.log(style.helpText(USAGE));
       process.exit(0);
-    } else if (a.startsWith('--')) {
-      fail(`Unknown option: ${a}`);
+    } else if (looksLikeOption(a)) {
+      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--no-color', '--color']) });
     } else {
       positional.push(a);
     }

@@ -1,12 +1,5 @@
 // Small helpers shared by every command: error exit, number formatting, argument checks.
-const style = require('../style');
-const { USAGE } = require('./usage');
-
-function fail(msg) {
-  if (msg) console.error(process.stderr.isTTY || style.colorFor(process.stderr) ? style.red(msg) : msg);
-  console.error(USAGE);
-  process.exit(1);
-}
+const { fail } = require('./errors');
 
 const money = x => (x < 0 ? '-' : '') + '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const int = x => Math.round(x).toLocaleString('en-US');
