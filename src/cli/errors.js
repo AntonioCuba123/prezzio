@@ -1,14 +1,14 @@
 // Where a command line error is reported: what failed, what to try, where the help is.
-// stdout stays empty and the exit code is 1. The whole help text is not dumped: it buried the message.
+// stdout stays empty and the exit code is 2 (bad usage, like grep or curl), so a script can tell it from a failure (1). The whole help text is not dumped: it buried the message.
 const style = require('../style');
 const { closest } = require('./suggest');
 
-// fail(message, { hint, program }): hint is one extra line ("Did you mean ...?"); program names the help command
-function fail(msg, { hint, program = 'abs' } = {}) {
+// fail(message, { hint, program }): hint is one extra line ("Did you mean ...?"); program names the help command; code is 2 unless the command itself failed
+function fail(msg, { hint, program = 'abs', code = 2 } = {}) {
   if (msg) console.error(style.colorFor(process.stderr) ? style.red(msg) : msg);
   if (hint) console.error(hint);
   console.error(`Run '${program} --help' for the options.`);
-  process.exit(1);
+  process.exit(code);
 }
 
 // "Did you mean --wtp?" for a mistyped word, or undefined when nothing is close

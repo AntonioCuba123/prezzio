@@ -14,11 +14,11 @@ assert.strictEqual(closest('--wtpp', ['--wtp', '--cost', '--seed']), '--wtp');
 assert.strictEqual(closest('--bogus', ['--wtp', '--cost', '--seed', '--runs']), null, 'a wrong guess is worse than none');
 assert.strictEqual(closest('zzzzzz', ['sweep', 'check']), null);
 
-// Every case: exit 1, nothing on stdout, the message on stderr, short, and the help is not dumped
+// Every case: exit 2, nothing on stdout, the message on stderr, short, and the help is not dumped
 function failsWith(file, args, expected, { notExpected = [], maxLines = 4 } = {}) {
   const r = run(file, args, { NO_COLOR: '1' });
   const label = `${file} ${args.join(' ')}`;
-  assert.strictEqual(r.status, 1, `${label}: exit code`);
+  assert.strictEqual(r.status, 2, `${label}: exit code`);
   assert.strictEqual(r.stdout, '', `${label}: stdout stays empty`);
   for (const text of expected) assert.ok(r.stderr.includes(text), `${label}: stderr has "${text}", got:\n${r.stderr}`);
   for (const text of notExpected) assert.ok(!r.stderr.includes(text), `${label}: stderr must not have "${text}"`);

@@ -36,7 +36,7 @@ JSON.parse(fromCfg.stdout);
 // --json cannot disagree with --format, in either order, in both programs
 function conflicts(file, args, format) {
   const r = run(file, args);
-  assert.strictEqual(r.status, 1, args.join(' '));
+  assert.strictEqual(r.status, 2, args.join(' '));
   assert.strictEqual(r.stdout, '', `${args.join(' ')}: nothing on stdout`);
   assert.ok(r.stderr.includes(`--json cannot be combined with --format ${format}`), `${args.join(' ')}: ${r.stderr}`);
 }

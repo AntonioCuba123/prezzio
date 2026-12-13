@@ -69,10 +69,10 @@ assert.deepStrictEqual(JSON.parse(run(['stress', ...flags, '--scenario', 'abs:fu
 // Mistakes stop with a message
 for (const bad of [['--scenario', 'nocolon'], ['--scenario', 'x:foo=+1'], ['--scenario', 'x:lgd=abc'], ['--scenario', 'x:'], ['--scenarios', 'nope']]) {
   const r = run(['stress', ...flags, ...bad]);
-  assert.strictEqual(r.status, 1, bad.join(' '));
+  assert.strictEqual(r.status, 2, bad.join(' '));
   assert.ok(r.stderr.length > 0);
 }
-assert.strictEqual(run([...flags, '--scenarios', 'adverse']).status, 1, '--scenarios only belongs to stress');
+assert.strictEqual(run([...flags, '--scenarios', 'adverse']).status, 2, '--scenarios only belongs to stress');
 // The plain sweep is untouched
 assert.ok(run(flags).stdout.includes('Best rate by profit: 23.0%'));
 

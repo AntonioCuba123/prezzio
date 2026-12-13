@@ -14,7 +14,7 @@ function runLesson(tool, args) {
     encoding: 'utf8',
     env: { ...process.env, ABS_NO_TIPS: '1' }
   });
-  if (r.status !== 0) fail(`practice: the lesson command failed (${show(tool, args)}): ${(r.stderr || '').split('\n')[0]}`);
+  if (r.status !== 0) fail(`practice: the lesson command failed (${show(tool, args)}): ${(r.stderr || '').split('\n')[0]}`, { code: 1 });
   return r.stdout.replace(/\n+$/, '');
 }
 
