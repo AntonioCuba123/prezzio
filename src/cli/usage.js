@@ -43,6 +43,8 @@ RUN AND OUTPUT
   --agents N                         agents per simulated cohort (default: 30; more agents = steadier results, slower)
   --config FILE.json                 read options (and market segments) from a JSON file; flags override it
   --format table|json|csv            output format (default: table)
+  --json                             same as --format json
+  -q, --quiet                        hide the "Tip:" lines on stderr (errors and warnings still print)
 
   --no-color                         plain text, no green (also: NO_COLOR=1; it is already plain when piped or with --format json/csv)
   --version                          print the version and exit

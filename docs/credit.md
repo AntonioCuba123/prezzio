@@ -43,7 +43,7 @@ With `npm link` you can type `abs-credit` directly.
 | Say how risky they are | `--pd 5 --pd-sigma 0.8` |
 | Turn adverse selection off or up | `--rho 0` / `--rho 0.8` |
 | Steadier results | `--runs 50 --agents 5000` |
-| Machine-readable output | `--format json` |
+| Machine-readable output | `--format json` (or `--json`) |
 
 Run `abs-credit --help` for every option and its default.
 
