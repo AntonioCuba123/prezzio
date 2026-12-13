@@ -1,8 +1,9 @@
 // Reads the command line (and --config) into { positional, opts, segments }. No validation of values here: see context.js.
 const fs = require('fs');
 const style = require('../style');
-const { USAGE } = require('./usage');
+const { showHelp, showVersion } = require('./help');
 const { fail, pct } = require('./util');
+const { optionHint, looksLikeOption } = require('./errors');
 
 function parseCommandLine() {
   const args = style.consume(process.argv.slice(2));
@@ -21,10 +22,11 @@ function parseCommandLine() {
     } else if (a === '--wtp-by-coverage') {
       opts['wtp-by-coverage'] = true;
     } else if (a === '-h' || a === '--help') {
-      console.log(style.helpText(USAGE));
-      process.exit(0);
-    } else if (a.startsWith('--')) {
-      fail(`Unknown option: ${a}`);
+      showHelp(positional[0]);
+    } else if (a === '--version') {
+      showVersion();
+    } else if (looksLikeOption(a)) {
+      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--version', '--no-color', '--color']) });
     } else {
       positional.push(a);
     }

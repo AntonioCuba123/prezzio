@@ -55,24 +55,35 @@ RUN AND OUTPUT
   --seed N              reproducible result
   --format table|json   output (default table)
 
-  --no-color            plain text, no green (also: NO_COLOR=1; already plain when piped or with --format json)`;
+  --no-color            plain text, no green (also: NO_COLOR=1; already plain when piped or with --format json)
+  --version             print the version and exit
 
-function fail(msg) { if (msg) console.error(style.colorFor(process.stderr) ? style.red(msg) : msg); console.error(USAGE); process.exit(1); }
+Guide: https://github.com/AntonioCuba123/prezzio/blob/main/docs/credit.md`;
+
+const { fail: failWith, suggestion, optionHint, looksLikeOption, looksLikeNumber } = require('./cli/errors');
+const { showVersion } = require('./cli/help');
+const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
 const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '-h' || a === '--help') { console.log(style.helpText(USAGE)); process.exit(0); }
+  if (a === '--version') showVersion();
   if (a === '--scenario') { if (args[i + 1] === undefined) fail('Missing value for --scenario'); (o.scenarioList = o.scenarioList || []).push(args[++i]); continue; }
   if (WITH_VALUE.has(a)) { if (args[i + 1] === undefined) fail(`Missing value for ${a}`); o[a.slice(2)] = args[++i]; }
-  else if (a.startsWith('--')) fail(`Unknown option: ${a}`);
+  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--no-color', '--color']) });
   else pos.push(a);
 }
+if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
 if (pos[0] === 'calibrate') { runCalibrate(); return; }
+if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.isFinite(Number(pos[0]))) {
+  if (looksLikeNumber(pos[0])) fail(`The minimum rate must be a plain number in % (got "${pos[0]}")`, { hint: 'Use a point for decimals, for example 15.5' });
+  fail(`Unknown command: ${pos[0]}`, { hint: suggestion(pos[0], ['stress', 'losses', 'calibrate'], true) });
+}
 const stress = pos[0] === 'stress', losses = pos[0] === 'losses';
 if (stress || losses) pos.shift();
-if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %');
+if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
 if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
 const n = (v, name) => { const x = Number(v); if (!Number.isFinite(x)) fail(`${name} must be a number`); return x; };
@@ -85,6 +96,7 @@ if (o.term !== undefined) opts.termMonths = n(o.term, '--term');
 if (o.funding !== undefined) opts.fundingCost = pct(o.funding, '--funding');
 if (o.opex !== undefined) opts.opexPerLoan = n(o.opex, '--opex');
 if (o.lgd !== undefined) opts.lgd = n(o.lgd, '--lgd');
+if (opts.lgd >= 10 && opts.lgd <= 100) fail(`invalid lgd: ${opts.lgd}. --lgd is a fraction from 0 to 1`, { hint: `Did you mean --lgd ${+(opts.lgd / 100).toFixed(4)}? (the other credit options are in percent)` });
 if (o.rmax !== undefined) { const p = o.rmax.trim().split(/[,\s]+/).map(x => Number(x) / 100); if (p.length !== 2) fail('--rmax needs MIN,MAX'); opts.rmaxRange = p; }
 if (o.pd !== undefined) opts.pdMedian = pct(o.pd, '--pd');
 if (o['pd-sigma'] !== undefined) opts.pdSigma = n(o['pd-sigma'], '--pd-sigma');

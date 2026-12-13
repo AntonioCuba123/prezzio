@@ -8,7 +8,7 @@ module.exports = function price(ctx, printers) {
   const tolerance = positional[1] !== undefined ? Number(positional[1]) : 15;
 
   if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(tolerance) || tolerance <= 0) {
-    fail();
+    fail(!Number.isFinite(price) || price <= 0 ? 'The price must be a number greater than 0' : 'The tolerance must be a number greater than 0');
   }
   const runs = opts.runs !== undefined ? num(opts.runs, '--runs', { integer: true }) : 1;
 
