@@ -32,6 +32,11 @@ function interactive(stream = process.stdout) {
   return !plain && (Boolean(stream && stream.isTTY) || forceOn || forceColorEnv);
 }
 
+// Draw ASCII boxes and meters: a terminal (or color forced) where color is allowed. Piped, json/csv, NO_COLOR and dumb terminals keep the plain text.
+function visual(stream = process.stdout) {
+  return interactive(stream) && colorFor(stream);
+}
+
 const ESC = '\x1b[';
 const sgr = (code, s) => `${ESC}${code}m${s}${ESC}0m`;
 const green = s => sgr('32', s);
@@ -96,4 +101,4 @@ function helpText(usage, stream = process.stdout) {
   return interactive(stream) ? banner(stream) + '\n\n' + usage : usage;
 }
 
-module.exports = { consume, setPlain, install, colorFor, interactive, banner, bannerText, helpText, paint, green, bold, dim, red, yellow };
+module.exports = { consume, setPlain, install, colorFor, interactive, visual, banner, bannerText, helpText, paint, green, bold, dim, red, yellow };

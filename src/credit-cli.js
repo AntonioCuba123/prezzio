@@ -64,6 +64,7 @@ Guide: https://github.com/AntonioCuba123/prezzio/blob/main/docs/credit.md`;
 
 const { fail: failWith, suggestion, optionHint, looksLikeOption, looksLikeNumber } = require('./cli/errors');
 const { showVersion } = require('./cli/help');
+const { rateBox } = require('./cli/verdict');
 const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
 const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs']);
@@ -141,6 +142,13 @@ if (o1.totalProfit !== undefined) console.log(`Total profit at that rate (market
 if (!res.profitable) console.log('WARNING: no rate in this range is profitable. Check funding cost, LGD, PD or the range.');
 if (res.optimumAtEdge) console.log('WARNING: the optimum is at the edge of the range' + (res.cappedAt ? ` (legal cap ${res.cappedAt * 100}%)` : ': widen the range') + '.');
 console.log('\nAssumptions, not measurements: tolerance to the rate, risk and the PD-vs-rate slope are inputs. Calibrate with your real portfolio.');
+if (style.visual()) {
+  const warnings = [];
+  if (!res.profitable) warnings.push('No rate in this range is profitable.');
+  if (res.optimumAtEdge) warnings.push('The optimum is at the edge of the range: widen it.');
+  console.log('');
+  rateBox({ rate: o1.rate, columns: process.stdout.columns, takeUp: o1.takeUp, avgPd: o1.avgPd, profit: o1.profitPerApplicant, total: o1.totalProfit, warnings }).forEach(l => console.log(l));
+}
 
 // ---- abs-credit stress ---------------------------------------------------------------------------------
 function parseScenario(text) {
