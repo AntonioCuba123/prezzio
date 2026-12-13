@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added (repeat business)
+- **`abs-credit` and `abs-credit stress` can count the borrowers who come back.** `--repeat-prob N` (0 to 1) is the share of those who finish the term without default who borrow again, `--cycles N` the loans counted per borrower (the first included), `--opex-repeat N` the cost of a repeat loan and `--repeat-discount N` the points of rate taken off it. Cycle k weighs (survival x repeat-prob)^(k-1). The JSON gains `loansPerApplicant` and `loansPerBorrower` only when it is on, and `volumePerApplicant` then counts every loan. `abs-credit losses` refuses the options (it does not model repeat business). The engine takes `repeatProb`, `repeatCycles`, `repeatOpex` and `repeatDiscount`.
+- Results are identical when it is off: six representative commands (sweep, json, stress, losses, cap and max-pd) match `main` byte for byte with a fixed seed, and only the `--help` text changes. `test/credit-repeat.test.js` covers it, pins the numbers of `docs/credit.md` and checks one applicant by hand.
+
 ### Changed (exit codes)
 - **A command line error now exits with 2 instead of 1**, in `abs` and `abs-credit`: an unknown command or option, a missing or invalid value, an unreadable input file. 0 is success, 2 is bad usage (like `grep` or `curl`), and 1 is kept for a command that ran and failed (for example a lesson of `abs practice` whose command failed). A script that tested for exactly 1 must test for non-zero or 2. Nothing else changes: stdout stays empty on an error and the messages are the same. `test/cli-errors.test.js` and the other tests that checked the error code now check 2.
 

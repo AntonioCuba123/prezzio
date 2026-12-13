@@ -43,9 +43,32 @@ With `npm link` you can type `abs-credit` directly.
 | Say how risky they are | `--pd 5 --pd-sigma 0.8` |
 | Turn adverse selection off or up | `--rho 0` / `--rho 0.8` |
 | Steadier results | `--runs 50 --agents 5000` |
+| Count the borrowers who come back | `--repeat-prob 0.7 --cycles 4` (see "Repeat business" below) |
 | Machine-readable output | `--format json` (or `--json`) |
 
 Run `abs-credit --help` for every option and its default.
+
+## Repeat business: the borrower who comes back
+
+A short loan is often worth more as the first of several. By default every loan stands alone. With `--repeat-prob` the sweep counts the loans that come after: whoever finishes the term **without default** borrows again with that probability, up to `--cycles` loans in all (the first included). Cycle *k* weighs `(survival x repeat-prob)^(k-1)`, where *survival* is the probability of finishing the term without default at that rate, so riskier borrowers weigh less in the later cycles.
+
+```bash
+node src/credit-cli.js 20 200 --step 5 --amount 1000 --term 3 --funding 12 --opex 20 --lgd 0.7 --pd 8 --rho 0.6 --rmax 40,200 --agents 1000 --runs 10 --seed 1 --repeat-prob 0.7 --cycles 4 --opex-repeat 5
+```
+
+```
+Repeat business counted: 4 loans at most per borrower, 70% of those who finish the term borrow again. Profit is per applicant over all their loans, not discounted in time.
+Best rate by profit: 100.0% -> 132.82 per applicant, take-up 62.5%, avg PD of booked loans 27.3%, 2.32 loans per borrower
+```
+
+| Option | What it does |
+|---|---|
+| `--repeat-prob N` | 0 to 1, a fraction like `--lgd`. 0 (the default) switches the whole feature off: the results are identical to a run without it |
+| `--cycles N` | Loans counted per borrower, the first included (default 1). Needs `--repeat-prob` |
+| `--opex-repeat N` | Cost of a repeat loan (default: `--opex`). Often lower: the identity and the score already exist |
+| `--repeat-discount N` | Points of annual rate taken off a repeat loan, in percent (default 0) |
+
+What to read from it: with a single loan the same example earns 48.47 per applicant; counting the repeat loans it earns 132.82. Note that `--repeat-prob` is **one number you assume**: it does not depend on the rate or on how the first loan went, so a repeat discount only pays if it raises that probability, and the model cannot tell you whether it does. Measure it from your own renewals. Profit is not discounted in time, the risk of a borrower does not change between loans, and `abs-credit losses` does not model repeat business (it refuses the options).
 
 ## From Node.js
 
@@ -141,6 +164,7 @@ On that file it prints, among other things:
 | Risk and tolerance go together (`--rho`) | Whether default is higher among those who accepted your highest rates |
 | Default rises with the rate (`--pd-sensitivity`) | Default by rate bucket, controlling for score: this slope moves the optimum the most and a single snapshot of the portfolio cannot measure it |
 | Loss given default (`--lgd`) | Recoveries on defaulted loans |
+| Share of borrowers who come back (`--repeat-prob`) | The renewals of your last cohorts: of those who finished the term without default, how many borrowed again and how soon |
 | Defaults move together (`--default-corr`, only in `losses`) | The default history of cohorts across years: how much the default rate swings from one year to the next |
 
 ## What it does not do
