@@ -44,7 +44,7 @@ assert.strictEqual(run('cli.js', ['help', 'survey']).status, 0);
 
 // a mistyped command in help
 const typo = run('cli.js', ['help', 'swep']);
-assert.strictEqual(typo.status, 1);
+assert.strictEqual(typo.status, 2);
 assert.ok(typo.stderr.includes("Did you mean 'sweep'?"));
 assert.strictEqual(typo.stdout, '');
 

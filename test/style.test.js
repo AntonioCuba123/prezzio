@@ -46,7 +46,7 @@ assert.ok(!csv.stdout.includes(ESC), 'csv is never colored');
 
 // Errors keep their exit code and message
 const bad = run(cli, ['--bogus'], { FORCE_COLOR: '1' });
-assert.strictEqual(bad.status, 1);
+assert.strictEqual(bad.status, 2);
 assert.ok(bad.stderr.includes('Unknown option: --bogus'));
 
 // The help is organized in sections, and every option is still documented

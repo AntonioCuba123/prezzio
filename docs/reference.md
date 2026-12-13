@@ -22,7 +22,7 @@ node src/cli.js sweep 20 100 --cost 20 --format csv  # machine-readable output (
 
 (With `npm link` you can use `abs 49` directly.)
 
-Help is built in: `abs` alone shows a short guide, `abs --help` lists every option, `abs help sweep` (or `abs sweep --help`) shows only what one command uses, and `abs --version` prints the version. A mistyped command or option is reported in a few lines with the closest match (`Unknown option: --wtpp`, `Did you mean --wtp?`); the exit code is 1 and nothing goes to stdout. `abs-credit` behaves the same way.
+Help is built in: `abs` alone shows a short guide, `abs --help` lists every option, `abs help sweep` (or `abs sweep --help`) shows only what one command uses, and `abs --version` prints the version. A mistyped command or option is reported in a few lines with the closest match (`Unknown option: --wtpp`, `Did you mean --wtp?`); the exit code is 2 (bad usage; 0 is success) and nothing goes to stdout. `abs-credit` behaves the same way.
 
 Example (`--seed 8`; without `--seed` the result varies on every run):
 

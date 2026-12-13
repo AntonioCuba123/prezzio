@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed (exit codes)
+- **A command line error now exits with 2 instead of 1**, in `abs` and `abs-credit`: an unknown command or option, a missing or invalid value, an unreadable input file. 0 is success, 2 is bad usage (like `grep` or `curl`), and 1 is kept for a command that ran and failed (for example a lesson of `abs practice` whose command failed). A script that tested for exactly 1 must test for non-zero or 2. Nothing else changes: stdout stays empty on an error and the messages are the same. `test/cli-errors.test.js` and the other tests that checked the error code now check 2.
+
 ### Added (CLI result boxes)
 - **A result box at the end of `abs <price>` and `abs-credit`, on a terminal only.** One price shows who buys, maybe and does not buy as meters, the PMF score and the profit per potential customer; many runs show the mean PMF and the P10-P90 of profit or revenue; `abs-credit` shows the best rate with its take-up meter, the average PD of the booked loans and the profit per applicant. Pure ASCII, at most 64 columns, and every figure comes from the text printed just above. When the price is below the cost or the optimum is at the edge of the range the box says so with `[!]`.
 - Drawn only when a person is looking and color is allowed (a terminal, or `--color`/`FORCE_COLOR`). Piped output, `--json`, csv, `NO_COLOR`, `--no-color` and `TERM=dumb` are byte-for-byte what they were: the 12 representative commands match the previous version except the two `--help` texts. `test/cli-ascii.test.js` covers it.

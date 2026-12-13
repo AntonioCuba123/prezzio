@@ -63,11 +63,11 @@ assert.ok(out(L(8), L(8).tryIt[0].cmd).includes('Consistent'));
 assert.ok(out(L(8), L(8).cmd).includes('Mismatch'));
 
 // ---- Safety of the command ----
-assert.strictEqual(run('cli.js', ['practice', '0']).status, 1);
-assert.strictEqual(run('cli.js', ['practice', '9']).status, 1);
-assert.strictEqual(run('cli.js', ['practice', 'x']).status, 1);
-assert.strictEqual(run('cli.js', ['practice', '1', '2']).status, 1);
-assert.strictEqual(run('cli.js', ['practice', '--format', 'json']).status, 1, 'practice is for people');
+assert.strictEqual(run('cli.js', ['practice', '0']).status, 2);
+assert.strictEqual(run('cli.js', ['practice', '9']).status, 2);
+assert.strictEqual(run('cli.js', ['practice', 'x']).status, 2);
+assert.strictEqual(run('cli.js', ['practice', '1', '2']).status, 2);
+assert.strictEqual(run('cli.js', ['practice', '--format', 'json']).status, 2, 'practice is for people');
 // Piped output has no escape codes; forced color is green; the lesson text and the command output both get painted
 assert.ok(!run('cli.js', ['practice', '2']).stdout.includes('\x1b['));
 const colored = run('cli.js', ['practice', '2'], { FORCE_COLOR: '1' }).stdout;
