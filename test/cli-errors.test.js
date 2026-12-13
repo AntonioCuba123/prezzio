@@ -34,7 +34,7 @@ failsWith('cli.js', ['zzzzzz', '3', '10'], ['Unknown command: zzzzzz'], { notExp
 failsWith('cli.js', ['sweep', '3', '10', '--wtpp', '3,8'], ['Unknown option: --wtpp', 'Did you mean --wtp?']);
 failsWith('cli.js', ['--bogus'], ['Unknown option: --bogus'], { notExpected: ['Did you mean'] });
 failsWith('cli.js', ['sweep', '3', '10', '--wtp=3,8'], ['Unknown option: --wtp=3,8', 'Write the value after a space: --wtp 3,8']);
-failsWith('cli.js', ['-q', '5'], ['Unknown option: -q']);
+failsWith('cli.js', ['-x', '5'], ['Unknown option: -x']);
 // abs: missing and invalid values keep their own message
 failsWith('cli.js', ['sweep'], ['sweep needs <min> and <max>']);
 failsWith('cli.js', ['--seed', '1'], ['Give a price or a command', 'abs sweep 20 100']);

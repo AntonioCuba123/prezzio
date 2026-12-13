@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added (CLI flags)
+- **`--json`** is `--format json`, in `abs` and `abs-credit`: same stdout, same stderr, never colored. It cannot be combined with another `--format` (`--json cannot be combined with --format csv`), in either order; a `--config` file that sets a format loses to it like to any flag.
+- **`-q` / `--quiet`** hides the `Tip:` line that goes to stderr, for one run (`ABS_NO_TIPS=1` did it for the environment). Data, warnings and errors are never hidden: the best price at the edge of the range and "the price is below the cost" still print. `abs-credit` accepts `-q` so one script can call both tools; it prints no tips, so it changes nothing there.
+- Results are identical: the output of 12 representative commands (stdout, stderr and exit code) matches the previous version byte for byte, except the two `--help` texts. `test/cli-flags.test.js` covers it.
+
 ### Changed (CLI errors and help)
 - **Errors are short and say what to try.** A command line error used to print the message and then the whole help (80 lines), and a mistyped command such as `abs swep 3 10` printed the help with no message at all. Now `abs` and `abs-credit` print what failed, one hint line and a pointer to `--help`: `Unknown command: swep` / `Did you mean 'sweep'?`, `Unknown option: --wtpp` / `Did you mean --wtp?`, `--flag=value` gets "write the value after a space", and `abs-credit --lgd 60` says `--lgd` is a fraction and suggests `0.6` (only from 10 up: `--lgd 1.5` or `5` could be a mistyped fraction, so they keep the engine's message). A badly written number such as `49,5`, `1,000`, `$49` or `S/49` is reported as a price problem with a hint, not as an unknown command; a word that starts with a letter (`sweep2`) is still a command. Nothing is guessed when no word is close. The exit code stays 1 and stdout stays empty. The error is red only when stderr allows color (it ignored `NO_COLOR` on a terminal before).
 - **`abs --version`, `abs help [command]` and a short guide for a bare `abs`.** `abs help sweep` (or `abs sweep --help`) shows only the usage, examples and options of that command, derived from the same help text. `abs` and `abs-credit` with no arguments print a short guide and exit 0 instead of an error. `abs-credit` also gets `--version` and `help`.

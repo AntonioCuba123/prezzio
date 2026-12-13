@@ -1,7 +1,7 @@
 // One line on stderr (stdout and json/csv data stay untouched): what to verify with real people.
 module.exports = function verifyTip(ctx) {
   const { wtpRange, wtpInfo, wtpDistribution, positional, opts, segments } = ctx;
-  if (positional[0] === 'check' || positional[0] === 'survey' || positional[0] === 'learn' || positional[0] === 'practice' || process.env.ABS_NO_TIPS) return;
+  if (positional[0] === 'check' || positional[0] === 'survey' || positional[0] === 'learn' || positional[0] === 'practice' || process.env.ABS_NO_TIPS || opts.quiet) return;
   if (wtpInfo) {
     console.error('Tip: this market comes from survey answers; after a real run, `abs check <price> --buyers N --total M` tells you whether people behaved like the survey said.');
   } else if (!wtpRange && !segments && !wtpDistribution && !opts['wtp-grid']) {

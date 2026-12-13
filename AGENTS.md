@@ -14,7 +14,7 @@ Use them: they require the assumptions and echo them back. Setup in `docs/agents
 
 ## If you only have a terminal
 
-Run from the repo root (Node 14+, no install). Add `--format json` and read stdout (the "Tip" line goes to stderr).
+Run from the repo root (Node 14+, no install). Add `--format json` (or `--json`) and read stdout (the "Tip" line goes to stderr; `-q` hides it).
 
 ```bash
 # one price (WTP range 3-8): share who buy

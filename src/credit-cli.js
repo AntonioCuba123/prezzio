@@ -54,6 +54,8 @@ RUN AND OUTPUT
   --runs N              independent pools to average (default 20)
   --seed N              reproducible result
   --format table|json   output (default table)
+  --json                same as --format json
+  -q, --quiet           accepted so a script can use it with abs; abs-credit prints no tips
 
   --no-color            plain text, no green (also: NO_COLOR=1; already plain when piped or with --format json)
   --version             print the version and exit
@@ -66,14 +68,21 @@ const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
 const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
+let jsonFlag = false; // --json is --format json
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '-h' || a === '--help') { console.log(style.helpText(USAGE)); process.exit(0); }
   if (a === '--version') showVersion();
+  if (a === '--json') { jsonFlag = true; continue; }
+  if (a === '-q' || a === '--quiet') continue; // abs-credit prints no tips: accepted so one script can call both tools
   if (a === '--scenario') { if (args[i + 1] === undefined) fail('Missing value for --scenario'); (o.scenarioList = o.scenarioList || []).push(args[++i]); continue; }
   if (WITH_VALUE.has(a)) { if (args[i + 1] === undefined) fail(`Missing value for ${a}`); o[a.slice(2)] = args[++i]; }
-  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--no-color', '--color']) });
+  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--json', '--quiet', '--no-color', '--color']) });
   else pos.push(a);
+}
+if (jsonFlag) {
+  if (o.format !== undefined && o.format !== 'json') fail(`--json cannot be combined with --format ${o.format}`);
+  o.format = 'json';
 }
 if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
 if (pos[0] === 'calibrate') { runCalibrate(); return; }

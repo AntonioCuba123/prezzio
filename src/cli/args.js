@@ -9,6 +9,7 @@ function parseCommandLine() {
   const args = style.consume(process.argv.slice(2));
   const positional = [];
   const opts = {};
+  let jsonFlag = false; // --json is --format json: an explicit --format wins the --config file, but the two cannot disagree
   const WITH_VALUE = new Set(['--features', '--seed', '--wtp', '--cost', '--step', '--runs', '--wtp-file', '--wtp-col', '--format', '--fixed-cost', '--market-size', '--agents', '--distribution', '--config', '--wtp-grid', '--buyers', '--total', '--survey', '--switching-cost', '--incumbent-share', '--incumbent-price', '--feature-weights', '--must-have', '--tolerance-pct', '--churn', '--horizon', '--discount', '--cac', '--observed', '--prior-sd', '--visitors', '--strategies', '--epsilon', '--test-share']);
 
   for (let i = 0; i < args.length; i++) {
@@ -25,13 +26,22 @@ function parseCommandLine() {
       showHelp(positional[0]);
     } else if (a === '--version') {
       showVersion();
+    } else if (a === '--json') {
+      jsonFlag = true;
+    } else if (a === '-q' || a === '--quiet') {
+      opts.quiet = true;
     } else if (looksLikeOption(a)) {
-      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--version', '--no-color', '--color']) });
+      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--version', '--json', '--quiet', '--no-color', '--color']) });
     } else {
       positional.push(a);
     }
   }
 
+
+  if (jsonFlag) {
+    if (opts.format !== undefined && opts.format !== 'json') fail(`--json cannot be combined with --format ${opts.format}`);
+    opts.format = 'json';
+  }
 
   // ---- --config: a JSON file with the same options; explicit flags win -----------------
   let segments;
