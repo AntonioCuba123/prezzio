@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added (CLI result boxes)
+- **A result box at the end of `abs <price>` and `abs-credit`, on a terminal only.** One price shows who buys, maybe and does not buy as meters, the PMF score and the profit per potential customer; many runs show the mean PMF and the P10-P90 of profit or revenue; `abs-credit` shows the best rate with its take-up meter, the average PD of the booked loans and the profit per applicant. Pure ASCII, at most 64 columns, and every figure comes from the text printed just above. When the price is below the cost or the optimum is at the edge of the range the box says so with `[!]`.
+- Drawn only when a person is looking and color is allowed (a terminal, or `--color`/`FORCE_COLOR`). Piped output, `--json`, csv, `NO_COLOR`, `--no-color` and `TERM=dumb` are byte-for-byte what they were: the 12 representative commands match the previous version except the two `--help` texts. `test/cli-ascii.test.js` covers it.
+
 ### Added (CLI flags)
 - **`--json`** is `--format json`, in `abs` and `abs-credit`: same stdout, same stderr, never colored. It cannot be combined with another `--format` (`--json cannot be combined with --format csv`), in either order; a `--config` file that sets a format loses to it like to any flag.
 - **`-q` / `--quiet`** hides the `Tip:` line that goes to stderr, for one run (`ABS_NO_TIPS=1` did it for the environment). Data, warnings and errors are never hidden: the best price at the edge of the range and "the price is below the cost" still print. `abs-credit` accepts `-q` so one script can call both tools; it prints no tips, so it changes nothing there.

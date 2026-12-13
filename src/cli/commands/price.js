@@ -1,6 +1,8 @@
 // abs <price>: evaluate one price
 const { quickValidate, runMonteCarlo } = require('../../simulation');
 const { fail, money, int, num, band, pct } = require('../util');
+const style = require('../../style');
+const verdict = require('../verdict');
 
 module.exports = function price(ctx, printers) {
   const { features, wtpRange, unitCost, fixedCost, horizon, marketOpts, hasSwitching, numAgents, marketSize, hasNet, lifeLines, wtpSamples, wtpInfo, wtpSmoothing, printWtpInfo, seed, format, machine, csvCell, wtpDistribution, persona, switchingLine, switchingNote, wtpLabel, segmentLine, breakEvenLine, positional, opts, segments } = ctx;
@@ -53,6 +55,11 @@ module.exports = function price(ctx, printers) {
       console.log(seed !== undefined
         ? `(Base seed ${seed}: the result is reproducible)`
         : '(Stochastic result: varies between runs; use --seed N to fix it)');
+      if (style.visual()) {
+        const hasCost = unitCost !== undefined, m = hasCost ? mc.expectedProfit : mc.expectedRevenue;
+        console.log('');
+        verdict.priceRunsBox({ price, columns: process.stdout.columns, runs, agents: mc.numAgents, pmf: mc.pmfScore.mean, valueLabel: hasCost ? 'Profit' : 'Revenue', value: m.mean, low: m.p10, high: m.p90, belowCost: hasCost && price < unitCost, money }).forEach(l => console.log(l));
+      }
     }
     return;
   }
@@ -108,4 +115,8 @@ if (r.segmentBreakdown) { console.log('By segment:'); r.segmentBreakdown.forEach
   console.log(seed !== undefined
     ? `(Seed ${seed}: the result is reproducible)`
     : '(Stochastic result: varies between runs; use --seed N to fix it)');
+  if (style.visual()) {
+    console.log('');
+    verdict.priceBox({ price, columns: process.stdout.columns, buy: r.buyCount, maybe: r.maybeCount, noBuy: r.noBuyCount, total: r.totalAgents, pmf: r.pmfScore, profit: unitCost !== undefined ? r.expectedProfit : undefined, revenue: r.expectedRevenue, margin: price - (unitCost ?? 0), money }).forEach(l => console.log(l));
+  }
 };
