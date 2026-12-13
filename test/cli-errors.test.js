@@ -42,9 +42,25 @@ failsWith('cli.js', ['5', '--wtp', '8,3'], ['--wtp must be MIN,MAX']);
 failsWith('cli.js', ['-5'], ['The price must be a number greater than 0']);
 failsWith('cli.js', ['5', '0'], ['The tolerance must be a number greater than 0']);
 
+// abs: a badly written price is a price problem, not an unknown command
+for (const bad of ['49,5', '1,000', '$49', 'S/49', '49abc', '.5.5']) {
+  failsWith('cli.js', [bad, '--cost', '2'], [`The price must be a number greater than 0 (got "${bad}")`, 'plain number'], { notExpected: ['Unknown command'] });
+}
+// ... while a word that starts with a letter is still a command, even with a digit in it
+failsWith('cli.js', ['sweep2', '3', '10'], ['Unknown command: sweep2', "Did you mean 'sweep'?"]);
+// ... and well written prices, including a negative number, keep their own messages and results
+assert.strictEqual(run('cli.js', ['49.5', '--wtp', '30,80', '--seed', '1', '--format', 'json']).status, 0);
+failsWith('cli.js', ['-5'], ['The price must be a number greater than 0'], { notExpected: ['got "'] });
+
 // abs-credit: the same behavior, its own help command, and the percent / fraction trap of --lgd
 failsWith('credit-cli.js', ['15', '70', '--lgd', '60'], ['invalid lgd: 60', 'Did you mean --lgd 0.6?', "Run 'abs-credit --help'"]);
-failsWith('credit-cli.js', ['15', '70', '--lgdd', '0.6'], ['Unknown option: --lgdd', 'Did you mean --lgd?']);
+failsWith('credit-cli.js', ['15', '70', '--lgd', '10'], ['invalid lgd: 10', 'Did you mean --lgd 0.1?']);
+failsWith('credit-cli.js', ['15', '70', '--lgd', '100'], ['invalid lgd: 100', 'Did you mean --lgd 1?']);
+// a value that could be a mistyped fraction is not guessed: 1.5 or 5 would turn into 0.015 or 0.05
+for (const v of ['1.5', '5', '9.9']) failsWith('credit-cli.js', ['15', '70', '--lgd', v], [`invalid lgd: ${v}`], { notExpected: ['Did you mean'] });
+failsWith('credit-cli.js', ['15', '70', '--lgd', '250'], ['invalid lgd: 250'], { notExpected: ['Did you mean'] });
+failsWith('credit-cli.js', ['15,5', '70'], ['The minimum rate must be a plain number in % (got "15,5")', 'Use a point for decimals'], { notExpected: ['Unknown command'] });
+failsWith('credit-cli.js', ['--lgdd', '0.6'].concat(['15', '70']), ['Unknown option: --lgdd', 'Did you mean --lgd?']);
 failsWith('credit-cli.js', ['strees', '15', '70'], ['Unknown command: strees', "Did you mean 'stress'?"]);
 failsWith('credit-cli.js', ['15'], ['Give the minimum and maximum annual rate', 'abs-credit 15 70']);
 

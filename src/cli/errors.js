@@ -27,4 +27,8 @@ function optionHint(flag, known) {
 // A word that starts with a dash and a letter is an option; "-5" is still a number
 const looksLikeOption = a => a.startsWith('--') || /^-[A-Za-z]/.test(a);
 
-module.exports = { fail, suggestion, optionHint, looksLikeOption };
+// A badly written number ("49,5", "1,000", "$49", "S/49", "49abc"), not a mistyped command: it starts with a digit,
+// or with a currency sign and then a digit. A word that starts with a letter ("sweep2") is still a command.
+const looksLikeNumber = w => /^(?:S\/)?[^A-Za-z]*\d/.test(w);
+
+module.exports = { fail, suggestion, optionHint, looksLikeOption, looksLikeNumber };

@@ -60,7 +60,7 @@ RUN AND OUTPUT
 
 Guide: https://github.com/AntonioCuba123/prezzio/blob/main/docs/credit.md`;
 
-const { fail: failWith, suggestion, optionHint, looksLikeOption } = require('./cli/errors');
+const { fail: failWith, suggestion, optionHint, looksLikeOption, looksLikeNumber } = require('./cli/errors');
 const { showVersion } = require('./cli/help');
 const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
@@ -78,6 +78,7 @@ for (let i = 0; i < args.length; i++) {
 if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
 if (pos[0] === 'calibrate') { runCalibrate(); return; }
 if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.isFinite(Number(pos[0]))) {
+  if (looksLikeNumber(pos[0])) fail(`The minimum rate must be a plain number in % (got "${pos[0]}")`, { hint: 'Use a point for decimals, for example 15.5' });
   fail(`Unknown command: ${pos[0]}`, { hint: suggestion(pos[0], ['stress', 'losses', 'calibrate'], true) });
 }
 const stress = pos[0] === 'stress', losses = pos[0] === 'losses';
@@ -95,7 +96,7 @@ if (o.term !== undefined) opts.termMonths = n(o.term, '--term');
 if (o.funding !== undefined) opts.fundingCost = pct(o.funding, '--funding');
 if (o.opex !== undefined) opts.opexPerLoan = n(o.opex, '--opex');
 if (o.lgd !== undefined) opts.lgd = n(o.lgd, '--lgd');
-if (opts.lgd > 1 && opts.lgd <= 100) fail(`invalid lgd: ${opts.lgd}. --lgd is a fraction from 0 to 1`, { hint: `Did you mean --lgd ${+(opts.lgd / 100).toFixed(4)}? (the other credit options are in percent)` });
+if (opts.lgd >= 10 && opts.lgd <= 100) fail(`invalid lgd: ${opts.lgd}. --lgd is a fraction from 0 to 1`, { hint: `Did you mean --lgd ${+(opts.lgd / 100).toFixed(4)}? (the other credit options are in percent)` });
 if (o.rmax !== undefined) { const p = o.rmax.trim().split(/[,\s]+/).map(x => Number(x) / 100); if (p.length !== 2) fail('--rmax needs MIN,MAX'); opts.rmaxRange = p; }
 if (o.pd !== undefined) opts.pdMedian = pct(o.pd, '--pd');
 if (o['pd-sigma'] !== undefined) opts.pdSigma = n(o['pd-sigma'], '--pd-sigma');

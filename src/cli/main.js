@@ -2,7 +2,7 @@
 const { parseCommandLine } = require('./args');
 const { buildContext } = require('./context');
 const { fail } = require('./util');
-const { suggestion } = require('./errors');
+const { suggestion, looksLikeNumber } = require('./errors');
 const { showHelp, showConciseHelp } = require('./help');
 const buildPrinters = require('./print');
 const verifyTip = require('./tips');
@@ -24,6 +24,7 @@ function run() {
   if (first === undefined && Object.keys(opts).length === 0) showConciseHelp();
   if (first === undefined) fail('Give a price or a command.', { hint: 'For example: abs 49 --wtp 30,80   or   abs sweep 20 100   or   abs practice' });
   if (!Object.prototype.hasOwnProperty.call(COMMANDS, first) && !Number.isFinite(Number(first))) {
+    if (looksLikeNumber(first)) fail(`The price must be a number greater than 0 (got "${first}")`, { hint: 'Write it as a plain number, for example 49 or 49.50' });
     fail(`Unknown command: ${first}`, { hint: suggestion(first, Object.keys(COMMANDS), true) });
   }
   const ctx = buildContext({ positional, opts, segments });
