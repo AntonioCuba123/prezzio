@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed (CLI errors and help)
+- **Errors are short and say what to try.** A command line error used to print the message and then the whole help (80 lines), and a mistyped command such as `abs swep 3 10` printed the help with no message at all. Now `abs` and `abs-credit` print what failed, one hint line and a pointer to `--help`: `Unknown command: swep` / `Did you mean 'sweep'?`, `Unknown option: --wtpp` / `Did you mean --wtp?`, `--flag=value` gets "write the value after a space", and `abs-credit --lgd 60` says `--lgd` is a fraction and suggests `0.6`. Nothing is guessed when no word is close. The exit code stays 1 and stdout stays empty. The error is red only when stderr allows color (it ignored `NO_COLOR` on a terminal before).
+- **`abs --version`, `abs help [command]` and a short guide for a bare `abs`.** `abs help sweep` (or `abs sweep --help`) shows only the usage, examples and options of that command, derived from the same help text. `abs` and `abs-credit` with no arguments print a short guide and exit 0 instead of an error. `abs-credit` also gets `--version` and `help`.
+- **`abs --help` leads with examples and ends with the links.** Order: commands, a short list of examples, the common options (customers, your business, run and output), then features, competition, options of one command, more examples, and the documentation and issue links. No line was removed; `--version` and `abs help [command]` were added.
+- Results are identical: the output of 12 representative commands (stdout, stderr and exit code) matches the previous version byte for byte. `test/cli-errors.test.js` and `test/cli-help.test.js` cover the new behavior.
+
 ### Added (MCP)
 - **MCP tools `rate_losses` and `rate_calibrate`.** An agent can now run simulated defaults (`abs-credit losses`) and fit the model to a portfolio by rate band (`abs-credit calibrate`). Both follow the server's rule that the user's assumptions are required: `rate_losses` requires `default_correlation`, `rate_calibrate` requires `pd_sigma` and `pd_sensitivity`, because aggregates cannot identify them. `rate_calibrate` reports `fit_ok` and gives no inputs for the other tools when the model does not reproduce the bands; its `inputs_for_rate_tools` feed `rate_sweep`, `rate_stress` and `rate_losses`. `rate_losses` refuses runs that would be too heavy. `test/mcp.test.js` checks both against the engine.
 

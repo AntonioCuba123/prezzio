@@ -37,7 +37,7 @@ failsWith('cli.js', ['sweep', '3', '10', '--wtp=3,8'], ['Unknown option: --wtp=3
 failsWith('cli.js', ['-q', '5'], ['Unknown option: -q']);
 // abs: missing and invalid values keep their own message
 failsWith('cli.js', ['sweep'], ['sweep needs <min> and <max>']);
-failsWith('cli.js', [], ['Give a price or a command', 'abs sweep 20 100']);
+failsWith('cli.js', ['--seed', '1'], ['Give a price or a command', 'abs sweep 20 100']);
 failsWith('cli.js', ['5', '--wtp', '8,3'], ['--wtp must be MIN,MAX']);
 failsWith('cli.js', ['-5'], ['The price must be a number greater than 0']);
 failsWith('cli.js', ['5', '0'], ['The tolerance must be a number greater than 0']);

@@ -3,6 +3,7 @@ const { parseCommandLine } = require('./args');
 const { buildContext } = require('./context');
 const { fail } = require('./util');
 const { suggestion } = require('./errors');
+const { showHelp, showConciseHelp } = require('./help');
 const buildPrinters = require('./print');
 const verifyTip = require('./tips');
 
@@ -19,6 +20,8 @@ const COMMANDS = {
 function run() {
   const { positional, opts, segments } = parseCommandLine();
   const first = positional[0];
+  if (first === 'help') showHelp(positional[1]);
+  if (first === undefined && Object.keys(opts).length === 0) showConciseHelp();
   if (first === undefined) fail('Give a price or a command.', { hint: 'For example: abs 49 --wtp 30,80   or   abs sweep 20 100   or   abs practice' });
   if (!Object.prototype.hasOwnProperty.call(COMMANDS, first) && !Number.isFinite(Number(first))) {
     fail(`Unknown command: ${first}`, { hint: suggestion(first, Object.keys(COMMANDS), true) });
