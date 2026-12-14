@@ -8,6 +8,7 @@ const { runMonteCarlo, sweepPrices } = require('./simulation');
 const { sweepRates, stressRates, simulateSweep, STRESS_PRESETS, DEFAULTS } = require('./credit');
 const { calibrate } = require('./credit-calibrate');
 const lifetime = require('./mcp-lifetime');
+const credit = require('./mcp-credit');
 
 const SUPPORTED = ['2024-11-05', '2025-03-26', '2025-06-18'];
 const CAVEAT = 'Simulation with synthetic customers and the assumptions listed above. It compares scenarios; it does not predict real sales or defaults. Check the assumptions against real customers or portfolio data.';
@@ -66,8 +67,10 @@ function rateInputs(a) {
     runs: num(a, 'runs', { min: 1, max: 200, integer: true }) ?? 10,
     seed: num(a, 'seed', { integer: true }) ?? 1
   };
+  const t = credit.parseTiming(a, num, InputError);
+  Object.assign(o, t.opts);
   for (const k of Object.keys(o)) if (o[k] === undefined) delete o[k];
-  return { minR, maxR, funding, lgd, rmin, rmaxTop, o };
+  return { minR, maxR, funding, lgd, rmin, rmaxTop, o, t };
 }
 
 const TOOLS = {
@@ -179,15 +182,16 @@ const TOOLS = {
         rate_cap_pct: { type: 'number', description: 'Legal or policy cap on the rate, % (default: none)' },
         agents: { type: 'integer', description: `Applicants per run (default 1000)` },
         runs: { type: 'integer', description: 'Repetitions to average (default 10)' },
-        seed: { type: 'integer', description: 'Seed (default 1)' }
+        seed: { type: 'integer', description: 'Seed (default 1)' },
+        ...credit.PROPERTIES
       },
       required: ['min_rate_pct', 'max_rate_pct', 'funding_cost_pct', 'lgd_pct', 'rmax_min_pct', 'rmax_max_pct']
     },
     run(a) {
-      const { minR, maxR, funding, lgd, rmin, rmaxTop, o } = rateInputs(a);
+      const { minR, maxR, funding, lgd, rmin, rmaxTop, o, t } = rateInputs(a);
       let r;
       try { r = sweepRates(minR / 100, maxR / 100, o); } catch (e) { throw new InputError(e.message); }
-      const row = x => x && { rate_pct: r2(x.rate * 100), profit_per_applicant: r2(x.profitPerApplicant), take_up_pct: r2(x.takeUp * 100), avg_default_prob_pct: r2(x.avgPd * 100), approval_pct: r2(x.approvalRate * 100) };
+      const row = x => x && { rate_pct: r2(x.rate * 100), profit_per_applicant: r2(x.profitPerApplicant), take_up_pct: r2(x.takeUp * 100), avg_default_prob_pct: r2(x.avgPd * 100), approval_pct: r2(x.approvalRate * 100), ...(t.repeatOn ? { loans_per_borrower: r2(x.loansPerBorrower) } : {}) };
       const warnings = [];
       if (r.optimumAtEdge) warnings.push('The best rate sits at the edge of the range tested (or the cap binds): widen min_rate_pct/max_rate_pct.');
       if (!r.profitable) warnings.push('No rate in the range is profitable under these assumptions.');
@@ -196,7 +200,8 @@ const TOOLS = {
         assumptions: {
           provided_by_user: { funding_cost_pct: funding, lgd_pct: lgd, applicants_accept_rates_pct: [rmin, rmaxTop] },
           defaults_in_effect_check_them: { amount: eff.amount, term_months: eff.termMonths, opex_per_loan: eff.opexPerLoan, pd_median_pct: r2(eff.pdMedian * 100), rho: eff.rho, rate_cap_pct: a.rate_cap_pct ?? 'none', max_pd_pct: a.max_pd_pct ?? 'none' },
-          runs: o.runs, applicants_per_run: o.numAgents, seed: o.seed
+          runs: o.runs, applicants_per_run: o.numAgents, seed: o.seed,
+          ...t.echo
         },
         best_for_profit: row(r.optimalByProfit),
         best_for_volume: row(r.optimalByVolume),
@@ -217,13 +222,14 @@ TOOLS.rate_stress = {
     type: 'object',
     properties: {
       ...TOOLS.rate_sweep.inputSchema.properties,
+      ...credit.SAMPLE_PROPERTIES,
       presets: { type: 'array', items: { type: 'string', enum: Object.keys(STRESS_PRESETS) }, description: 'Illustrative preset scenarios (default: adverse and severe, when no custom scenario is given)' },
       scenarios: {
         type: 'array',
         description: 'The user\'s own scenarios, each a shift of the base assumptions',
         items: {
           type: 'object',
-          properties: { name: { type: 'string' }, funding_cost_pct: SHIFT, pd_median_pct: SHIFT, lgd_pct: SHIFT, rho: SHIFT },
+          properties: { name: { type: 'string' }, funding_cost_pct: SHIFT, pd_median_pct: SHIFT, lgd_pct: SHIFT, rho: SHIFT, ...credit.SCENARIO_PROPERTIES },
           required: ['name']
         }
       }
@@ -231,7 +237,17 @@ TOOLS.rate_stress = {
     required: TOOLS.rate_sweep.inputSchema.required
   },
   run(a) {
-    const { minR, maxR, funding, lgd, rmin, rmaxTop, o } = rateInputs(a);
+    const { minR, maxR, funding, lgd, rmin, rmaxTop, o, t } = rateInputs(a);
+    const assumptions = {
+      provided_by_user: { funding_cost_pct: funding, lgd_pct: lgd, applicants_accept_rates_pct: [rmin, rmaxTop] },
+      defaults_in_effect_check_them: { amount: o.amount ?? DEFAULTS.amount, term_months: o.termMonths ?? DEFAULTS.termMonths, opex_per_loan: o.opexPerLoan ?? DEFAULTS.opexPerLoan, pd_median_pct: r2((o.pdMedian ?? DEFAULTS.pdMedian) * 100), rho: o.rho ?? DEFAULTS.rho, rate_cap_pct: a.rate_cap_pct ?? 'none', max_pd_pct: a.max_pd_pct ?? 'none' },
+      runs: o.runs, applicants_per_run: o.numAgents, seed: o.seed,
+      ...t.echo
+    };
+    if (a.sample !== undefined || a.ranges !== undefined) {
+      if (a.sample === undefined || a.ranges === undefined) throw new InputError('"sample" and "ranges" go together: the number of combinations and the user\'s ranges. Ask the user for the ranges instead of guessing.');
+      return credit.stressBySample(a, num, InputError, { minR, maxR, o, assumptions, caveat: CAVEAT });
+    }
     const shift = (v, key, div) => {
       if (v === undefined) return undefined;
       if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new InputError(`"${key}" must be an object with one of add, mul, set`);
@@ -250,7 +266,7 @@ TOOLS.rate_stress = {
     const list = [...presets, ...custom.map(sc => {
       if (!sc || typeof sc !== 'object' || typeof sc.name !== 'string' || !sc.name) throw new InputError('each scenario needs a name');
       const out = { name: sc.name };
-      for (const [from, to, div] of [['funding_cost_pct', 'fundingCost', 100], ['pd_median_pct', 'pdMedian', 100], ['lgd_pct', 'lgd', 100], ['rho', 'rho', 1]]) {
+      for (const [from, to, div] of [['funding_cost_pct', 'fundingCost', 100], ['pd_median_pct', 'pdMedian', 100], ['lgd_pct', 'lgd', 100], ['rho', 'rho', 1], ...credit.SCENARIO_KEYS]) {
         const sh = shift(sc[from], from, div);
         if (sh) out[to] = sh;
       }
@@ -267,16 +283,11 @@ TOOLS.rate_stress = {
     const usedPresets = presets.filter(x => STRESS_PRESETS[x]);
     if (usedPresets.length) warnings.push(`The scenarios ${usedPresets.join(', ')} are illustrative presets chosen by the tool, not the user's: tell the user and ask which conditions they actually fear.`);
     for (const sc of r.scenarios) if (sc.clamped.length) warnings.push(`Scenario "${sc.name}": ${sc.clamped.join(', ')} hit the allowed limit of the parameter and was capped.`);
-    const eff = { amount: DEFAULTS.amount, termMonths: DEFAULTS.termMonths, opexPerLoan: DEFAULTS.opexPerLoan, pdMedian: DEFAULTS.pdMedian, rho: DEFAULTS.rho, ...o };
     return {
-      assumptions: {
-        provided_by_user: { funding_cost_pct: funding, lgd_pct: lgd, applicants_accept_rates_pct: [rmin, rmaxTop] },
-        defaults_in_effect_check_them: { amount: eff.amount, term_months: eff.termMonths, opex_per_loan: eff.opexPerLoan, pd_median_pct: r2(eff.pdMedian * 100), rho: eff.rho, rate_cap_pct: a.rate_cap_pct ?? 'none', max_pd_pct: a.max_pd_pct ?? 'none' },
-        runs: o.runs, applicants_per_run: o.numAgents, seed: o.seed
-      },
+      assumptions,
       scenarios: r.scenarios.map(sc => ({
         name: sc.name,
-        applied: { funding_cost_pct: r2(sc.params.fundingCost * 100), pd_median_pct: r2(sc.params.pdMedian * 100), lgd_pct: r2(sc.params.lgd * 100), rho: r2(sc.params.rho) },
+        applied: { funding_cost_pct: r2(sc.params.fundingCost * 100), pd_median_pct: r2(sc.params.pdMedian * 100), lgd_pct: r2(sc.params.lgd * 100), rho: r2(sc.params.rho), ...credit.appliedExtra(sc.params) },
         profitable: sc.sweep.profitable,
         best_for_profit: sc.sweep.profitable ? row(sc.sweep.optimalByProfit) : null
       })),
@@ -302,13 +313,14 @@ TOOLS.rate_losses = {
   inputSchema: {
     type: 'object',
     properties: {
-      ...TOOLS.rate_sweep.inputSchema.properties,
+      ...Object.fromEntries(Object.entries(TOOLS.rate_sweep.inputSchema.properties).filter(([k]) => !credit.KEYS.includes(k))),
       default_correlation: { type: 'number', description: 'How much defaults move together, 0 to 0.99 (0 = independent). The user\'s assumption: it is not measured by a snapshot of a portfolio' },
       sim_runs: { type: 'integer', description: 'Simulated portfolios (default 300, at most 2000)' }
     },
     required: [...TOOLS.rate_sweep.inputSchema.required, 'default_correlation']
   },
   run(a) {
+    credit.rejectTiming(a, InputError, 'rate_losses');
     const { minR, maxR, funding, lgd, rmin, rmaxTop, o } = rateInputs(a);
     const corr = num(a, 'default_correlation', { required: true, min: 0, max: 0.99 });
     const simRuns = num(a, 'sim_runs', { min: 1, max: 2000, integer: true }) ?? 300;
@@ -366,6 +378,7 @@ TOOLS.rate_calibrate = {
     required: ['bands', 'pd_sigma', 'pd_sensitivity']
   },
   run(a) {
+    credit.rejectTiming(a, InputError, 'rate_calibrate');
     if (!Array.isArray(a.bands)) throw new InputError('Missing required input "bands": the user\'s portfolio by rate band. Ask the user for it instead of guessing.');
     const sigma = num(a, 'pd_sigma', { required: true, min: 0, max: 3 });
     const sens = num(a, 'pd_sensitivity', { required: true, min: 0, max: 2 });

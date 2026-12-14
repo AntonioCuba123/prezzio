@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added (MCP: credit timing, repeat business and ranges)
+- **`rate_sweep` and `rate_stress` take `discount_pct`, `prepay_pct` and the repeat business inputs** (`repeat_prob`, `cycles`, `opex_repeat`, `repeat_discount_pct`), all optional and without defaults, and repeat them under `assumptions` (`timing`, `repeat_business`; rows also carry `loans_per_borrower` when repeat business is on). **`rate_stress` scenarios can shift `rmax`** (`add` or `mul` on both ends, no `set`), **`pd_sensitivity`, `opex` and `repeat_prob`**, and a new mode `sample` + `ranges` draws N combinations from the user's ranges and returns P10, median and P90 per rate. `rate_losses` and `rate_calibrate` refuse the timing and repeat inputs, as the command line does. New `src/mcp-credit.js`. With none of the new inputs the answers are byte-identical to the previous version (10 requests compared, including errors); the numbers match the command line and `docs/credit.md` (`test/mcp-credit.test.js`).
+
 ### Added (credit: assumptions as ranges)
 - **`abs-credit stress --sample N --range "funding=8:14,pd=3:9,rmax_add=-10:10"`** draws N combinations (1 to 500) uniformly from the ranges you give, with a fixed seed, and reports for every rate the P10, median and P90 of its profit per applicant, the share of combinations that lose money, the best rate by median and by P10, and the least regret. The ranges are yours and have no defaults; also `lgd`, `rho`, `pd-sensitivity`, `opex` and `repeat-prob`. In the library: `sampleStress` and `parseRanges` in `src/credit-ranges.js`. It adds a mode and changes nothing else: a range with equal ends gives the plain sweep, and `--sample` and `--range` must go together and replace `--scenarios` (checked in `test/credit-sample.test.js`).
 
