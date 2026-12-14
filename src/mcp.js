@@ -7,6 +7,7 @@
 const { runMonteCarlo, sweepPrices } = require('./simulation');
 const { sweepRates, stressRates, simulateSweep, STRESS_PRESETS, DEFAULTS } = require('./credit');
 const { calibrate } = require('./credit-calibrate');
+const lifetime = require('./mcp-lifetime');
 
 const SUPPORTED = ['2024-11-05', '2025-03-26', '2025-06-18'];
 const CAVEAT = 'Simulation with synthetic customers and the assumptions listed above. It compares scenarios; it does not predict real sales or defaults. Check the assumptions against real customers or portfolio data.';
@@ -84,7 +85,8 @@ const TOOLS = {
         features_offered: { type: 'array', items: { type: 'string' }, description: 'Features the product offers (optional; without them only price is evaluated)' },
         runs: { type: 'integer', description: 'Repetitions to average (default 30)' },
         agents: { type: 'integer', description: 'Synthetic customers per run (default 500)' },
-        seed: { type: 'integer', description: 'Seed for reproducible results (default 1)' }
+        seed: { type: 'integer', description: 'Seed for reproducible results (default 1)' },
+        ...lifetime.PROPERTIES
       },
       required: ['wtp_min', 'wtp_max', 'min_price', 'max_price']
     },
@@ -99,15 +101,21 @@ const TOOLS = {
       const agents = num(a, 'agents', { min: 10, max: 20000, integer: true }) ?? 500;
       const seed = num(a, 'seed', { integer: true }) ?? 1;
       const features = featuresOf(a);
-      const r = sweepPrices({ minPrice, maxPrice, step, runs, numAgents: agents, seed, unitCost, wtpRange: wtp, featuresOffered: features });
-      const pick = p => p && { price: p.price, share_who_buy_pct: r2(p.pmfScore), revenue_per_potential_customer: r2(p.expectedRevenue), profit_per_potential_customer: p.expectedProfit === undefined ? undefined : r2(p.expectedProfit) };
-      const atEdge = [r.best.revenue, r.best.profit].filter(Boolean).some(p => p.price === r.points[0].price || p.price === r.points[r.points.length - 1].price);
+      const life = lifetime.parseLifetime(a, num, InputError);
+      const r = sweepPrices({ minPrice, maxPrice, step, runs, numAgents: agents, seed, unitCost, wtpRange: wtp, featuresOffered: features, ...life.opts });
+      const pick = p => p && { price: p.price, share_who_buy_pct: r2(p.pmfScore), revenue_per_potential_customer: r2(p.expectedRevenue), profit_per_potential_customer: p.expectedProfit === undefined ? undefined : r2(p.expectedProfit), ...(life.opts.marketSize !== undefined && { expected_buyers: p.expectedBuyers, net_profit: p.expectedNetProfit === undefined ? undefined : r2(p.expectedNetProfit) }) };
+      const atEdge = [r.best.revenue, r.best.profit, life.on && r.best.lifetime].filter(Boolean).some(p => p.price === r.points[0].price || p.price === r.points[r.points.length - 1].price);
       return {
-        assumptions: { wtp_range: wtp, unit_cost: unitCost ?? 'not given (no profit computed)', features_offered: features ?? 'not given (price only)', runs, customers_per_run: agents, seed },
+        assumptions: { wtp_range: wtp, unit_cost: unitCost ?? 'not given (no profit computed)', features_offered: features ?? 'not given (price only)', runs, customers_per_run: agents, seed, ...life.echo },
         best_for_revenue: pick(r.best.revenue),
         best_for_profit: pick(r.best.profit),
-        warnings: atEdge ? ['The best price sits at the edge of the range tested: widen min_price/max_price.'] : [],
-        points: r.points.map(p => ({ price: p.price, share_who_buy_pct: r2(p.pmfScore), revenue: r2(p.expectedRevenue), profit: p.expectedProfit === undefined ? undefined : r2(p.expectedProfit), buy_pct_p10_p90: [r2(p.range.pmfScore.p10), r2(p.range.pmfScore.p90)] })),
+        ...(life.on && { best_for_lifetime_profit: { price: r.best.lifetime.price, ...lifetime.lifetimeOfPoint(r.best.lifetime, life.opts.churn) } }),
+        warnings: [
+          ...(atEdge ? ['The best price sits at the edge of the range tested: widen min_price/max_price.'] : []),
+          ...(life.on && unitCost === undefined ? ['unit_cost was not given: the lifetime value counts revenue, not margin. Ask the user for the cost per unit.'] : []),
+          ...(life.on && r.best.lifetime.lifetime.profitPerCustomer <= 0 ? ['No price in this range makes money over the horizon with this churn and acquisition cost.'] : [])
+        ],
+        points: r.points.map(p => ({ ...(life.on && { lifetime: lifetime.lifetimeOfPoint(p, life.opts.churn) }), price: p.price, share_who_buy_pct: r2(p.pmfScore), revenue: r2(p.expectedRevenue), profit: p.expectedProfit === undefined ? undefined : r2(p.expectedProfit), buy_pct_p10_p90: [r2(p.range.pmfScore.p10), r2(p.range.pmfScore.p90)] })),
         caveat: CAVEAT
       };
     }
@@ -124,7 +132,9 @@ const TOOLS = {
         features_offered: { type: 'array', items: { type: 'string' }, description: 'Features offered (optional)' },
         runs: { type: 'integer', description: 'Repetitions (default 100)' },
         agents: { type: 'integer', description: 'Synthetic customers per run (default 200)' },
-        seed: { type: 'integer', description: 'Seed (default 1)' }
+        seed: { type: 'integer', description: 'Seed (default 1)' },
+        unit_cost: { type: 'number', description: 'Cost per unit sold (optional; the lifetime value counts margin when it is given). Ask the user' },
+        ...lifetime.PROPERTIES
       },
       required: ['price', 'wtp_min', 'wtp_max']
     },
@@ -135,11 +145,14 @@ const TOOLS = {
       const agents = num(a, 'agents', { min: 10, max: 20000, integer: true }) ?? 200;
       const seed = num(a, 'seed', { integer: true }) ?? 1;
       const features = featuresOf(a);
-      const r = runMonteCarlo({ price, tolerance: 15, runs, numAgents: agents, seed, persona: { wtpRange: wtp }, featuresOffered: features });
+      const unitCost = num(a, 'unit_cost', { min: 0 });
+      const life = lifetime.parseLifetime(a, num, InputError);
+      const r = runMonteCarlo({ price, tolerance: 15, runs, numAgents: agents, seed, persona: { wtpRange: wtp }, featuresOffered: features, ...(unitCost !== undefined && { unitCost }), ...life.opts });
       return {
-        assumptions: { wtp_range: wtp, features_offered: features ?? 'not given (price only)', runs, customers_per_run: agents, seed },
+        assumptions: { wtp_range: wtp, features_offered: features ?? 'not given (price only)', runs, customers_per_run: agents, seed, ...(unitCost !== undefined && { unit_cost: unitCost }), ...life.echo },
         price,
         share_who_buy_pct: { mean: r2(r.pmfScore.mean), p10: r2(r.pmfScore.p10), p50: r2(r.pmfScore.p50), p90: r2(r.pmfScore.p90) },
+        ...(life.on && { lifetime: lifetime.lifetimeOfCheck(r.lifetime, life.opts.churn), ...(unitCost === undefined && { warnings: ['unit_cost was not given: the lifetime value counts revenue, not margin. Ask the user for the cost per unit.'] }) }),
         caveat: CAVEAT
       };
     }
