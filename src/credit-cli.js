@@ -44,8 +44,12 @@ TIMING (abs-credit and stress; off by default; in % a year, like --funding)
   --prepay N            annual probability that a borrower who has not defaulted repays the whole balance early, % (default 0 = never)
 
 STRESS (abs-credit stress)
+  --sample N --range R  instead of scenarios: draw N combinations (1-500) from YOUR ranges and show P10, median and P90 of each rate's profit
+                        R = funding=8:14,pd=3:9,rmax_add=-10:10 (percent; also lgd, rho, pd-sensitivity, opex, repeat-prob; no defaults)
   --scenarios A,B       preset scenarios: adverse, severe (default when no --scenario is given)
   --scenario NAME:CHANGES  your own, repeatable: funding=+3 (points), pd=x2 (times), lgd=+0.15, rho=+0.2; no sign = set the value
+                        also: rmax=-10 or rmax=x0.8 (moves both ends of --rmax; no plain value), pd-sensitivity=x2,
+                        opex=+500, repeat-prob=-0.2 (needs --repeat-prob and --cycles)
 
 LOSSES (abs-credit losses)
   --default-corr N      0-0.99: how much defaults move together through a common shock (default 0 = independent)
@@ -75,9 +79,11 @@ Guide: https://github.com/AntonioCuba123/prezzio/blob/main/docs/credit.md`;
 const { fail: failWith, suggestion, optionHint, looksLikeOption, looksLikeNumber } = require('./cli/errors');
 const { showVersion } = require('./cli/help');
 const { rateBox } = require('./cli/verdict');
+const { sampleStress, parseRanges } = require('./credit-ranges');
+const { printSample } = require('./credit-sample-print');
 const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
-const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
+const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--sample', '--range', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
 let jsonFlag = false; // --json is --format json
 for (let i = 0; i < args.length; i++) {
@@ -110,6 +116,9 @@ if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.is
 const stress = pos[0] === 'stress', losses = pos[0] === 'losses';
 if (stress || losses) pos.shift();
 if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
+if (!stress && (o.sample !== undefined || o.range !== undefined)) fail('--sample and --range belong to: abs-credit stress <min> <max>');
+if (stress && (o.sample === undefined) !== (o.range === undefined)) fail('--sample N and --range need each other: --sample 50 --range "funding=8:14,pd=3:9"');
+if (stress && o.sample !== undefined && (o.scenarios !== undefined || o.scenarioList)) fail('--sample --range replaces --scenarios and --scenario: use one or the other');
 if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
 if (losses && TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults use the undiscounted schedule to maturity' });
@@ -184,12 +193,13 @@ function parseScenario(text) {
   const i = text.indexOf(':');
   if (i < 1) fail(`--scenario "${text}": use NAME:CHANGES, e.g. "bad:funding=+3,pd=x2"`);
   const sc = { name: text.slice(0, i).trim() };
-  const KEYS = { funding: ['fundingCost', 100], pd: ['pdMedian', 100], lgd: ['lgd', 1], rho: ['rho', 1] };
+  const KEYS = { funding: ['fundingCost', 100], pd: ['pdMedian', 100], lgd: ['lgd', 1], rho: ['rho', 1], rmax: ['rmax', 100], 'pd-sensitivity': ['pdSensitivity', 1], opex: ['opexPerLoan', 1], 'repeat-prob': ['repeatProb', 1] };
   for (const part of text.slice(i + 1).split(',').map(x => x.trim()).filter(Boolean)) {
     const [k, v] = part.split('=').map(x => x.trim());
-    if (!KEYS[k] || !v) fail(`--scenario "${text}": "${part}" is not funding=, pd=, lgd= or rho= followed by a change`);
+    if (!KEYS[k] || !v) fail(`--scenario "${text}": "${part}" is not funding=, pd=, lgd=, rho=, rmax=, pd-sensitivity=, opex= or repeat-prob= followed by a change`);
     const [key, div] = KEYS[k];
     const spec = /^x/i.test(v) ? { mul: Number(v.slice(1)) } : /^[+-]/.test(v) ? { add: Number(v) / div } : { set: Number(v) / div };
+    if (key === 'rmax' && spec.set !== undefined) fail(`--scenario "${text}": rmax moves the range, it cannot be set: use rmax=-10 (points) or rmax=x0.8`);
     if (!Number.isFinite(Object.values(spec)[0])) fail(`--scenario "${text}": "${v}" is not a number (use +3, -2, x2 or a plain value)`);
     sc[key] = spec;
   }
@@ -197,7 +207,16 @@ function parseScenario(text) {
   return sc;
 }
 
+function runSample() {
+  const samples = n(o.sample, '--sample');
+  let res;
+  try { res = sampleStress(min, max, opts, parseRanges(o.range), { samples, seed: opts.seed }); } catch (e) { fail(e.message); }
+  if (o.format === 'json') { console.log(JSON.stringify(res, null, 2)); return; }
+  printSample(res, opts.runs);
+}
+
 function runStress() {
+  if (o.sample !== undefined) { runSample(); return; }
   const names = o.scenarios !== undefined ? o.scenarios.trim().split(/[,\s]+/).map(x => x.trim()).filter(Boolean) : [];
   const custom = (o.scenarioList || []).map(parseScenario);
   const scenarios = [...names, ...custom];
@@ -232,6 +251,19 @@ function runStress() {
   else console.log('No rate in this range earns money in every scenario: there is no rate that holds up. Do not read the least-regret rate as a recommendation to lend.');
   console.log(`Least regret:    ${pc(reg)} (never more than ${money(rb.minRegret.maxRegret)} below the best rate of any scenario)`);
   if (res.unprofitableIn.length) console.log(`No rate is profitable in: ${res.unprofitableIn.join(', ')}.`);
+  const others = res.scenarios.filter(s => ['rmaxRange', 'pdSensitivity', 'opexPerLoan', 'repeatProb'].some(k => s.params[k] !== undefined));
+  if (others.length) {
+    console.log('Other assumptions changed by a scenario:');
+    for (const sc of others) {
+      const p = sc.params, bits = [];
+      if (p.rmaxRange) bits.push(`highest accepted rate between ${pc(p.rmaxRange[0])} and ${pc(p.rmaxRange[1])}`);
+      if (p.pdSensitivity !== undefined) bits.push(`PD sensitivity ${p.pdSensitivity}`);
+      if (p.opexPerLoan !== undefined) bits.push(`cost per loan ${money(p.opexPerLoan)}`);
+      if (p.repeatProb !== undefined) bits.push(`repeat probability ${p.repeatProb}`);
+      console.log(`  ${sc.name}: ${bits.join('; ')}`);
+    }
+    console.log('');
+  }
   const clamped = res.scenarios.filter(s => s.clamped.length);
   if (clamped.length) console.log(`Note: ${clamped.map(s => `${s.name} (${s.clamped.join(', ')})`).join('; ')} hit the allowed limit of the parameter and was capped.`);
   if (usedPresets.length) console.log(`\nThe preset scenarios are illustrative shifts of YOUR base assumptions: adverse = funding +3 points, PD x2, LGD +0.15, rho +0.2; severe = funding +6 points, PD x3.75, LGD +0.30, rho +0.4. Replace them with the scenarios you fear (--scenario).`);

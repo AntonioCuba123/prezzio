@@ -10,6 +10,7 @@
 // (approval rate, take-up, observed default) before trusting the numbers.
 const { createRng } = require('./simulation');
 const { discountFactors, discountAt, prepayHazard } = require('./credit-timing');
+const { EXTRA_BOUNDS, EXTRA_KEYS, shiftRmax } = require('./credit-shifts');
 
 const DEFAULTS = {
   amount: 5000,          // loan principal
@@ -313,17 +314,18 @@ const STRESS_PRESETS = {
 };
 const STRESS_BOUNDS = { fundingCost: [0, 5], pdMedian: [1e-6, 0.99], lgd: [0, 1], rho: [0, 1] };
 
-function shiftValue(key, value, spec) {
+function shiftValue(key, value, spec, bounds = STRESS_BOUNDS) {
   const kinds = ['add', 'mul', 'set'].filter(k => spec[k] !== undefined);
   if (kinds.length !== 1 || !Number.isFinite(spec[kinds[0]])) throw new RangeError(`invalid shift for ${key}: use exactly one of add, mul, set (a number)`);
   const raw = kinds[0] === 'add' ? value + spec.add : kinds[0] === 'mul' ? value * spec.mul : spec.set;
-  const [lo, hi] = STRESS_BOUNDS[key];
+  const [lo, hi] = bounds[key];
   return { value: Math.round(Math.min(hi, Math.max(lo, raw)) * 1e9) / 1e9, clamped: raw < lo || raw > hi };
 }
 
 /**
  * The sweep under the base assumptions and under each scenario, plus the rates that hold up across all of them.
- * `scenarios`: preset names ('adverse', 'severe') and/or { name, fundingCost?, pdMedian?, lgd?, rho? } shifts.
+ * `scenarios`: preset names ('adverse', 'severe') and/or { name, fundingCost?, pdMedian?, lgd?, rho? } shifts, and optionally
+ * pdSensitivity, opexPerLoan, repeatProb and rmax (see src/credit-shifts.js): those appear in `params` only when a scenario names them.
  */
 function stressRates(min, max, options = {}, scenarios = ['adverse', 'severe']) {
   const base = resolve(options);
@@ -344,6 +346,13 @@ function stressRates(min, max, options = {}, scenarios = ['adverse', 'severe']) 
       if (sc[key] === undefined) { params[key] = base[key]; continue; }
       const r = shiftValue(key, base[key], sc[key]);
       params[key] = r.value;
+      if (r.clamped) clamped.push(key);
+    }
+    for (const key of EXTRA_KEYS) {
+      if (sc[key] === undefined) continue;
+      if (key === 'repeatProb' && !(base.repeatCycles > 1)) throw new RangeError(`scenario "${sc.name}" shifts repeatProb but repeat business is off: pass repeatCycles above 1`);
+      const r = key === 'rmax' ? shiftRmax(base.rmaxRange, sc.rmax) : shiftValue(key, base[key], sc[key], EXTRA_BOUNDS);
+      params[key === 'rmax' ? 'rmaxRange' : key] = r.value;
       if (r.clamped) clamped.push(key);
     }
     return { name: sc.name, params, clamped, sweep: sweepRates(min, max, { ...options, ...params }) };
