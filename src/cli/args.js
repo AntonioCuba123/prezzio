@@ -10,7 +10,7 @@ function parseCommandLine() {
   const positional = [];
   const opts = {};
   let jsonFlag = false; // --json is --format json: an explicit --format wins the --config file, but the two cannot disagree
-  const WITH_VALUE = new Set(['--features', '--seed', '--wtp', '--cost', '--step', '--runs', '--wtp-file', '--wtp-col', '--format', '--fixed-cost', '--market-size', '--agents', '--distribution', '--config', '--wtp-grid', '--buyers', '--total', '--survey', '--switching-cost', '--incumbent-share', '--incumbent-price', '--feature-weights', '--must-have', '--tolerance-pct', '--churn', '--horizon', '--discount', '--cac', '--observed', '--prior-sd', '--visitors', '--strategies', '--epsilon', '--test-share']);
+  const WITH_VALUE = new Set(['--features', '--seed', '--wtp', '--cost', '--step', '--runs', '--wtp-file', '--wtp-col', '--format', '--fixed-cost', '--market-size', '--agents', '--distribution', '--config', '--wtp-grid', '--buyers', '--total', '--survey', '--switching-cost', '--incumbent-share', '--incumbent-price', '--feature-weights', '--must-have', '--tolerance-pct', '--churn', '--churn-slope', '--churn-ref-price', '--horizon', '--discount', '--cac', '--observed', '--prior-sd', '--visitors', '--strategies', '--epsilon', '--test-share']);
 
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
@@ -54,7 +54,7 @@ function parseCommandLine() {
     }
     if (cfg === null || typeof cfg !== 'object' || Array.isArray(cfg)) fail(`${opts.config}: the config must be a JSON object`);
     const KEYS = { features: 'features', wtp: 'wtp', cost: 'cost', fixedCost: 'fixed-cost', marketSize: 'market-size', seed: 'seed', runs: 'runs',
-      step: 'step', format: 'format', distribution: 'distribution', smooth: 'smooth', wtpFile: 'wtp-file', wtpCol: 'wtp-col', agents: 'agents', buyers: 'buyers', total: 'total', survey: 'survey', switchingCost: 'switching-cost', incumbentShare: 'incumbent-share', incumbentPrice: 'incumbent-price', featureWeights: 'feature-weights', mustHave: 'must-have', tolerancePct: 'tolerance-pct', wtpByCoverage: 'wtp-by-coverage', churn: 'churn', horizon: 'horizon', discount: 'discount', cac: 'cac', observed: 'observed', priorSd: 'prior-sd', visitors: 'visitors', strategies: 'strategies', epsilon: 'epsilon', testShare: 'test-share' };
+      step: 'step', format: 'format', distribution: 'distribution', smooth: 'smooth', wtpFile: 'wtp-file', wtpCol: 'wtp-col', agents: 'agents', buyers: 'buyers', total: 'total', survey: 'survey', switchingCost: 'switching-cost', incumbentShare: 'incumbent-share', incumbentPrice: 'incumbent-price', featureWeights: 'feature-weights', mustHave: 'must-have', tolerancePct: 'tolerance-pct', wtpByCoverage: 'wtp-by-coverage', churn: 'churn', churnSlope: 'churn-slope', churnRefPrice: 'churn-ref-price', horizon: 'horizon', discount: 'discount', cac: 'cac', observed: 'observed', priorSd: 'prior-sd', visitors: 'visitors', strategies: 'strategies', epsilon: 'epsilon', testShare: 'test-share' };
     for (const [k, v] of Object.entries(cfg)) {
       if (k === 'segments') { segments = v; continue; }
       if (k === 'wtpGrid') {
