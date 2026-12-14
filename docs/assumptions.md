@@ -13,7 +13,7 @@ Customers are synthetic: every result rests on assumptions you make. This table 
 | `--features`, `--feature-weights`, `--must-have` | Which features customers need, how much each weighs, and which are deal-breakers | Ask which feature would make them not buy; watch which features trials actually use |
 | `abs impact` | The same weights and must-haves, applied to one change at a time | Build the cheapest version of the top feature and measure |
 | `--switching-cost`, `--incumbent-share`, `--incumbent-price` | How many use an alternative, what it costs them to move, and what they pay it | Ask current users; read the alternative's real price |
-| `--churn`, `--horizon`, `--discount`, `--cac` | A constant monthly churn, the months you count and what a buyer costs to win | Your own retention data or an early pilot; your real marketing spend per buyer |
+| `--churn`, `--horizon`, `--discount`, `--cac` (and, optionally, `--churn-slope` with `--churn-ref-price`) | A monthly churn, constant unless you give a slope, the months you count and what a buyer costs to win | Your own retention data or an early pilot; your real marketing spend per buyer |
 | `tools/anchors` | That shelf prices of comparable products are a reasonable anchor | They are what sellers charge, not what buyers are willing to pay: confirm with customers |
 | Any command | That the model's simplifications do not matter ([Limitations](limitations.md)) | A small real price test |
 

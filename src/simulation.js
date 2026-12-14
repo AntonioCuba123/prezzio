@@ -2,6 +2,8 @@
 // abs ABM Simulation - Agent Based Modeling para PMF
 // ==========================================
 
+const { churnAt, validateChurnSlope } = require('./churn');
+
 /**
  * Agent class - represents a typical user
  */
@@ -468,7 +470,7 @@ function runAbsSimulation(config = {}) {
     ...(segmentDefs && { segmentBreakdown }),
     ...(incumbentBreakdown && { incumbentBreakdown }),
     ...(featureBreakdown && { featureBreakdown }),
-    ...(life && { lifetime: { churn: life.churn, horizon: life.horizon, discount: life.discount, ...(life.cac !== undefined && { cac: life.cac }), ...computeLifetime({ price, unitCost, life, buyRate: buyCount / numAgents, marketSize, fixedCost }) } }),
+    ...(life && { lifetime: { churn: life.churn, ...(life.churnSlope !== undefined && { churnSlope: life.churnSlope, churnRefPrice: life.churnRefPrice }), horizon: life.horizon, discount: life.discount, ...(life.cac !== undefined && { cac: life.cac }), ...computeLifetime({ price, unitCost, life, buyRate: buyCount / numAgents, marketSize, fixedCost }) } }),
     buyCount,
     maybeCount,
     noBuyCount,
@@ -511,6 +513,8 @@ function runAbsSimulation(config = {}) {
  * @param {number} [options.tolerancePct] - "Maybe" band as a percentage over the WTP (see runAbsSimulation)
  * @param {boolean} [options.coverageScalesWtp] - Value the product at WTP x coverage (see runAbsSimulation)
  * @param {number} [options.churn] - Monthly churn (0-1): turns on the lifetime model (see runAbsSimulation)
+ * @param {number} [options.churnSlope] - Monthly churn added per +100% of price over `churnRefPrice` (needs churn and churnRefPrice)
+ * @param {number} [options.churnRefPrice] - Price at which `churn` is the observed rate
  * @param {number} [options.horizon] - Months for the lifetime value (default 12)
  * @param {number} [options.discount] - Monthly discount rate
  * @param {number} [options.cac] - Acquisition cost per buyer
@@ -537,6 +541,8 @@ function quickValidate(price, tolerance = 15, persona = {}, options = {}) {
     tolerancePct: options.tolerancePct,
     coverageScalesWtp: options.coverageScalesWtp,
     churn: options.churn,
+    churnSlope: options.churnSlope,
+    churnRefPrice: options.churnRefPrice,
     horizon: options.horizon,
     discount: options.discount,
     cac: options.cac,
@@ -655,17 +661,19 @@ function computeEconomics({ price, unitCost, fixedCost, marketSize, buyRate }) {
 /**
  * Validates the retention options: `churn` (share of customers lost each month, 0-1) switches the model on;
  * `horizon` (months, integer 1-600, default 12), `discount` (monthly rate >= 0, default 0) and `cac`
- * (acquisition cost per buyer, >= 0) refine it. Returns null when none is given.
+ * (acquisition cost per buyer, >= 0) refine it. `churnSlope` and `churnRefPrice` (together) make the churn depend on the price
+ * (see src/churn.js). Returns null when none is given.
  */
-function validateLifetime({ churn, horizon, discount, cac }) {
-  if (churn === undefined && horizon === undefined && discount === undefined && cac === undefined) return null;
+function validateLifetime({ churn, horizon, discount, cac, churnSlope, churnRefPrice }) {
+  if (churn === undefined && horizon === undefined && discount === undefined && cac === undefined && churnSlope === undefined && churnRefPrice === undefined) return null;
+  if (churn === undefined && (churnSlope !== undefined || churnRefPrice !== undefined)) validateChurnSlope({ churn, churnSlope, churnRefPrice });
   if (churn === undefined) throw new TypeError('horizon, discount and cac need churn: the lifetime model starts from the monthly churn rate');
   if (!Number.isFinite(churn) || churn < 0 || churn > 1) throw new RangeError(`invalid churn: ${churn}. Must be between 0 and 1 (monthly share of customers lost)`);
   const h = horizon ?? 12, d = discount ?? 0;
   if (!Number.isInteger(h) || h < 1 || h > 600) throw new RangeError(`invalid horizon: ${horizon}. Must be an integer of months between 1 and 600`);
   if (!Number.isFinite(d) || d < 0) throw new RangeError(`invalid discount: ${discount}. Must be a monthly rate >= 0`);
   if (cac !== undefined && (!Number.isFinite(cac) || cac < 0)) throw new RangeError(`invalid cac: ${cac}. Must be a number >= 0`);
-  return { churn, horizon: h, discount: d, cac };
+  return { churn, horizon: h, discount: d, cac, ...validateChurnSlope({ churn, churnSlope, churnRefPrice }) };
 }
 
 /**
@@ -678,12 +686,13 @@ function validateLifetime({ churn, horizon, discount, cac }) {
  * `breaksEven` over the horizon (after `fixedCost`).
  */
 function computeLifetime({ price, unitCost, life, buyRate, marketSize, fixedCost }) {
-  const { churn, horizon, discount, cac } = life;
+  const { horizon, discount, cac } = life;
+  const churn = churnAt(life, price);
   const margin = price - (unitCost ?? 0);
   const survive = 1 - churn, q = survive / (1 + discount);
   const geo = r => (r === 1 ? horizon : (1 - Math.pow(r, horizon)) / (1 - r)); // sum of r^t for t < horizon
   const ltv = margin * geo(q);
-  const out = { expectedMonths: Math.round(geo(survive) * 100) / 100, ltv: Number(ltv.toPrecision(8)) };
+  const out = { ...(life.churnSlope !== undefined && { churnAtPrice: Number(churn.toPrecision(8)) }), expectedMonths: Math.round(geo(survive) * 100) / 100, ltv: Number(ltv.toPrecision(8)) };
   if (cac !== undefined) {
     out.ltvToCac = cac > 0 ? Number((ltv / cac).toPrecision(8)) : null;
     let n = 0, cum = 0;
@@ -777,7 +786,7 @@ function runMonteCarlo(config = {}) {
   }
   if (life) {
     const { profitPerCustomer: _p, netProfit: _n, breaksEven: _b, ...perBuyer } = lifeFixed;
-    out.lifetime = { churn: life.churn, horizon: life.horizon, discount: life.discount, ...(life.cac !== undefined && { cac: life.cac }), ...perBuyer, profitPerCustomer: summary(lifeProfit, sig) };
+    out.lifetime = { churn: life.churn, ...(life.churnSlope !== undefined && { churnSlope: life.churnSlope, churnRefPrice: life.churnRefPrice }), horizon: life.horizon, discount: life.discount, ...(life.cac !== undefined && { cac: life.cac }), ...perBuyer, profitPerCustomer: summary(lifeProfit, sig) };
     if (lifeNet.length) { out.lifetime.netProfit = summary(lifeNet, sig); out.lifetime.probBreakEven = round2(lifeBreakEvens / runs); }
   }
   return out;

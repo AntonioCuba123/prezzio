@@ -33,6 +33,8 @@ YOUR BUSINESS
   --fixed-cost N                     fixed launch/operating cost: adds break-even units
   --market-size N                    number of potential customers: adds expected buyers and net profit
   --churn R                          monthly share of customers lost (0-1): turns on the lifetime model (LTV, payback)
+  --churn-slope K                    churn depends on the price: adds K to the monthly churn per +100% of price over --churn-ref-price (0.015 = 1.5 points; needs --churn)
+  --churn-ref-price P                price at which --churn was observed (goes with --churn-slope)
   --horizon MONTHS                   months counted for the lifetime value (default 12; needs --churn)
   --discount R                       monthly discount rate for the lifetime value (default 0; needs --churn)
   --cac N                            acquisition cost per buyer: adds LTV/CAC and the payback period (needs --churn)

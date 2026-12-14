@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added (price-dependent churn)
+- **`--churn-slope K` and `--churn-ref-price P`** make the monthly churn of the lifetime model depend on the price: `churn(price) = churn + K x (price - P) / P`, kept between 0 and 1, where `K` is the churn added per +100% of price over the reference (`0.015` is 1.5 points) and `P` is the price at which `--churn` was observed. Both are your assumptions, they go together and they need `--churn`. The lifetime lines print the churn used at each price (`churnAtPrice` in JSON), and in `--config` they are `churnSlope` and `churnRefPrice`. Without them the churn is constant, as before: 4 representative commands (a price, a lifetime sweep, JSON) are byte-for-byte identical to the previous version. `test/churn-slope.test.js` covers the line, a hand calculation, the off case and the validation.
+
 ### Added (repeat business)
 - **`abs-credit` and `abs-credit stress` can count the borrowers who come back.** `--repeat-prob N` (0 to 1) is the share of those who finish the term without default who borrow again, `--cycles N` the loans counted per borrower (the first included), `--opex-repeat N` the cost of a repeat loan and `--repeat-discount N` the points of rate taken off it. Cycle k weighs (survival x repeat-prob)^(k-1). The JSON gains `loansPerApplicant` and `loansPerBorrower` only when it is on, and `volumePerApplicant` then counts every loan. `abs-credit losses` refuses the options (it does not model repeat business). The engine takes `repeatProb`, `repeatCycles`, `repeatOpex` and `repeatDiscount`.
 - Results are identical when it is off: six representative commands (sweep, json, stress, losses, cap and max-pd) match `main` byte for byte with a fixed seed, and only the `--help` text changes. `test/credit-repeat.test.js` covers it, pins the numbers of `docs/credit.md` and checks one applicant by hand.
