@@ -123,7 +123,7 @@ if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios 
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
 if (losses && TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults use the undiscounted schedule to maturity' });
 if (losses && REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults do not model repeat business yet' });
-const n = (v, name) => { const x = Number(v); if (!Number.isFinite(x)) fail(`${name} must be a number`); return x; };
+const n = (v, name) => { const x = Number(v); if ((typeof v === 'string' && v.trim() === '') || !Number.isFinite(x)) fail(`${name} must be a number`); return x; };
 const pct = (v, name) => n(v, name) / 100;
 
 const min = pct(pos[0], 'min'), max = pct(pos[1], 'max');

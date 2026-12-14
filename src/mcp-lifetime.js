@@ -7,7 +7,7 @@ const r2 = x => (x === undefined || x === null ? x : Math.round(x * 1e2) / 1e2);
 const r4 = x => (x === undefined || x === null ? x : Math.round(x * 1e4) / 1e4);
 
 const PROPERTIES = {
-  market_size: { type: 'integer', description: 'Potential customers per month (optional): adds expected buyers and net profit. The user\'s assumption' },
+  market_size: { type: 'integer', description: 'Size of ONE cohort of potential customers, not a monthly inflow (optional): adds expected buyers and the net profit of that cohort over the horizon. The user\'s assumption' },
   fixed_cost: { type: 'number', description: 'Fixed cost over the period (optional; needs market_size to matter). The user\'s assumption' },
   churn_monthly: { type: 'number', description: 'Share of customers lost each month, 0 to 1 (optional): turns on the lifetime value (LTV, LTV/CAC, payback). The user\'s assumption: ask for it' },
   horizon_months: { type: 'integer', description: 'Months counted for the lifetime value (default 12; needs churn_monthly)' },

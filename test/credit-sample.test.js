@@ -2,7 +2,7 @@
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { sweepRates } = require('../src/credit');
+const { sweepRates, stressRates } = require('../src/credit');
 const { sampleStress, parseRanges, percentile } = require('../src/credit-ranges');
 
 const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -36,6 +36,14 @@ assert.strictEqual(a.bestByMedian.median, Math.max(...a.rows.map(r => r.median))
 assert.strictEqual(a.bestByP10.p10, Math.max(...a.rows.map(r => r.p10)));
 assert.strictEqual(a.minRegret.maxRegret, Math.min(...a.rows.map(r => r.maxRegret)));
 assert.deepStrictEqual(a.rows.map(r => r.base), sweepRates(0.15, 0.7, BASE).rows.map(r => r.profitPerApplicant), 'base is the plain sweep');
+
+// ---- Without a seed every combination still meets the same applicants: equal assumptions, equal results ----
+const NOSEED = { ...BASE, numAgents: 100, runs: 1 }; delete NOSEED.seed;
+const unseeded = sampleStress(0.15, 0.7, NOSEED, { fundingCost: [0.08, 0.08] }, { samples: 4 });
+assert.ok(unseeded.rows.every(r => r.p10 === r.p90), 'a degenerate range gives P10 = P90 even without a seed');
+const twin = stressRates(0.15, 0.7, NOSEED, [{ name: 'a', fundingCost: { add: 0 } }, { name: 'b', fundingCost: { add: 0 } }]);
+assert.deepStrictEqual(twin.scenarios[1].sweep, twin.scenarios[2].sweep, 'stress scenarios share the applicants without a seed');
+assert.deepStrictEqual(twin.scenarios[0].sweep, twin.scenarios[1].sweep, 'and so does the base');
 
 // ---- Degenerate ranges are plain sweeps ----
 const flat = sampleStress(0.15, 0.7, BASE, { fundingCost: [0.1, 0.1], pdMedian: [0.04, 0.04] }, { samples: 4, seed: 1 });

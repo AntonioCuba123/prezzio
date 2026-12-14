@@ -97,7 +97,7 @@ function loanEconomics(rate, pd, options = {}) {
   const h = 1 - Math.pow(1 - pdEff, 1 / 12);
   const hp = prepayHazard(c.prepayRate), df = discountFactors(c.discountRate, n);
   const pay = i === 0 ? c.amount / n : c.amount * i / (1 - Math.pow(1 + i, -n));
-  let bal = c.amount, alive = 1, noDefault = 1, interest = 0, funding = 0, loss = 0, lifeMonths = 0;
+  let bal = c.amount, alive = 1, cumDefault = 0, interest = 0, funding = 0, loss = 0, lifeMonths = 0;
   for (let t = 1; t <= n; t++) {
     const interestDue = bal * i;
     funding += alive * bal * f * df[t];
@@ -105,10 +105,12 @@ function loanEconomics(rate, pd, options = {}) {
     loss += alive * h * c.lgd * bal * df[t];
     lifeMonths += alive;
     bal = bal - (pay - interestDue);
+    cumDefault += alive * h;
     alive *= (1 - h) * (1 - hp);
-    noDefault *= 1 - h;
   }
-  // `survival`: still paying at the end of the term. `noDefault`: never defaulted (it includes who repaid early): the ones who may borrow again.
+  // `survival`: still paying at the end of the term. `noDefault`: never defaulted (it includes who repaid early, who cannot default
+  // afterwards): the ones who may borrow again. Without prepayment it is the same number as `survival`, bit for bit.
+  const noDefault = hp > 0 ? 1 - cumDefault : alive;
   return { interest, funding, loss, opex: c.opexPerLoan, profit: interest - funding - loss - c.opexPerLoan, payment: pay, pdEff, survival: alive, noDefault };
 }
 
@@ -328,6 +330,9 @@ function shiftValue(key, value, spec, bounds = STRESS_BOUNDS) {
  * pdSensitivity, opexPerLoan, repeatProb and rmax (see src/credit-shifts.js): those appear in `params` only when a scenario names them.
  */
 function stressRates(min, max, options = {}, scenarios = ['adverse', 'severe']) {
+  // Without a seed every sweep would draw its own applicants and the differences between scenarios would include sampling noise:
+  // draw ONE seed for the whole stress so that they compare the same applicants (a seed given by the user is untouched).
+  if (options.seed === undefined) options = { ...options, seed: Math.floor(Math.random() * 0x7fffffff) };
   const base = resolve(options);
   const list = [{ name: 'base' }, ...scenarios.map(sc => {
     if (typeof sc === 'string') {

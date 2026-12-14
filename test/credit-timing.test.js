@@ -41,7 +41,12 @@ assert.ok(loanEconomics(0.3, 0.05, { discountRate: 0.09 }).profit < e0.profit, '
 
 // ---- Prepay: it stops the interest, the funding and the loss of the rest; it does not change who defaulted ----
 const p0 = loanEconomics(0.3, 0.05, {}), pp = loanEconomics(0.3, 0.05, { prepayRate: 0.2 });
-assert.strictEqual(pp.noDefault, p0.noDefault, 'prepaying does not change the probability of never defaulting');
+assert.ok(pp.noDefault > p0.noDefault, 'who prepaid cannot default afterwards: more borrowers never default');
+// by hand: PD 0.5 a year, a 12-month loan, everyone who has not defaulted after month 1 repays at once: only the first month's hazard applies
+const h12 = 1 - Math.pow(0.5, 1 / 12), all = loanEconomics(0.3, 0.5, { termMonths: 12, pdSensitivity: 0, prepayRate: 1 });
+close(all.noDefault, 1 - h12, 1e-12, 'noDefault with immediate prepayment');
+close(all.survival, 0, 1e-12, 'nobody is left paying');
+close(evaluateRate(0.3, [{ pd: 0.5, rmax: 5 }], { termMonths: 12, pdSensitivity: 0, prepayRate: 1, repeatProb: 1, repeatCycles: 2 }).loansPerBorrower, 2 - h12, 1e-12, 'loans per borrower: the first plus those who never defaulted');
 assert.strictEqual(p0.noDefault, p0.survival, 'without prepay survival and noDefault are the same number');
 close(pp.survival, p0.survival * Math.pow(0.8, 24 / 12), 1e-12, 'survival loses the prepaid share each year');
 assert.ok(pp.interest < p0.interest && pp.funding < p0.funding && pp.loss < p0.loss, 'every later flow shrinks');
@@ -59,7 +64,7 @@ const ev = evaluateRate(1.0, person, o);
 close(ev.profitPerApplicant, a1.profit + w2 * discountAt(0.12, 3) * a2.profit + w3 * discountAt(0.12, 6) * a2.profit, 1e-9, 'repeat with discount and prepay, by hand');
 close(ev.loansPerBorrower, 1 + w2 + w3, 1e-9, 'loans per borrower use who never defaulted, including who repaid early');
 const evNoPrepay = evaluateRate(1.0, person, { ...o, prepayRate: 0 });
-close(evNoPrepay.loansPerBorrower, ev.loansPerBorrower, 1e-12, 'prepaying does not change how many come back');
+assert.ok(ev.loansPerBorrower > evNoPrepay.loansPerBorrower, 'prepaying lets more come back: those who repaid cannot default afterwards');
 
 // ---- Stress takes them (it is the same sweep under other conditions) ----
 const st = stressRates(0.4, 1.2, { ...CASE, runs: 2, seed: 1, discountRate: 0.12, prepayRate: 0.3 }, ['adverse']);
@@ -98,7 +103,9 @@ for (const [args, text] of [
   [['losses', '8', '14', ...H, '--prepay', '5'], 'not to losses'],
   [['calibrate', 'examples/credit-portfolio-synthetic.csv', '--prepay', '5'], 'not to calibrate'],
   [['8', '14', ...H, '--discount', 'x'], '--discount must be a number'],
-  [['8', '14', ...H, '--prepay', '150'], 'invalid prepayRate']
+  [['8', '14', ...H, '--prepay', '150'], 'invalid prepayRate'],
+  [['8', '14', ...H, '--discount', ''], '--discount must be a number'],
+  [['8', '14', ...H, '--prepay', '  '], '--prepay must be a number']
 ]) {
   const r = run(args);
   assert.strictEqual(r.status, 2, args.join(' '));

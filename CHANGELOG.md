@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed (findings of the automated reviews of the merged pull requests)
+- **Repeat business with `--prepay`**: a borrower who repaid early kept accumulating default risk for the rest of the term, so the share who may borrow again was understated (with a 50% PD and immediate prepayment: 0.50 instead of 0.9439). `loanEconomics` now accumulates the defaults of the borrowers who are still active; without prepayment `noDefault` is still the same number as `survival`, bit for bit.
+- **`--churn-slope` accepts a negative value** in the CLI (retention that improves with price), as the library and the docs already did. A blank operand of any numeric option (`--discount ""`, `--prepay " "`) is now an error instead of a silent 0.
+- **A stress and the ranges mode without `--seed`** now draw one seed for the whole run, so every scenario meets the same applicants; before, the differences included sampling noise. A seed given by the user changes nothing.
+- **MCP**: `market_size` is described as one cohort of potential customers, not a monthly inflow, which is what the lifetime net profit counts.
+
 ### Added (MCP: credit timing, repeat business and ranges)
 - **`rate_sweep` and `rate_stress` take `discount_pct`, `prepay_pct` and the repeat business inputs** (`repeat_prob`, `cycles`, `opex_repeat`, `repeat_discount_pct`), all optional and without defaults, and repeat them under `assumptions` (`timing`, `repeat_business`; rows also carry `loans_per_borrower` when repeat business is on). **`rate_stress` scenarios can shift `rmax`** (`add` or `mul` on both ends, no `set`), **`pd_sensitivity`, `opex` and `repeat_prob`**, and a new mode `sample` + `ranges` draws N combinations from the user's ranges and returns P10, median and P90 per rate. `rate_losses` and `rate_calibrate` refuse the timing and repeat inputs, as the command line does. New `src/mcp-credit.js`. With none of the new inputs the answers are byte-identical to the previous version (10 requests compared, including errors); the numbers match the command line and `docs/credit.md` (`test/mcp-credit.test.js`).
 

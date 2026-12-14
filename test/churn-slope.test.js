@@ -60,6 +60,11 @@ assert.ok(on.stdout.includes('churn 10% a month at this price, 5% at $30.00'), `
 assert.strictEqual(JSON.parse(run([...base, '--json']).stdout).lifetime.churn, 0.05);
 const js = JSON.parse(run([...base, '--churn-slope', '0.05', '--churn-ref-price', '30', '--json']).stdout).lifetime;
 assert.strictEqual(js.churnSlope, 0.05); close(js.churnAtPrice, 0.1, 1e-9, 'json churnAtPrice');
+// a negative slope (retention improves with price) is allowed, as in the library: 0.05 - 0.02 x (60 - 30) / 30 = 0.03
+const neg = run([...base, '--churn-slope', '-0.02', '--churn-ref-price', '30', '--json']);
+assert.strictEqual(neg.status, 0, neg.stderr); close(JSON.parse(neg.stdout).lifetime.churnAtPrice, 0.03, 1e-9, 'negative slope');
+assert.strictEqual(run([...base, '--churn-slope', 'x', '--churn-ref-price', '30']).status, 2, 'a slope that is not a number is refused');
+assert.strictEqual(run([...base, '--churn-slope', '', '--churn-ref-price', '30']).status, 2, 'a blank slope is refused');
 for (const [args, text] of [
   [['60', '--wtp', '20,100', '--churn-slope', '0.05', '--churn-ref-price', '30'], 'need --churn'],
   [[...base, '--churn-slope', '0.05'], 'go together'],
