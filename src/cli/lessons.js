@@ -97,7 +97,7 @@ const LESSONS = [
   {
     title: 'Loans: which rate to charge?',
     goal: 'Find the annual rate that earns the most once riskier applicants accept it.',
-    tool: 'abs-credit',
+    tool: 'prezzio-credit',
     cmd: ['15', '70', '--step', '5', '--agents', '500', '--runs', '3', '--seed', '1'],
     read: [
       'A higher rate earns more per loan but fewer applicants take it (take-up falls).',

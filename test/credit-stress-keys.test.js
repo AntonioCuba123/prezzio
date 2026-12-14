@@ -1,4 +1,4 @@
-// abs-credit stress: the extra keys of a scenario (rmax, pdSensitivity, opex, repeatProb) in src/credit-shifts.js.
+// prezzio-credit stress: the extra keys of a scenario (rmax, pdSensitivity, opex, repeatProb) in src/credit-shifts.js.
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

@@ -1,4 +1,4 @@
-// Entry point of the `abs` command line: parse, validate, dispatch to a command.
+// Entry point of the `prezzio` command line: parse, validate, dispatch to a command.
 const { parseCommandLine } = require('./args');
 const { buildContext } = require('./context');
 const { fail } = require('./util');
@@ -22,7 +22,7 @@ function run() {
   const first = positional[0];
   if (first === 'help') showHelp(positional[1]);
   if (first === undefined && Object.keys(opts).length === 0) showConciseHelp();
-  if (first === undefined) fail('Give a price or a command.', { hint: 'For example: abs 49 --wtp 30,80   or   abs sweep 20 100   or   abs practice' });
+  if (first === undefined) fail('Give a price or a command.', { hint: 'For example: prezzio 49 --wtp 30,80   or   prezzio sweep 20 100   or   prezzio practice' });
   if (!Object.prototype.hasOwnProperty.call(COMMANDS, first) && !Number.isFinite(Number(first))) {
     if (looksLikeNumber(first)) fail(`The price must be a number greater than 0 (got "${first}")`, { hint: 'Write it as a plain number, for example 49 or 49.50' });
     fail(`Unknown command: ${first}`, { hint: suggestion(first, Object.keys(COMMANDS), true) });

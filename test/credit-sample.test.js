@@ -1,4 +1,4 @@
-// abs-credit stress --sample N --range ...: the profit of each rate across combinations drawn from the user's ranges.
+// prezzio-credit stress --sample N --range ...: the profit of each rate across combinations drawn from the user's ranges.
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -93,7 +93,7 @@ for (const [args, text] of [
   [['stress', '15', '70', '--range', 'funding=6:12'], 'need each other'],
   [['stress', '15', '70', '--sample', '8', '--range', 'funding=6:12', '--scenarios', 'adverse'], 'replaces --scenarios'],
   [['stress', '15', '70', '--sample', '8', '--range', 'funding=6:12', '--scenario', 'a:funding=+3'], 'replaces --scenarios'],
-  [['15', '70', '--sample', '8', '--range', 'funding=6:12'], 'belong to: abs-credit stress'],
+  [['15', '70', '--sample', '8', '--range', 'funding=6:12'], 'belong to: prezzio-credit stress'],
   [['stress', '15', '70', '--sample', '0', '--range', 'funding=6:12'], 'invalid samples'],
   [['stress', '15', '70', '--sample', '8', '--range', 'funding=14:6'], 'LOW is above HIGH'],
   [['stress', '15', '70', '--sample', 'x', '--range', 'funding=6:12'], '--sample must be a number']

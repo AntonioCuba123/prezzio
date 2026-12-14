@@ -6,9 +6,7 @@
   "bin": {
     "prezzio": "src/cli.js",
     "prezzio-credit": "src/credit-cli.js",
-    "prezzio-mcp": "src/mcp.js",
-    "abs": "src/cli.js",
-    "abs-credit": "src/credit-cli.js"
+    "prezzio-mcp": "src/mcp.js"
   },
   "files": [
     "src/",
@@ -38,7 +36,7 @@
     "interest-rate",
     "credit"
   ],
-  "author": "AntonioCuba123",
+  "author": "Sinapsis Innovadora",
   "license": "MIT",
   "dependencies": {},
   "engines": {

@@ -1,4 +1,4 @@
-// abs sweep <min> <max>: price curve, optimum and robustness
+// prezzio sweep <min> <max>: price curve, optimum and robustness
 const { sweepPrices, sensitivitySweep } = require('../../simulation');
 const { fail, money, int, num, band } = require('../util');
 

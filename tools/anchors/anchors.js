@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-// Turns a file of observed shelf prices (JSON or CSV, e.g. an export from a price tracker) into inputs for abs:
+// Turns a file of observed shelf prices (JSON or CSV, e.g. an export from a price tracker) into inputs for prezzio:
 // either the price of the alternative customers pay today (--use incumbent) or WTP-range scenarios for
-// `abs sweep --wtp-grid` (--use wtp-grid). Offline and dependency-free: it never touches the network.
+// `prezzio sweep --wtp-grid` (--use wtp-grid). Offline and dependency-free: it never touches the network.
 //
 // Shelf prices are what sellers charge where products sell, not what buyers are willing to pay: they anchor the
 // assumptions, they do not calibrate the model. See the README section "Anchors from shelf prices".
@@ -24,7 +24,7 @@ name, price, and optionally list_price, store, currency, category, line, product
   --price-field price|list   price actually charged (default) or the list price before discounts
   --max-age-days N        ignore snapshots older than N days (relative to --now, default today)
   --now YYYY-MM-DD        reference date for --max-age-days (default today)
-  --out FILE.json         write an abs --config file (keys starting with _ are notes)
+  --out FILE.json         write an prezzio --config file (keys starting with _ are notes)
 `;
 
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -188,7 +188,7 @@ function main(argv) {
   else console.log(`WTP scenarios for --wtp-grid: ${config.wtpGrid.map(g => g.join('–')).join(' | ')} (per ${s.unit}). They assume your product is comparable to these.`);
   if (o.out) {
     fs.writeFileSync(o.out, JSON.stringify(config, null, 2) + '\n');
-    console.log(`Wrote ${o.out}: use it with  abs ${o.use === 'wtp-grid' ? `sweep ${s.p10} ${s.p90}` : `${s.p50}`} --config ${o.out}`);
+    console.log(`Wrote ${o.out}: use it with  prezzio ${o.use === 'wtp-grid' ? `sweep ${s.p10} ${s.p90}` : `${s.p50}`} --config ${o.out}`);
   }
   return 0;
 }

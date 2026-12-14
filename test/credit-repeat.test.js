@@ -1,4 +1,4 @@
-// Repeat business in abs-credit: whoever finishes the term without default borrows again.
+// Repeat business in prezzio-credit: whoever finishes the term without default borrows again.
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

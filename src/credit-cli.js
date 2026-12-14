@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// CLI: abs-credit <min%> <max%> [options]   sweep annual rates and mark the most profitable one
-//      abs-credit stress <min%> <max%> [options]   the same under worse assumptions: which rate holds up?
-//      abs-credit losses <min%> <max%> [options]   simulated defaults: the spread of the profit, with defaults that move together
-//      abs-credit calibrate <file.csv> [options]   fit the model to your portfolio by rate band
+// CLI: prezzio-credit <min%> <max%> [options]   sweep annual rates and mark the most profitable one
+//      prezzio-credit stress <min%> <max%> [options]   the same under worse assumptions: which rate holds up?
+//      prezzio-credit losses <min%> <max%> [options]   simulated defaults: the spread of the profit, with defaults that move together
+//      prezzio-credit calibrate <file.csv> [options]   fit the model to your portfolio by rate band
 const { sweepRates, stressRates, simulateSweep, STRESS_PRESETS, DEFAULTS } = require('./credit');
 const { calibrate, parseCreditCsv } = require('./credit-calibrate');
 const fs = require('fs');
 const style = require('./style');
 style.install();
 
-const USAGE = `Usage: abs-credit <min> <max> [options]      rates in % per year, e.g. abs-credit 15 70
-       abs-credit stress <min> <max> [options]   the same under worse assumptions: which rate holds up?
-       abs-credit losses <min> <max> [options]   simulated defaults: how wide is the profit, if defaults move together?
-       abs-credit calibrate <file.csv> [options] fit rmax range, median default and rho to your portfolio
+const USAGE = `Usage: prezzio-credit <min> <max> [options]      rates in % per year, e.g. prezzio-credit 15 70
+       prezzio-credit stress <min> <max> [options]   the same under worse assumptions: which rate holds up?
+       prezzio-credit losses <min> <max> [options]   simulated defaults: how wide is the profit, if defaults move together?
+       prezzio-credit calibrate <file.csv> [options] fit rmax range, median default and rho to your portfolio
 Defaults are ASSUMPTIONS: replace them with your portfolio.
 
 THE LOAN
@@ -33,17 +33,17 @@ CREDIT POLICY
   --max-pd N            policy: reject applicants with PD above this, % (default: approve all)
   --cap N               legal maximum rate, % (the sweep stops there)
 
-REPEAT BUSINESS (abs-credit and stress; off by default)
+REPEAT BUSINESS (prezzio-credit and stress; off by default)
   --repeat-prob N       0-1: share of borrowers who finish the term without default and borrow again (default 0 = off)
   --cycles N            loans counted per borrower, the first included (default 1; needs --repeat-prob)
   --opex-repeat N       cost of a repeat loan (default: the same as --opex)
   --repeat-discount N   points of annual rate taken off a repeat loan, % (default 0)
 
-TIMING (abs-credit and stress; off by default; in % a year, like --funding)
+TIMING (prezzio-credit and stress; off by default; in % a year, like --funding)
   --discount N          annual rate that brings each month's interest, funding and loss to today, % (default 0 = undiscounted)
   --prepay N            annual probability that a borrower who has not defaulted repays the whole balance early, % (default 0 = never)
 
-STRESS (abs-credit stress)
+STRESS (prezzio-credit stress)
   --sample N --range R  instead of scenarios: draw N combinations (1-500) from YOUR ranges and show P10, median and P90 of each rate's profit
                         R = funding=8:14,pd=3:9,rmax_add=-10:10 (percent; also lgd, rho, pd-sensitivity, opex, repeat-prob; no defaults)
   --scenarios A,B       preset scenarios: adverse, severe (default when no --scenario is given)
@@ -51,11 +51,11 @@ STRESS (abs-credit stress)
                         also: rmax=-10 or rmax=x0.8 (moves both ends of --rmax; no plain value), pd-sensitivity=x2,
                         opex=+500, repeat-prob=-0.2 (needs --repeat-prob and --cycles)
 
-LOSSES (abs-credit losses)
+LOSSES (prezzio-credit losses)
   --default-corr N      0-0.99: how much defaults move together through a common shock (default 0 = independent)
   --sim-runs N          simulated portfolios (default 300, at most 2000)
 
-CALIBRATION (abs-credit calibrate FILE.csv)
+CALIBRATION (prezzio-credit calibrate FILE.csv)
   FILE.csv              one row per rate band you really offered: rate (%), applicants, booked, defaulted (12 months)
   --pd-sigma N          ASSUMED dispersion of risk (default ${DEFAULTS.pdSigma}); aggregates cannot estimate it
   --pd-sensitivity N    ASSUMED rise of PD per +10pp of rate (default ${DEFAULTS.pdSensitivity}); rho is estimated given it
@@ -69,7 +69,7 @@ RUN AND OUTPUT
   --seed N              reproducible result
   --format table|json   output (default table)
   --json                same as --format json
-  -q, --quiet           accepted so a script can use it with abs; abs-credit prints no tips
+  -q, --quiet           accepted so a script can use it with prezzio; prezzio-credit prints no tips
 
   --no-color            plain text, no green (also: NO_COLOR=1; already plain when piped or with --format json)
   --version             print the version and exit
@@ -81,7 +81,7 @@ const { showVersion } = require('./cli/help');
 const { rateBox } = require('./cli/verdict');
 const { sampleStress, parseRanges } = require('./credit-ranges');
 const { printSample } = require('./credit-sample-print');
-const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
+const fail = (msg, extra) => failWith(msg, { program: 'prezzio-credit', ...extra });
 
 const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--sample', '--range', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
@@ -91,7 +91,7 @@ for (let i = 0; i < args.length; i++) {
   if (a === '-h' || a === '--help') { console.log(style.helpText(USAGE)); process.exit(0); }
   if (a === '--version') showVersion();
   if (a === '--json') { jsonFlag = true; continue; }
-  if (a === '-q' || a === '--quiet') continue; // abs-credit prints no tips: accepted so one script can call both tools
+  if (a === '-q' || a === '--quiet') continue; // prezzio-credit prints no tips: accepted so one script can call both tools
   if (a === '--scenario') { if (args[i + 1] === undefined) fail('Missing value for --scenario'); (o.scenarioList = o.scenarioList || []).push(args[++i]); continue; }
   if (WITH_VALUE.has(a)) { if (args[i + 1] === undefined) fail(`Missing value for ${a}`); o[a.slice(2)] = args[++i]; }
   else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--json', '--quiet', '--no-color', '--color']) });
@@ -105,8 +105,8 @@ if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { co
 const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
 const TIMING_FLAGS = ['discount', 'prepay'];
 if (pos[0] === 'calibrate') {
-  if (TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to calibrate');
-  if (REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to calibrate');
+  if (TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to prezzio-credit and prezzio-credit stress, not to calibrate');
+  if (REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to prezzio-credit and prezzio-credit stress, not to calibrate');
   runCalibrate(); return;
 }
 if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.isFinite(Number(pos[0]))) {
@@ -115,14 +115,14 @@ if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.is
 }
 const stress = pos[0] === 'stress', losses = pos[0] === 'losses';
 if (stress || losses) pos.shift();
-if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
-if (!stress && (o.sample !== undefined || o.range !== undefined)) fail('--sample and --range belong to: abs-credit stress <min> <max>');
+if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: prezzio-credit 15 70' });
+if (!stress && (o.sample !== undefined || o.range !== undefined)) fail('--sample and --range belong to: prezzio-credit stress <min> <max>');
 if (stress && (o.sample === undefined) !== (o.range === undefined)) fail('--sample N and --range need each other: --sample 50 --range "funding=8:14,pd=3:9"');
 if (stress && o.sample !== undefined && (o.scenarios !== undefined || o.scenarioList)) fail('--sample --range replaces --scenarios and --scenario: use one or the other');
-if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
-if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
-if (losses && TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults use the undiscounted schedule to maturity' });
-if (losses && REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults do not model repeat business yet' });
+if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: prezzio-credit stress <min> <max>');
+if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: prezzio-credit losses <min> <max>');
+if (losses && TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to prezzio-credit and prezzio-credit stress, not to losses', { hint: 'Simulated defaults use the undiscounted schedule to maturity' });
+if (losses && REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to prezzio-credit and prezzio-credit stress, not to losses', { hint: 'Simulated defaults do not model repeat business yet' });
 const n = (v, name) => { const x = Number(v); if ((typeof v === 'string' && v.trim() === '') || !Number.isFinite(x)) fail(`${name} must be a number`); return x; };
 const pct = (v, name) => n(v, name) / 100;
 
@@ -188,7 +188,7 @@ if (style.visual()) {
   rateBox({ rate: o1.rate, columns: process.stdout.columns, takeUp: o1.takeUp, avgPd: o1.avgPd, profit: o1.profitPerApplicant, total: o1.totalProfit, warnings }).forEach(l => console.log(l));
 }
 
-// ---- abs-credit stress ---------------------------------------------------------------------------------
+// ---- prezzio-credit stress ---------------------------------------------------------------------------------
 function parseScenario(text) {
   const i = text.indexOf(':');
   if (i < 1) fail(`--scenario "${text}": use NAME:CHANGES, e.g. "bad:funding=+3,pd=x2"`);
@@ -271,7 +271,7 @@ function runStress() {
 }
 
 function runCalibrate() {
-  if (pos.length !== 2) fail('Give the CSV file: abs-credit calibrate portfolio.csv');
+  if (pos.length !== 2) fail('Give the CSV file: prezzio-credit calibrate portfolio.csv');
   const num = (v, name) => { const x = Number(v); if (!Number.isFinite(x)) fail(`${name} must be a number`); return x; };
   const copt = {};
   if (o['pd-sigma'] !== undefined) copt.pdSigma = num(o['pd-sigma'], '--pd-sigma');
@@ -300,7 +300,7 @@ function runCalibrate() {
   console.log('If you change what is assumed, the fit stays about as good and the estimates move:');
   console.log('  pd-sigma  pd-sensitivity   median PD     rho    deviance');
   for (const r of res.profile) console.log(`${String(r.pdSigma).padStart(9)} ${String(r.pdSensitivity).padStart(15)}   ${pc(r.pdMedian, 2).padStart(9)}  ${r.rho.toFixed(2).padStart(6)}  ${r.deviance.toFixed(1).padStart(8)}`);
-  console.log(`\nUse it:  abs-credit ${Math.floor(Math.min(...data.map(d => d.rate)) * 100)} ${Math.ceil(Math.max(...data.map(d => d.rate)) * 100)} --rmax ${(P.rmaxLo.value * 100).toFixed(1)},${(P.rmaxHi.value * 100).toFixed(1)} --pd ${(P.pdMedian.value * 100).toFixed(2)} --rho ${P.rho.value.toFixed(2)} --pd-sigma ${res.pdSigma} --pd-sensitivity ${res.pdSensitivity}`);
+  console.log(`\nUse it:  prezzio-credit ${Math.floor(Math.min(...data.map(d => d.rate)) * 100)} ${Math.ceil(Math.max(...data.map(d => d.rate)) * 100)} --rmax ${(P.rmaxLo.value * 100).toFixed(1)},${(P.rmaxHi.value * 100).toFixed(1)} --pd ${(P.pdMedian.value * 100).toFixed(2)} --rho ${P.rho.value.toFixed(2)} --pd-sigma ${res.pdSigma} --pd-sensitivity ${res.pdSensitivity}`);
   console.log('\nWhat aggregates can and cannot tell you: take-up by rate identifies the acceptance range well. The default rates identify only the average level of default and how it rises with the rate, so the median, the dispersion and rho are not separable: they depend on the two assumptions above, and the table shows by how much.');
   console.log('It also assumes the applicants in each rate band are comparable (rates assigned at random, or the same population). If you price by risk, a high rate goes to risky applicants anyway and the bands are not comparable: do not trust rho.');
 }

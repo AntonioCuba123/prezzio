@@ -1,4 +1,4 @@
-// Calibration from portfolio aggregates (abs-credit calibrate): recovery of known numbers, what is NOT identified, CSV, CLI, docs.
+// Calibration from portfolio aggregates (prezzio-credit calibrate): recovery of known numbers, what is NOT identified, CSV, CLI, docs.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -88,10 +88,10 @@ const run = (...a) => spawnSync(process.execPath, [cli, ...a], { encoding: 'utf8
 const j = JSON.parse(run('calibrate', file, '--format', 'json').stdout);
 assert.deepStrictEqual(j, JSON.parse(JSON.stringify(n)), 'the CLI returns what the engine returns');
 const txt = run('calibrate', file, '--no-color').stdout;
-assert.ok(txt.includes('Assumed, NOT estimated') && txt.includes('Use it:  abs-credit 14 42 --rmax'));
+assert.ok(txt.includes('Assumed, NOT estimated') && txt.includes('Use it:  prezzio-credit 14 42 --rmax'));
 assert.ok(run('calibrate').status !== 0 && run('calibrate', 'no-such-file.csv').status !== 0);
 // the command it prints runs
-const cmd = txt.match(/Use it:  abs-credit (.*)/)[1].split(' ');
+const cmd = txt.match(/Use it:  prezzio-credit (.*)/)[1].split(' ');
 assert.strictEqual(run(...cmd, '--no-color', '--runs', '2').status, 0, 'the suggested command runs');
 
 // The fit message is honest: a file the model cannot reproduce must not be reported as reproduced

@@ -1,11 +1,11 @@
-// abs experiment: how long does it take to find the price by testing it?
+// prezzio experiment: how long does it take to find the price by testing it?
 const { runPriceExperiment } = require('../../simulation');
 const { fail, num } = require('../util');
 
 module.exports = function experiment(ctx, printers) {
   const { features, unitCost, marketOpts, wtpSamples, wtpSmoothing, seed, wtpDistribution, persona, positional, opts, segments } = ctx;
   const { printExperiment } = printers;
-  if (positional.length !== 3) fail('experiment needs <min> and <max> (e.g. abs experiment 30 80 --visitors 2000)');
+  if (positional.length !== 3) fail('experiment needs <min> and <max> (e.g. prezzio experiment 30 80 --visitors 2000)');
   const lo = num(positional[1], '<min>'), hi = num(positional[2], '<max>');
   if (hi <= lo) fail('<max> must be greater than <min>');
   const st = opts.step !== undefined ? num(opts.step, '--step') : (hi - lo) / 5;

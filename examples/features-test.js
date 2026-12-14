@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** 
- * Example: testing features using the ABM simulation `abs`
+ * Example: testing features using the ABM simulation `prezzio`
  * 
  * Ejecutar: node examples/features-test.js
  */
@@ -34,7 +34,7 @@ const resultC = runAbsSimulation({
   tolerance: 30
 });
 
-console.log('=== Feature Testing with the ABM Simulation `abs` ===\n');
+console.log('=== Feature Testing with the ABM simulation `prezzio` ===\n');
 
 // Result A
 console.log('📊 Scenario A: 3 features offered');

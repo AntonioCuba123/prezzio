@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed (before publishing on npm)
+- **The aliases `abs` and `abs-credit` are withdrawn.** The commands are `prezzio` (price), `prezzio-credit` (loan rate) and `prezzio-mcp` (agent server). The help texts, error messages and the README now name `prezzio` and `prezzio-credit`.
+
 ### Fixed (findings of the automated reviews of the merged pull requests)
 - **Repeat business with `--prepay`**: a borrower who repaid early kept accumulating default risk for the rest of the term, so the share who may borrow again was understated (with a 50% PD and immediate prepayment: 0.50 instead of 0.9439). `loanEconomics` now accumulates the defaults of the borrowers who are still active; without prepayment `noDefault` is still the same number as `survival`, bit for bit.
 - **`--churn-slope` accepts a negative value** in the CLI (retention that improves with price), as the library and the docs already did. A blank operand of any numeric option (`--discount ""`, `--prepay " "`) is now an error instead of a silent 0.

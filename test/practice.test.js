@@ -1,4 +1,4 @@
-// `abs practice`: every lesson runs, and what each lesson tells the user is true of the engine's output.
+// `prezzio practice`: every lesson runs, and what each lesson tells the user is true of the engine's output.
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -9,7 +9,7 @@ const run = (file, args, env = {}) => spawnSync(process.execPath, [path.join(roo
   encoding: 'utf8',
   env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ...env }
 });
-const tool = l => ((l.tool || 'abs') === 'abs' ? 'cli.js' : 'credit-cli.js');
+const tool = l => ((l.tool || 'prezzio') === 'prezzio' ? 'cli.js' : 'credit-cli.js');
 const out = (l, args) => { const r = run(tool(l), [...args, '--no-color'], { ABS_NO_TIPS: '1' }); assert.strictEqual(r.status, 0, `${args.join(' ')}: ${r.stderr}`); return r.stdout; };
 const num = (text, re) => Number(text.match(re)[1].replace(/,/g, ''));
 
@@ -25,7 +25,7 @@ LESSONS.forEach((l, i) => {
   const r = run('cli.js', ['practice', String(i + 1)]);
   assert.strictEqual(r.status, 0, `lesson ${i + 1} runs: ${r.stderr}`);
   for (const part of [`LESSON ${i + 1} OF 8`, 'HOW TO READ IT', 'NOW YOU TRY', 'THE TRAP', MARKER[i]]) assert.ok(r.stdout.includes(part), `lesson ${i + 1} shows ${part}`);
-  assert.ok(r.stdout.includes('$ ' + (l.tool || 'abs') + ' '), 'the lesson prints the command it runs');
+  assert.ok(r.stdout.includes('$ ' + (l.tool || 'prezzio') + ' '), 'the lesson prints the command it runs');
   assert.ok(!r.stderr.includes('Tip:'));
   for (const t of l.tryIt) out(l, t.cmd); // every variation the lesson suggests must run
 });

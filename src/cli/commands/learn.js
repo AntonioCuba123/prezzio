@@ -1,11 +1,11 @@
-// abs learn: Bayesian update of the WTP scale from real results
+// prezzio learn: Bayesian update of the WTP scale from real results
 const { learnWtpScale } = require('../../simulation');
 const { fail, num } = require('../util');
 
 module.exports = function learn(ctx, printers) {
   const { features, unitCost, marketOpts, numAgents, wtpSamples, wtpSmoothing, seed, wtpDistribution, persona, positional, opts, segments } = ctx;
   const { printLearn } = printers;
-  if (positional.length !== 1 && positional.length !== 3) fail('learn needs --observed and, to predict other prices, <min> <max> (e.g. abs learn 30 100 --observed "49:31/200")');
+  if (positional.length !== 1 && positional.length !== 3) fail('learn needs --observed and, to predict other prices, <min> <max> (e.g. prezzio learn 30 100 --observed "49:31/200")');
   if (opts.observed === undefined) fail('learn needs --observed "PRICE:BUYERS/TOTAL,..." (e.g. --observed "49:31/200,59:22/190")');
   const observations = String(opts.observed).trim().split(/[,\s]+/).map(x => x.trim()).filter(Boolean).map(item => {
     const m = /^(\d+(?:\.\d+)?):(\d+)\/(\d+)$/.exec(item);
