@@ -119,11 +119,12 @@ function evaluateRate(rate, applicants, options = {}) {
     loans++;
     if (repeat) {
       // Repeat business: whoever finishes the term without default borrows again with probability `repeatProb`. Cycle k
-      // weighs (survival * repeatProb)^(k-1). The risk of each borrower does not change between cycles, and time is not discounted.
+      // weighs the product of (survival of the previous loan * repeatProb): the first loan's survival for cycle 2, the repeat loan's
+      // (its own rate, so its own PD when pdSensitivity > 0) from cycle 3 on. The borrower's base risk does not change; time is not discounted.
       const r = loanEconomics(Math.max(rate - c.repeatDiscount, 0), a.pd, repeatCost);
       let w = 1;
       for (let k = 2; k <= c.repeatCycles; k++) {
-        w *= e.survival * c.repeatProb;
+        w *= (k === 2 ? e.survival : r.survival) * c.repeatProb;
         interest += w * r.interest; funding += w * r.funding; loss += w * r.loss; opex += w * r.opex; profit += w * r.profit; loans += w;
       }
     }
@@ -232,6 +233,7 @@ const summarize = values => {
  */
 function simulateSweep(min, max, options = {}) {
   const c = resolve(options);
+  if (c.repeatProb > 0 && c.repeatCycles > 1) throw new RangeError('repeat business is not modelled by simulateSweep: its simulated defaults cover first loans only (use repeatProb 0 or repeatCycles 1)');
   const { step = 0.01, simRuns = 300 } = options;
   if (!(min >= 0) || !(max > min)) throw new RangeError(`invalid range: ${min}-${max}. Need 0 <= min < max`);
   if (!(step > 0)) throw new RangeError(`invalid step: ${step}`);

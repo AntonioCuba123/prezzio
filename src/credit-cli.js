@@ -92,7 +92,11 @@ if (jsonFlag) {
   o.format = 'json';
 }
 if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
-if (pos[0] === 'calibrate') { runCalibrate(); return; }
+const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
+if (pos[0] === 'calibrate') {
+  if (REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to calibrate');
+  runCalibrate(); return;
+}
 if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.isFinite(Number(pos[0]))) {
   if (looksLikeNumber(pos[0])) fail(`The minimum rate must be a plain number in % (got "${pos[0]}")`, { hint: 'Use a point for decimals, for example 15.5' });
   fail(`Unknown command: ${pos[0]}`, { hint: suggestion(pos[0], ['stress', 'losses', 'calibrate'], true) });
@@ -102,7 +106,6 @@ if (stress || losses) pos.shift();
 if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
 if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
-const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
 if (losses && REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults do not model repeat business yet' });
 const n = (v, name) => { const x = Number(v); if (!Number.isFinite(x)) fail(`${name} must be a number`); return x; };
 const pct = (v, name) => n(v, name) / 100;

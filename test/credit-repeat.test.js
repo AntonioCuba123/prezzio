@@ -2,7 +2,7 @@
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { sweepRates, evaluateRate, loanEconomics, stressRates } = require('../src/credit');
+const { sweepRates, evaluateRate, loanEconomics, stressRates, simulateSweep } = require('../src/credit');
 
 const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 // the salary-advance case of the documents: S/ 1,000 over 3 months
@@ -23,18 +23,30 @@ close(rep.optimalByProfit.profitPerApplicant, 132.82, 0.01, 'with repeat busines
 close(rep.optimalByProfit.loansPerBorrower, 2.32, 0.01, 'loans per borrower');
 const disc = sweepRates(0.2, 2, { ...CASE, repeatProb: 0.85, repeatCycles: 4, repeatOpex: 5, repeatDiscount: 0.2 });
 assert.strictEqual(disc.optimalByProfit.rate, 1.15, 'a discount to repeat borrowers moves the entry rate up');
-close(disc.optimalByProfit.profitPerApplicant, 139.42, 0.01, 'discount and 85% repeat');
+close(disc.optimalByProfit.profitPerApplicant, 140.13, 0.01, 'discount and 85% repeat');
 
 // ---- One applicant, by hand: first loan + (survival * p) * repeat loan + (survival * p)^2 * repeat loan ----
 const one = [{ pd: 0.1, rmax: 5 }];
 const o = { ...CASE, repeatProb: 0.5, repeatCycles: 3, repeatOpex: 7, repeatDiscount: 0.1 };
 const e1 = loanEconomics(1.0, 0.1, o), e2 = loanEconomics(0.9, 0.1, { ...o, opexPerLoan: 7 });
-const w = e1.survival * 0.5;
-const ev = evaluateRate(1.0, one, o);
-close(ev.profitPerApplicant, e1.profit + w * e2.profit + w * w * e2.profit, 1e-9, 'hand calculation');
-close(ev.loansPerBorrower, 1 + w + w * w, 1e-9, 'loans per borrower by hand');
-close(ev.volumePerApplicant, 1000 * (1 + w + w * w), 1e-9, 'volume counts every loan');
-close(ev.opexPerApplicant, 20 + w * 7 + w * w * 7, 1e-9, 'the repeat opex applies to repeat loans only');
+// Cycle 2 is weighed by the first loan's survival, cycle 3 by the repeat loan's own survival (a discounted rate has its own PD)
+const w = e1.survival * 0.5, w3 = w * e2.survival * 0.5;
+const ev = evaluateRate(1.0, one, { ...o, pdSensitivity: 0.8 });
+const f1 = loanEconomics(1.0, 0.1, { ...o, pdSensitivity: 0.8 }), f2 = loanEconomics(0.9, 0.1, { ...o, pdSensitivity: 0.8, opexPerLoan: 7 });
+assert.ok(Math.abs(f1.survival - f2.survival) > 1e-6, 'the discounted loan has a different survival');
+const fw = f1.survival * 0.5, fw3 = fw * f2.survival * 0.5;
+close(ev.profitPerApplicant, f1.profit + fw * f2.profit + fw3 * f2.profit, 1e-9, 'hand calculation with PD that depends on the rate');
+close(ev.loansPerBorrower, 1 + fw + fw3, 1e-9, 'loans per borrower with PD that depends on the rate');
+const ev0 = evaluateRate(1.0, one, o);
+close(ev0.profitPerApplicant, e1.profit + w * e2.profit + w3 * e2.profit, 1e-9, 'hand calculation');
+close(ev0.loansPerBorrower, 1 + w + w3, 1e-9, 'loans per borrower by hand');
+close(ev0.volumePerApplicant, 1000 * (1 + w + w3), 1e-9, 'volume counts every loan');
+close(ev0.opexPerApplicant, 20 + w * 7 + w3 * 7, 1e-9, 'the repeat opex applies to repeat loans only');
+
+// ---- The library refuses repeat options where its simulated defaults cannot honour them ----
+assert.throws(() => simulateSweep(0.2, 0.5, { ...CASE, repeatProb: 0.7, repeatCycles: 4, seed: 1 }), /not modelled by simulateSweep/);
+assert.doesNotThrow(() => simulateSweep(0.2, 0.5, { ...CASE, repeatProb: 0.7, repeatCycles: 1, seed: 1, simRuns: 5 }));
+assert.doesNotThrow(() => simulateSweep(0.2, 0.5, { ...CASE, repeatProb: 0, repeatCycles: 4, seed: 1, simRuns: 5 }));
 
 // ---- The more people repeat, the more a borrower is worth; a free repeat opex defaults to the first one ----
 const at = p => evaluateRate(1.0, one, { ...CASE, repeatProb: p, repeatCycles: 4 }).profitPerApplicant;
@@ -65,6 +77,7 @@ assert.ok(JSON.parse(run([...CLI, '--json']).stdout).rows.every(r => !('loansPer
 // misuse exits with 2 and says what to do
 for (const [args, text] of [
   [['losses', '30', '60', '--repeat-prob', '0.7', '--cycles', '4'], 'not to losses'],
+  [['calibrate', 'examples/credit-portfolio-synthetic.csv', '--repeat-prob', '2', '--cycles', 'x'], 'not to calibrate'],
   [['30', '60', '--cycles', '4'], 'need --repeat-prob greater than 0'],
   [['30', '60', '--repeat-prob', '0.7', '--repeat-discount', '5', '--cycles', 'x'], '--cycles must be a number'],
   [['30', '60', '--repeat-prob', '2', '--cycles', '3', '--agents', '50', '--runs', '1'], 'invalid repeatProb']
