@@ -127,6 +127,26 @@ The best rate is 35% in the base (671 per applicant) and 30% when applicants acc
 - If no rate earns money in every scenario, it says so: "no rate holds up". The least-regret rate is then not a recommendation to lend. A rate with a worst profit of 0 is only the rate nobody accepts.
 - A stress test shows how much the answer moves, not what will happen. It changes funding, risk, loss and adverse selection together; it does not model sectors or customers' revenue, and its defaults are expected values: for defaults that move together, see the next section.
 
+### Ranges instead of scenarios
+
+A scenario is one guess. When what you do not know is a range (funding between 6% and 12%, the demand 10 points either way), `--sample N --range R` draws N combinations from **your** ranges (uniform, reproducible with `--seed`) and shows, for each rate, the P10, the median and the P90 of its profit per applicant, the share of combinations where it loses money, and the rate with the best median, the best P10 and the least regret:
+
+```bash
+node src/credit-cli.js stress 15 70 --step 5 --amount 5000 --term 24 --funding 8 --opex 80 --lgd 0.6 --pd 5 --rmax 20,60 --agents 500 --runs 3 --seed 1 --sample 20 --range "funding=6:12,pd=3:9,rmax_add=-10:10"
+```
+
+The best median is 40% (median 592 per applicant, 372 at P10 and 901 at P90); the best P10 is 35% (413 at P10, median 582); the least regret is 40% (never more than 54 below the best rate of any combination). Reading it: 40% earns more in the middle but 35% is safer in the bad combinations, and both beat 15% to 25%.
+
+| Range | Unit | What it does |
+|---|---|---|
+| `funding`, `pd` | percent | Replaces the base value with a draw from the range |
+| `lgd`, `rho`, `pd-sensitivity`, `opex`, `repeat-prob` | as the options | The same (`repeat-prob` needs `--repeat-prob` and `--cycles`) |
+| `rmax_add` | percent points | Added to both ends of `--rmax`, like `rmax=-10` in a scenario |
+
+- **No range has a default**: a range is a statement about what you do not know, and only you know that. The output repeats them.
+- P10 and P90 are percentiles of the combinations drawn, not of real outcomes: widen or narrow the ranges and they move. `--sample` takes 1 to 500 combinations (every one runs a full sweep: `--agents` and `--runs` set the time), and replaces `--scenarios` and `--scenario`.
+- Every combination meets the same applicants, so the differences come only from the assumptions. A range with equal ends is the plain sweep with that value.
+
 ## Simulated defaults: how wide is the profit?
 
 The sweeps above return **expected** values: every loan is charged its probability of default, so a portfolio always earns exactly the average. A real portfolio does not: loans default or not, and in a bad year many default together. `losses` simulates that. It builds many portfolios, lets each loan default or not, and reports the **spread** of the profit and not only the mean:

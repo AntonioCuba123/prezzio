@@ -44,6 +44,8 @@ TIMING (abs-credit and stress; off by default; in % a year, like --funding)
   --prepay N            annual probability that a borrower who has not defaulted repays the whole balance early, % (default 0 = never)
 
 STRESS (abs-credit stress)
+  --sample N --range R  instead of scenarios: draw N combinations (1-500) from YOUR ranges and show P10, median and P90 of each rate's profit
+                        R = funding=8:14,pd=3:9,rmax_add=-10:10 (percent; also lgd, rho, pd-sensitivity, opex, repeat-prob; no defaults)
   --scenarios A,B       preset scenarios: adverse, severe (default when no --scenario is given)
   --scenario NAME:CHANGES  your own, repeatable: funding=+3 (points), pd=x2 (times), lgd=+0.15, rho=+0.2; no sign = set the value
                         also: rmax=-10 or rmax=x0.8 (moves both ends of --rmax; no plain value), pd-sensitivity=x2,
@@ -77,9 +79,11 @@ Guide: https://github.com/AntonioCuba123/prezzio/blob/main/docs/credit.md`;
 const { fail: failWith, suggestion, optionHint, looksLikeOption, looksLikeNumber } = require('./cli/errors');
 const { showVersion } = require('./cli/help');
 const { rateBox } = require('./cli/verdict');
+const { sampleStress, parseRanges } = require('./credit-ranges');
+const { printSample } = require('./credit-sample-print');
 const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
-const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
+const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--sample', '--range', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
 let jsonFlag = false; // --json is --format json
 for (let i = 0; i < args.length; i++) {
@@ -112,6 +116,9 @@ if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.is
 const stress = pos[0] === 'stress', losses = pos[0] === 'losses';
 if (stress || losses) pos.shift();
 if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
+if (!stress && (o.sample !== undefined || o.range !== undefined)) fail('--sample and --range belong to: abs-credit stress <min> <max>');
+if (stress && (o.sample === undefined) !== (o.range === undefined)) fail('--sample N and --range need each other: --sample 50 --range "funding=8:14,pd=3:9"');
+if (stress && o.sample !== undefined && (o.scenarios !== undefined || o.scenarioList)) fail('--sample --range replaces --scenarios and --scenario: use one or the other');
 if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
 if (losses && TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults use the undiscounted schedule to maturity' });
@@ -200,7 +207,16 @@ function parseScenario(text) {
   return sc;
 }
 
+function runSample() {
+  const samples = n(o.sample, '--sample');
+  let res;
+  try { res = sampleStress(min, max, opts, parseRanges(o.range), { samples, seed: opts.seed }); } catch (e) { fail(e.message); }
+  if (o.format === 'json') { console.log(JSON.stringify(res, null, 2)); return; }
+  printSample(res, opts.runs);
+}
+
 function runStress() {
+  if (o.sample !== undefined) { runSample(); return; }
   const names = o.scenarios !== undefined ? o.scenarios.trim().split(/[,\s]+/).map(x => x.trim()).filter(Boolean) : [];
   const custom = (o.scenarioList || []).map(parseScenario);
   const scenarios = [...names, ...custom];
