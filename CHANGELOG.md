@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added (credit: more assumptions to stress)
+- **`abs-credit stress --scenario` can shift four more assumptions**: `rmax` (the range of the highest rate applicants accept; `rmax=-10` moves both ends by 10 points, `rmax=x0.8` scales them; setting it to a plain value is refused), `pd-sensitivity`, `opex` and `repeat-prob` (needs repeat business on). In the library: `rmax`, `pdSensitivity`, `opexPerLoan` and `repeatProb` in a scenario of `stressRates`, defined in `src/credit-shifts.js`. A scenario that does not name them is identical to before, including its `params` in the JSON, and a shifted `rmax` gives exactly the sweep with `--rmax` already shifted (both checked in `test/credit-stress-keys.test.js`).
+
 ### Added (MCP: lifetime value)
 - **`price_sweep` and `price_check` accept the lifetime-value inputs** that the CLI already had: `churn_monthly` (turns it on), `horizon_months`, `discount_monthly`, `cac_per_buyer`, `churn_slope` with `churn_ref_price`, plus `market_size` and `fixed_cost` (and `unit_cost` in `price_check`). With `churn_monthly` the answers add the LTV, LTV/CAC, payback and lifetime profit per potential customer (`best_for_lifetime_profit` and a `lifetime` block per price in `price_sweep`), the assumptions are echoed under `assumptions`, and the answer warns when `unit_cost` is missing because the LTV then counts revenue. Without those inputs the answers are byte-for-byte what they were (checked against the previous version for three requests). `test/mcp-lifetime.test.js` compares the numbers with the engine.
 

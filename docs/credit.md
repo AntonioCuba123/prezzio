@@ -116,6 +116,13 @@ node src/credit-cli.js stress 15 70 --step 1 --funding 8 --pd 4 --lgd 0.35 --rho
 
 - Each scenario is a **shift of your own assumptions**, not a set of invented values. The presets `adverse` and `severe` (`--scenarios adverse,severe`, the default) are **illustrative**: funding +3 and +6 points, default probability x2 and x3.75, LGD +0.15 and +0.30, rho +0.2 and +0.4. Replace them with what you actually fear:
   `--scenario "fuel:funding=+2,pd=x1.5"` (`+3` adds points, `x2` multiplies, `0.5` with no sign sets the value; the option repeats).
+- A scenario can also shift four more assumptions: `rmax` (`rmax=-10` moves both ends of the range applicants accept down by 10 points, `rmax=x0.8` scales them; it cannot be set to a plain value), `pd-sensitivity=x2`, `opex=+40` and `repeat-prob=-0.3` (this one needs `--repeat-prob` and `--cycles`). They show in the output under "Other assumptions changed by a scenario", and a scenario that does not name them is unchanged. The demand side (`rmax`) is the weakest assumption of most cases, so it is the one worth stressing first:
+
+```bash
+node src/credit-cli.js stress 15 70 --step 5 --amount 5000 --term 24 --funding 8 --opex 80 --lgd 0.6 --pd 5 --rmax 20,60 --agents 1000 --runs 10 --seed 1 --scenario "Demanda debil:rmax=-10" --scenario "Costo y riesgo:pd-sensitivity=x2,opex=+40"
+```
+
+The best rate is 35% in the base (671 per applicant) and 30% when applicants accept 10 points less (402). The best worst case is 30% (at least 402 in every scenario) and the least regret is 35% (never more than 19 below the best rate of any scenario). Here a rate above 50% earns nothing if demand is weak.
 - The table shows the profit per applicant of every rate in every scenario, the **best worst case** and the **least regret**, like `--wtp-grid` does for a price.
 - If no rate earns money in every scenario, it says so: "no rate holds up". The least-regret rate is then not a recommendation to lend. A rate with a worst profit of 0 is only the rate nobody accepts.
 - A stress test shows how much the answer moves, not what will happen. It changes funding, risk, loss and adverse selection together; it does not model sectors or customers' revenue, and its defaults are expected values: for defaults that move together, see the next section.

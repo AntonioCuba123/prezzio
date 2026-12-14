@@ -46,6 +46,8 @@ TIMING (abs-credit and stress; off by default; in % a year, like --funding)
 STRESS (abs-credit stress)
   --scenarios A,B       preset scenarios: adverse, severe (default when no --scenario is given)
   --scenario NAME:CHANGES  your own, repeatable: funding=+3 (points), pd=x2 (times), lgd=+0.15, rho=+0.2; no sign = set the value
+                        also: rmax=-10 or rmax=x0.8 (moves both ends of --rmax; no plain value), pd-sensitivity=x2,
+                        opex=+500, repeat-prob=-0.2 (needs --repeat-prob and --cycles)
 
 LOSSES (abs-credit losses)
   --default-corr N      0-0.99: how much defaults move together through a common shock (default 0 = independent)
@@ -184,12 +186,13 @@ function parseScenario(text) {
   const i = text.indexOf(':');
   if (i < 1) fail(`--scenario "${text}": use NAME:CHANGES, e.g. "bad:funding=+3,pd=x2"`);
   const sc = { name: text.slice(0, i).trim() };
-  const KEYS = { funding: ['fundingCost', 100], pd: ['pdMedian', 100], lgd: ['lgd', 1], rho: ['rho', 1] };
+  const KEYS = { funding: ['fundingCost', 100], pd: ['pdMedian', 100], lgd: ['lgd', 1], rho: ['rho', 1], rmax: ['rmax', 100], 'pd-sensitivity': ['pdSensitivity', 1], opex: ['opexPerLoan', 1], 'repeat-prob': ['repeatProb', 1] };
   for (const part of text.slice(i + 1).split(',').map(x => x.trim()).filter(Boolean)) {
     const [k, v] = part.split('=').map(x => x.trim());
-    if (!KEYS[k] || !v) fail(`--scenario "${text}": "${part}" is not funding=, pd=, lgd= or rho= followed by a change`);
+    if (!KEYS[k] || !v) fail(`--scenario "${text}": "${part}" is not funding=, pd=, lgd=, rho=, rmax=, pd-sensitivity=, opex= or repeat-prob= followed by a change`);
     const [key, div] = KEYS[k];
     const spec = /^x/i.test(v) ? { mul: Number(v.slice(1)) } : /^[+-]/.test(v) ? { add: Number(v) / div } : { set: Number(v) / div };
+    if (key === 'rmax' && spec.set !== undefined) fail(`--scenario "${text}": rmax moves the range, it cannot be set: use rmax=-10 (points) or rmax=x0.8`);
     if (!Number.isFinite(Object.values(spec)[0])) fail(`--scenario "${text}": "${v}" is not a number (use +3, -2, x2 or a plain value)`);
     sc[key] = spec;
   }
@@ -232,6 +235,19 @@ function runStress() {
   else console.log('No rate in this range earns money in every scenario: there is no rate that holds up. Do not read the least-regret rate as a recommendation to lend.');
   console.log(`Least regret:    ${pc(reg)} (never more than ${money(rb.minRegret.maxRegret)} below the best rate of any scenario)`);
   if (res.unprofitableIn.length) console.log(`No rate is profitable in: ${res.unprofitableIn.join(', ')}.`);
+  const others = res.scenarios.filter(s => ['rmaxRange', 'pdSensitivity', 'opexPerLoan', 'repeatProb'].some(k => s.params[k] !== undefined));
+  if (others.length) {
+    console.log('Other assumptions changed by a scenario:');
+    for (const sc of others) {
+      const p = sc.params, bits = [];
+      if (p.rmaxRange) bits.push(`highest accepted rate between ${pc(p.rmaxRange[0])} and ${pc(p.rmaxRange[1])}`);
+      if (p.pdSensitivity !== undefined) bits.push(`PD sensitivity ${p.pdSensitivity}`);
+      if (p.opexPerLoan !== undefined) bits.push(`cost per loan ${money(p.opexPerLoan)}`);
+      if (p.repeatProb !== undefined) bits.push(`repeat probability ${p.repeatProb}`);
+      console.log(`  ${sc.name}: ${bits.join('; ')}`);
+    }
+    console.log('');
+  }
   const clamped = res.scenarios.filter(s => s.clamped.length);
   if (clamped.length) console.log(`Note: ${clamped.map(s => `${s.name} (${s.clamped.join(', ')})`).join('; ')} hit the allowed limit of the parameter and was capped.`);
   if (usedPresets.length) console.log(`\nThe preset scenarios are illustrative shifts of YOUR base assumptions: adverse = funding +3 points, PD x2, LGD +0.15, rho +0.2; severe = funding +6 points, PD x3.75, LGD +0.30, rho +0.4. Replace them with the scenarios you fear (--scenario).`);
