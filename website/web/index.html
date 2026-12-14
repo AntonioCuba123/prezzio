@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prezzio, laboratorio de decisiones de pricing mediante simulación basada en agentes.">
+<title>Prezzio — Simula antes de decidir</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav class="shell nav"><a href="#" aria-label="Prezzio, inicio"><img class="logo" src="wordmark.png" alt="Prezzio"></a><div class="navlinks"><a href="#como">Cómo funciona</a><a href="#casos">Casos de uso</a><a href="#playbook">Playbook</a></div><a class="button navbutton" href="#laboratorio">Explorar simulación</a></nav></header>
+<main>
+<div class="hero-wrap"><section class="hero shell" id="laboratorio">
+<div class="hero-copy">
+<p class="eyebrow"><span class="rule"></span> PRICING · SIMULACIÓN BASADA EN AGENTES</p>
+<h1>Simula el mercado.<br><em>Antes de arriesgar.</em></h1>
+<p class="lead">Pon a prueba tus precios sin poner en riesgo tus ventas.</p>
+<p class="support">Explora cómo responden cientos de agentes sintéticos a un nuevo precio. Compara escenarios de negocio antes de comprometer recursos reales.</p>
+<div class="actions"><a class="button" href="#playbook">Descargar playbook</a><a class="textlink" href="#casos">Ver casos de uso</a></div>
+<div class="hero-foot"><span class="mono">10 CASOS DE USO</span><span class="separator"></span><span class="mono">SIMULACIÓN BASADA EN AGENTES</span></div>
+</div>
+<div class="lab" aria-label="Demostración interactiva de precios">
+<div class="lab-top"><div><p class="lab-label">MERCADO SIMULADO</p><h2>¿Quién compraría?</h2></div><button class="motion" id="motion" aria-label="Pausar animación">Pausar</button></div>
+<div class="scene" id="scene"><div class="scene-glow" aria-hidden="true"></div><div id="fallback" class="agent-grid" aria-hidden="true"></div><div class="scene-overlay"><span>240 agentes sintéticos</span><span class="legend"><i></i> Compra <i class="off"></i> No compra</span></div></div>
+<div class="controls"><div class="range-head"><label for="price">Precio de venta</label><output id="priceOut" for="price">50 UM</output></div><input id="price" type="range" min="20" max="80" step="1" value="50"><div class="axis"><span>20 UM</span><span>80 UM</span></div><div class="presets" aria-label="Escenarios de ejemplo"><button data-price="35">Bajo · 35</button><button data-price="50" class="selected">Base · 50</button><button data-price="65">Alto · 65</button></div><div class="stats" aria-live="polite"><div><span>Conversión</span><strong id="conversion">60%</strong></div><div><span>Ingreso esperado</span><strong id="revenue">30,00</strong><small>UM / oportunidad</small></div><div><span>Contribución</span><strong id="margin">18,00</strong><small>UM / oportunidad</small></div></div><p class="demo-note">Demo didáctica: disposición a pagar uniforme de 30–80 UM y costo unitario de 20 UM. No conectada al motor de Prezzio.</p><button class="reset" id="reset">Restablecer precio</button></div>
+</div>
+</section></div>
+<section class="section how" id="como"><div class="shell"><div class="section-head"><div><p class="eyebrow"><span class="rule"></span> CÓMO FUNCIONA</p><h2>Un mercado que puedes experimentar.</h2></div><p>Una hoja de cálculo agrega variables. Una simulación permite representar clientes diferentes y observar cómo cambian los resultados bajo otros supuestos.</p></div>
+<div class="process"><article><span class="ascii">[ agentes ]</span><h3>Representa tu mercado</h3><p>Define perfiles, disposición a pagar, necesidades y costos de tu operación.</p></article><article><span class="ascii">[ precio ]</span><h3>Cambia las condiciones</h3><p>Prueba precios, descuentos, funcionalidades y distintos supuestos de riesgo.</p></article><article><span class="ascii">[ decisión ]</span><h3>Compara alternativas</h3><p>Evalúa aceptación, ingresos y contribución. Identifica las hipótesis que debes comprobar.</p></article></div>
+</div></section>
+<section class="section shell" id="casos"><div class="section-head"><div><p class="eyebrow"><span class="rule"></span> CASOS DE USO</p><h2>Diez decisiones.<br>Un nuevo enfoque.</h2></div><p>Casos prácticos del playbook para formular mejores preguntas antes de invertir, cambiar una tarifa o lanzar una oferta.</p></div><div class="cases" id="case-list"></div></section>
+<section class="book-section" id="playbook"><div class="shell book"><div class="book-image"><img src="cover.webp" alt="Portada de Prezzio: 10 casos de uso de pricing con simulación de agentes" loading="lazy"></div><div><p class="eyebrow"><span class="rule"></span> GUÍA PRÁCTICA / 2026</p><h2>Del experimento a la decisión empresarial.</h2><p>El Prezzio Pricing Simulation Playbook reúne diez experimentos, resultados cuantitativos, mecanismos económicos y recomendaciones para contrastarlos con datos reales.</p><div class="book-meta"><span><strong>50</strong> páginas A4</span><span><strong>10</strong> casos explicados</span></div><form id="download-form" class="download-form"><label for="download-email">Correo electrónico</label><div class="download-row"><input type="email" id="download-email" name="email" placeholder="tu@email.com" autocomplete="email" maxlength="254" required><button type="submit" class="button" id="download-button">Descargar PDF</button></div><p class="download-notice">Registraremos tu correo para gestionar la descarga del playbook. No te suscribe a comunicaciones comerciales.</p><p id="download-status" role="status" aria-live="polite" hidden></p></form></div></div></section>
+<section class="closing shell"><h2>No un oráculo de precios.<br><em>Un laboratorio de decisiones económicas.</em></h2><p>Explorar futuros posibles no reemplaza la evidencia del mercado. Ayuda a decidir qué investigar antes de comprometer recursos reales.</p></section>
+</main>
+<footer><div class="shell footer"><a href="#" aria-label="Volver al inicio"><img class="logo" src="wordmark.png" alt="Prezzio"></a><p>Simulación para la estrategia empresarial · 2026</p><a href="https://github.com/AntonioCuba123/prezzio" target="_blank" rel="noopener">Repositorio GitHub</a></div></footer>
+<script type="module" src="app.js"></script>
+</body></html>
