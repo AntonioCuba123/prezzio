@@ -39,6 +39,10 @@ REPEAT BUSINESS (abs-credit and stress; off by default)
   --opex-repeat N       cost of a repeat loan (default: the same as --opex)
   --repeat-discount N   points of annual rate taken off a repeat loan, % (default 0)
 
+TIMING (abs-credit and stress; off by default; in % a year, like --funding)
+  --discount N          annual rate that brings each month's interest, funding and loss to today, % (default 0 = undiscounted)
+  --prepay N            annual probability that a borrower who has not defaulted repays the whole balance early, % (default 0 = never)
+
 STRESS (abs-credit stress)
   --scenarios A,B       preset scenarios: adverse, severe (default when no --scenario is given)
   --scenario NAME:CHANGES  your own, repeatable: funding=+3 (points), pd=x2 (times), lgd=+0.15, rho=+0.2; no sign = set the value
@@ -73,7 +77,7 @@ const { showVersion } = require('./cli/help');
 const { rateBox } = require('./cli/verdict');
 const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
-const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount']);
+const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
 let jsonFlag = false; // --json is --format json
 for (let i = 0; i < args.length; i++) {
@@ -93,7 +97,9 @@ if (jsonFlag) {
 }
 if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
 const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
+const TIMING_FLAGS = ['discount', 'prepay'];
 if (pos[0] === 'calibrate') {
+  if (TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to calibrate');
   if (REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to calibrate');
   runCalibrate(); return;
 }
@@ -106,6 +112,7 @@ if (stress || losses) pos.shift();
 if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
 if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
+if (losses && TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults use the undiscounted schedule to maturity' });
 if (losses && REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults do not model repeat business yet' });
 const n = (v, name) => { const x = Number(v); if (!Number.isFinite(x)) fail(`${name} must be a number`); return x; };
 const pct = (v, name) => n(v, name) / 100;
@@ -130,6 +137,8 @@ if (o.cycles !== undefined) opts.repeatCycles = n(o.cycles, '--cycles');
 if (o['opex-repeat'] !== undefined) opts.repeatOpex = n(o['opex-repeat'], '--opex-repeat');
 if (o['repeat-discount'] !== undefined) opts.repeatDiscount = pct(o['repeat-discount'], '--repeat-discount');
 if ((o.cycles !== undefined || o['opex-repeat'] !== undefined || o['repeat-discount'] !== undefined) && !(opts.repeatProb > 0)) fail('--cycles, --opex-repeat and --repeat-discount need --repeat-prob greater than 0', { hint: 'For example: --repeat-prob 0.7 --cycles 4' });
+if (o.discount !== undefined) opts.discountRate = pct(o.discount, '--discount');
+if (o.prepay !== undefined) opts.prepayRate = pct(o.prepay, '--prepay');
 if (o['market-size'] !== undefined) opts.marketSize = n(o['market-size'], '--market-size');
 if (o.agents !== undefined) opts.numAgents = n(o.agents, '--agents');
 if (o.seed !== undefined) opts.seed = n(o.seed, '--seed');
@@ -154,8 +163,10 @@ for (const r of res.rows) {
 }
 const o1 = res.optimalByProfit;
 const repeatOn = opts.repeatProb > 0 && opts.repeatCycles > 1;
-if (repeatOn) console.log(`\nRepeat business counted: ${opts.repeatCycles} loans at most per borrower, ${(opts.repeatProb * 100).toFixed(0)}% of those who finish the term borrow again. Profit is per applicant over all their loans, not discounted in time.`);
-console.log(`${repeatOn ? '' : '\n'}Best rate by profit: ${(o1.rate * 100).toFixed(1)}% -> ${o1.profitPerApplicant.toFixed(2)} per applicant, take-up ${(o1.takeUp * 100).toFixed(1)}%, avg PD of booked loans ${(o1.avgPd * 100).toFixed(1)}%${repeatOn ? `, ${o1.loansPerBorrower.toFixed(2)} loans per borrower` : ''}`);
+if (repeatOn) console.log(`\nRepeat business counted: ${opts.repeatCycles} loans at most per borrower, ${(opts.repeatProb * 100).toFixed(0)}% of those who finish the term borrow again. Profit is per applicant over all their loans, ${opts.discountRate > 0 ? 'discounted in time' : 'not discounted in time'}.`);
+const timingOn = opts.discountRate > 0 || opts.prepayRate > 0;
+if (timingOn) console.log(`${repeatOn ? '' : '\n'}Timing counted: ${[opts.discountRate > 0 && `cash flows discounted at ${+(opts.discountRate * 100).toFixed(2)}% a year (the origination cost is paid today)`, opts.prepayRate > 0 && `${+(opts.prepayRate * 100).toFixed(2)}% a year of the borrowers who have not defaulted repay the whole balance early`].filter(Boolean).join('; ')}.`);
+console.log(`${repeatOn || timingOn ? '' : '\n'}Best rate by profit: ${(o1.rate * 100).toFixed(1)}% -> ${o1.profitPerApplicant.toFixed(2)} per applicant, take-up ${(o1.takeUp * 100).toFixed(1)}%, avg PD of booked loans ${(o1.avgPd * 100).toFixed(1)}%${repeatOn ? `, ${o1.loansPerBorrower.toFixed(2)} loans per borrower` : ''}`);
 if (o1.totalProfit !== undefined) console.log(`Total profit at that rate (market ${opts.marketSize}): ${o1.totalProfit.toFixed(0)}`);
 if (!res.profitable) console.log('WARNING: no rate in this range is profitable. Check funding cost, LGD, PD or the range.');
 if (res.optimumAtEdge) console.log('WARNING: the optimum is at the edge of the range' + (res.cappedAt ? ` (legal cap ${res.cappedAt * 100}%)` : ': widen the range') + '.');

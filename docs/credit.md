@@ -44,6 +44,7 @@ With `npm link` you can type `abs-credit` directly.
 | Turn adverse selection off or up | `--rho 0` / `--rho 0.8` |
 | Steadier results | `--runs 50 --agents 5000` |
 | Count the borrowers who come back | `--repeat-prob 0.7 --cycles 4` (see "Repeat business" below) |
+| Discount the cash flows, or let borrowers repay early | `--discount 9 --prepay 8` (see "Timing" below) |
 | Machine-readable output | `--format json` (or `--json`) |
 
 Run `abs-credit --help` for every option and its default.
@@ -69,6 +70,30 @@ Best rate by profit: 100.0% -> 132.82 per applicant, take-up 62.5%, avg PD of bo
 | `--repeat-discount N` | Points of annual rate taken off a repeat loan, in percent (default 0) |
 
 What to read from it: with a single loan the same example earns 48.47 per applicant; counting the repeat loans it earns 132.82. Note that `--repeat-prob` is **one number you assume**: it does not depend on the rate or on how the first loan went, so a repeat discount only pays if it raises that probability, and the model cannot tell you whether it does. Measure it from your own renewals. Profit is not discounted in time, the risk of a borrower does not change between loans, and `abs-credit losses` does not model repeat business (it refuses the options).
+
+## Timing: discounting and early repayment
+
+By default the profit of a loan is the plain sum of its monthly flows and every loan runs to maturity. For long loans (mortgages, leasing, vehicles) both overstate the value: a sol of interest in year ten is worth less than one today, and many borrowers repay early. Two options, off by default:
+
+```bash
+node src/credit-cli.js 8 14 --step 0.5 --amount 160000 --term 120 --funding 8 --opex 2500 --lgd 0.35 --pd 3 --rho 0.5 --rmax 8,14 --agents 1000 --runs 10 --seed 1 --discount 9 --prepay 8
+```
+
+```
+Timing counted: cash flows discounted at 9% a year (the origination cost is paid today); 8% a year of the borrowers who have not defaulted repay the whole balance early.
+Best rate by profit: 11.5% -> 3433.74 per applicant, take-up 42.0%, avg PD of booked loans 4.0%
+```
+
+| Option | What it does |
+|---|---|
+| `--discount N` | Annual rate, in percent (like `--funding`), that brings each month's interest, funding and loss to today. 0 (the default) means undiscounted. The cost of origination (`--opex`) is paid today and is not discounted |
+| `--prepay N` | Annual probability, in percent, that a borrower who has not defaulted repays the whole balance early. 0 (the default) means never. The interest of that month is still paid; nothing after it |
+
+What to read from it: the same loan earns 6,473.18 per applicant undiscounted, 4,607.24 with `--discount 9`, 4,696.02 with `--prepay 8` and 3,433.74 with both. The rate that maximizes profit did not move here (11.5%); the profit did. Both numbers are **assumptions you give**: the discount is the return you ask of capital (it is not `--funding`), and the prepayment is the share of your own book that repays early each year (look at your last cohorts).
+
+- With `--repeat-prob`, someone who repaid early counts as having finished without default and can borrow again; a repeat loan starts at the end of the previous term (the schedule of the contract), and with `--discount` its flows are brought back by that many months.
+- They apply to `abs-credit` and `abs-credit stress`. `abs-credit losses`, `abs-credit calibrate` and the library function `simulateSweep` refuse them: their simulated defaults use the undiscounted schedule to maturity.
+- Careful with the unit: here `--discount` is an **annual percent**; in `abs` (prices) `--discount` is a monthly fraction.
 
 ## From Node.js
 
@@ -165,11 +190,12 @@ On that file it prints, among other things:
 | Default rises with the rate (`--pd-sensitivity`) | Default by rate bucket, controlling for score: this slope moves the optimum the most and a single snapshot of the portfolio cannot measure it |
 | Loss given default (`--lgd`) | Recoveries on defaulted loans |
 | Share of borrowers who come back (`--repeat-prob`) | The renewals of your last cohorts: of those who finished the term without default, how many borrowed again and how soon |
+| Discount rate and early repayment (`--discount`, `--prepay`) | The return your capital asks for; the share of each cohort that repays the whole balance before maturity, by year |
 | Defaults move together (`--default-corr`, only in `losses`) | The default history of cohorts across years: how much the default rate swings from one year to the next |
 
 ## What it does not do
 
-- It is **one period, one product**: no prepayment, refinancing, delinquency stages, or portfolio dynamics. Simulated defaults add a shared shock for one period, not a path through time.
+- It is **one period, one product**: no refinancing, partial prepayment, delinquency stages, or portfolio dynamics. Simulated defaults add a shared shock for one period, not a path through time.
 - It fits your portfolio only through **aggregates by rate band** (`calibrate`, above), which leave some numbers unidentified; there is no loan-level fit.
 - Competitors do not react, and the macro rate (central bank) is an input through `--funding`, not something the model explains.
 

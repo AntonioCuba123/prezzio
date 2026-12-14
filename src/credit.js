@@ -9,6 +9,7 @@
 // Every default below is an ASSUMPTION, not measured data. Calibrate with your own portfolio
 // (approval rate, take-up, observed default) before trusting the numbers.
 const { createRng } = require('./simulation');
+const { discountFactors, discountAt, prepayHazard } = require('./credit-timing');
 
 const DEFAULTS = {
   amount: 5000,          // loan principal
@@ -29,6 +30,8 @@ const DEFAULTS = {
   repeatCycles: 1,       // loans counted per borrower, the first included (1 = a single loan; needs repeatProb > 0 to matter)
   repeatOpex: undefined, // cost of a repeat loan (default: the same as the first, `opexPerLoan`)
   repeatDiscount: 0,     // points of annual rate (as a fraction) taken off the rate of a repeat loan
+  discountRate: 0,       // annual rate (fraction) that brings each cash flow to today (0 = undiscounted); see src/credit-timing.js
+  prepayRate: 0,         // annual probability (fraction) that a borrower who has not defaulted repays the whole balance early (0 = never)
   numAgents: 2000,
   marketSize: undefined  // applicants per period: scales to total profit
 };
@@ -46,7 +49,7 @@ function resolve(options) {
   for (const [k, lo, hi] of [['lgd', 0, 1], ['rho', 0, 1], ['maxPd', 0, 1], ['fundingCost', 0, 5], ['pdSigma', 0, 5], ['defaultCorrelation', 0, 0.99]]) {
     if (!Number.isFinite(c[k]) || c[k] < lo || c[k] > hi) throw new RangeError(`invalid ${k}: ${c[k]}. Must be between ${lo} and ${hi}`);
   }
-  for (const [k, lo, hi] of [['repeatProb', 0, 1], ['repeatDiscount', 0, 5]]) {
+  for (const [k, lo, hi] of [['repeatProb', 0, 1], ['repeatDiscount', 0, 5], ['discountRate', 0, 5], ['prepayRate', 0, 1]]) {
     if (!Number.isFinite(c[k]) || c[k] < lo || c[k] > hi) throw new RangeError(`invalid ${k}: ${c[k]}. Must be between ${lo} and ${hi}`);
   }
   if (!Number.isInteger(c.repeatCycles) || c.repeatCycles < 1) throw new RangeError(`invalid repeatCycles: ${c.repeatCycles}. Must be an integer of 1 or more`);
@@ -81,7 +84,9 @@ function createApplicants(options = {}) {
 /**
  * Expected profit of ONE loan to a borrower with 12-month default probability `pd`, at annual `rate`.
  * Month by month: the borrower pays interest and principal unless they default (monthly hazard from `pd`),
- * in which case the lender loses LGD * outstanding balance and stops receiving interest.
+ * in which case the lender loses LGD * outstanding balance and stops receiving interest. With `prepayRate` a borrower who has not
+ * defaulted may repay the whole balance early (the interest of that month is still paid, nothing after it); with `discountRate`
+ * each month's interest, funding and loss are brought to today (the cost of origination is paid today and is not discounted).
  */
 function loanEconomics(rate, pd, options = {}) {
   const c = resolve(options);
@@ -89,18 +94,21 @@ function loanEconomics(rate, pd, options = {}) {
   // Higher rate -> heavier payments -> more defaults (assumption, see pdSensitivity)
   const pdEff = clamp(pd * (1 + c.pdSensitivity * ((rate - c.rateRef) / 0.10)), 0.0005, 0.99);
   const h = 1 - Math.pow(1 - pdEff, 1 / 12);
+  const hp = prepayHazard(c.prepayRate), df = discountFactors(c.discountRate, n);
   const pay = i === 0 ? c.amount / n : c.amount * i / (1 - Math.pow(1 + i, -n));
-  let bal = c.amount, alive = 1, interest = 0, funding = 0, loss = 0, lifeMonths = 0;
+  let bal = c.amount, alive = 1, noDefault = 1, interest = 0, funding = 0, loss = 0, lifeMonths = 0;
   for (let t = 1; t <= n; t++) {
     const interestDue = bal * i;
-    funding += alive * bal * f;
-    interest += alive * (1 - h) * interestDue;
-    loss += alive * h * c.lgd * bal;
+    funding += alive * bal * f * df[t];
+    interest += alive * (1 - h) * interestDue * df[t];
+    loss += alive * h * c.lgd * bal * df[t];
     lifeMonths += alive;
     bal = bal - (pay - interestDue);
-    alive *= 1 - h;
+    alive *= (1 - h) * (1 - hp);
+    noDefault *= 1 - h;
   }
-  return { interest, funding, loss, opex: c.opexPerLoan, profit: interest - funding - loss - c.opexPerLoan, payment: pay, pdEff, survival: alive };
+  // `survival`: still paying at the end of the term. `noDefault`: never defaulted (it includes who repaid early): the ones who may borrow again.
+  return { interest, funding, loss, opex: c.opexPerLoan, profit: interest - funding - loss - c.opexPerLoan, payment: pay, pdEff, survival: alive, noDefault };
 }
 
 /** What happens at one annual `rate` for a pool of applicants. */
@@ -119,13 +127,16 @@ function evaluateRate(rate, applicants, options = {}) {
     loans++;
     if (repeat) {
       // Repeat business: whoever finishes the term without default borrows again with probability `repeatProb`. Cycle k
-      // weighs the product of (survival of the previous loan * repeatProb): the first loan's survival for cycle 2, the repeat loan's
-      // (its own rate, so its own PD when pdSensitivity > 0) from cycle 3 on. The borrower's base risk does not change; time is not discounted.
+      // weighs the product of (no-default probability of the previous loan * repeatProb): the first loan's for cycle 2, the repeat
+      // loan's (its own rate, so its own PD when pdSensitivity > 0) from cycle 3 on. Whoever repaid early counts as having finished
+      // without default. The borrower's base risk does not change. A repeat loan starts at the end of the previous term (the
+      // schedule of the contract, even for who repaid early), so with `discountRate` its flows are brought back by that many months.
       const r = loanEconomics(Math.max(rate - c.repeatDiscount, 0), a.pd, repeatCost);
       let w = 1;
       for (let k = 2; k <= c.repeatCycles; k++) {
-        w *= (k === 2 ? e.survival : r.survival) * c.repeatProb;
-        interest += w * r.interest; funding += w * r.funding; loss += w * r.loss; opex += w * r.opex; profit += w * r.profit; loans += w;
+        w *= (k === 2 ? e.noDefault : r.noDefault) * c.repeatProb;
+        const wd = w * discountAt(c.discountRate, (k - 1) * c.termMonths);
+        interest += wd * r.interest; funding += wd * r.funding; loss += wd * r.loss; opex += wd * r.opex; profit += wd * r.profit; loans += w;
       }
     }
   }
@@ -233,6 +244,7 @@ const summarize = values => {
  */
 function simulateSweep(min, max, options = {}) {
   const c = resolve(options);
+  if (c.discountRate > 0 || c.prepayRate > 0) throw new RangeError('discountRate and prepayRate are not modelled by simulateSweep: its simulated defaults use the undiscounted schedule to maturity (use 0)');
   if (c.repeatProb > 0 && c.repeatCycles > 1) throw new RangeError('repeat business is not modelled by simulateSweep: its simulated defaults cover first loans only (use repeatProb 0 or repeatCycles 1)');
   const { step = 0.01, simRuns = 300 } = options;
   if (!(min >= 0) || !(max > min)) throw new RangeError(`invalid range: ${min}-${max}. Need 0 <= min < max`);
