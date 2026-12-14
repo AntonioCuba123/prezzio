@@ -46,7 +46,7 @@ function buildContext({ positional, opts, segments }) {
   if ((featureWeights || mustHave) && !features) fail('--feature-weights and --must-have need --features: without declared features they are not evaluated');
   const churn = opts.churn !== undefined ? num(opts.churn, '--churn', { exclusive: false }) : undefined;
   if (churn !== undefined && churn > 1) fail('--churn must be between 0 and 1 (monthly share of customers lost, e.g. 0.05 for 5%)');
-  const churnSlope = opts['churn-slope'] !== undefined ? num(opts['churn-slope'], '--churn-slope', { exclusive: false }) : undefined;
+  const churnSlope = opts['churn-slope'] !== undefined ? num(opts['churn-slope'], '--churn-slope', { any: true }) : undefined;
   const churnRefPrice = opts['churn-ref-price'] !== undefined ? num(opts['churn-ref-price'], '--churn-ref-price') : undefined;
   if (churn === undefined && (churnSlope !== undefined || churnRefPrice !== undefined)) fail('--churn-slope and --churn-ref-price need --churn: the price-dependent churn starts from the monthly churn rate');
   if ((churnSlope === undefined) !== (churnRefPrice === undefined)) fail('--churn-slope and --churn-ref-price go together: the slope is measured from the price at which --churn was observed');

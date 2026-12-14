@@ -91,6 +91,9 @@ const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a
     assert.ok(t.inputSchema.properties.churn_monthly && t.inputSchema.properties.churn_slope, `${n} lists the lifetime inputs`);
     assert.ok(!t.inputSchema.required.includes('churn_monthly'), `${n}: the lifetime inputs are optional`);
   }
+  // market_size is ONE cohort (computeLifetime multiplies one initial cohort), not a monthly inflow: the schema must not say otherwise
+  const desc = require('../src/mcp-lifetime').PROPERTIES.market_size.description;
+  assert.ok(/one cohort/i.test(desc) && !/per month/i.test(desc), desc);
   server.stdin.end();
   console.log('OK (mcp lifetime)');
 })().catch(err => { server.kill(); console.error(err); process.exit(1); });

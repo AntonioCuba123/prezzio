@@ -145,7 +145,7 @@ The best median is 40% (median 592 per applicant, 372 at P10 and 901 at P90); th
 
 - **No range has a default**: a range is a statement about what you do not know, and only you know that. The output repeats them.
 - P10 and P90 are percentiles of the combinations drawn, not of real outcomes: widen or narrow the ranges and they move. `--sample` takes 1 to 500 combinations (every one runs a full sweep: `--agents` and `--runs` set the time), and replaces `--scenarios` and `--scenario`.
-- Every combination meets the same applicants, so the differences come only from the assumptions. A range with equal ends is the plain sweep with that value.
+- Every combination meets the same applicants, so the differences come only from the assumptions (without `--seed` one seed is drawn for the whole run, so they still share them; the run is then not reproducible). A range with equal ends is the plain sweep with that value.
 
 ## Simulated defaults: how wide is the profit?
 
