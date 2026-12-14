@@ -33,6 +33,12 @@ CREDIT POLICY
   --max-pd N            policy: reject applicants with PD above this, % (default: approve all)
   --cap N               legal maximum rate, % (the sweep stops there)
 
+REPEAT BUSINESS (abs-credit and stress; off by default)
+  --repeat-prob N       0-1: share of borrowers who finish the term without default and borrow again (default 0 = off)
+  --cycles N            loans counted per borrower, the first included (default 1; needs --repeat-prob)
+  --opex-repeat N       cost of a repeat loan (default: the same as --opex)
+  --repeat-discount N   points of annual rate taken off a repeat loan, % (default 0)
+
 STRESS (abs-credit stress)
   --scenarios A,B       preset scenarios: adverse, severe (default when no --scenario is given)
   --scenario NAME:CHANGES  your own, repeatable: funding=+3 (points), pd=x2 (times), lgd=+0.15, rho=+0.2; no sign = set the value
@@ -67,7 +73,7 @@ const { showVersion } = require('./cli/help');
 const { rateBox } = require('./cli/verdict');
 const fail = (msg, extra) => failWith(msg, { program: 'abs-credit', ...extra });
 
-const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs']);
+const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount']);
 const args = style.consume(process.argv.slice(2)), pos = [], o = {};
 let jsonFlag = false; // --json is --format json
 for (let i = 0; i < args.length; i++) {
@@ -86,7 +92,11 @@ if (jsonFlag) {
   o.format = 'json';
 }
 if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
-if (pos[0] === 'calibrate') { runCalibrate(); return; }
+const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
+if (pos[0] === 'calibrate') {
+  if (REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to calibrate');
+  runCalibrate(); return;
+}
 if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.isFinite(Number(pos[0]))) {
   if (looksLikeNumber(pos[0])) fail(`The minimum rate must be a plain number in % (got "${pos[0]}")`, { hint: 'Use a point for decimals, for example 15.5' });
   fail(`Unknown command: ${pos[0]}`, { hint: suggestion(pos[0], ['stress', 'losses', 'calibrate'], true) });
@@ -96,6 +106,7 @@ if (stress || losses) pos.shift();
 if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: abs-credit 15 70' });
 if (!stress && (o.scenarios !== undefined || o.scenarioList)) fail('--scenarios and --scenario belong to: abs-credit stress <min> <max>');
 if (!losses && (o['default-corr'] !== undefined || o['sim-runs'] !== undefined)) fail('--default-corr and --sim-runs belong to: abs-credit losses <min> <max>');
+if (losses && REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to abs-credit and abs-credit stress, not to losses', { hint: 'Simulated defaults do not model repeat business yet' });
 const n = (v, name) => { const x = Number(v); if (!Number.isFinite(x)) fail(`${name} must be a number`); return x; };
 const pct = (v, name) => n(v, name) / 100;
 
@@ -114,6 +125,11 @@ if (o.rho !== undefined) opts.rho = n(o.rho, '--rho');
 if (o['pd-sensitivity'] !== undefined) opts.pdSensitivity = n(o['pd-sensitivity'], '--pd-sensitivity');
 if (o['max-pd'] !== undefined) opts.maxPd = pct(o['max-pd'], '--max-pd');
 if (o.cap !== undefined) opts.rateCap = pct(o.cap, '--cap');
+if (o['repeat-prob'] !== undefined) opts.repeatProb = n(o['repeat-prob'], '--repeat-prob');
+if (o.cycles !== undefined) opts.repeatCycles = n(o.cycles, '--cycles');
+if (o['opex-repeat'] !== undefined) opts.repeatOpex = n(o['opex-repeat'], '--opex-repeat');
+if (o['repeat-discount'] !== undefined) opts.repeatDiscount = pct(o['repeat-discount'], '--repeat-discount');
+if ((o.cycles !== undefined || o['opex-repeat'] !== undefined || o['repeat-discount'] !== undefined) && !(opts.repeatProb > 0)) fail('--cycles, --opex-repeat and --repeat-discount need --repeat-prob greater than 0', { hint: 'For example: --repeat-prob 0.7 --cycles 4' });
 if (o['market-size'] !== undefined) opts.marketSize = n(o['market-size'], '--market-size');
 if (o.agents !== undefined) opts.numAgents = n(o.agents, '--agents');
 if (o.seed !== undefined) opts.seed = n(o.seed, '--seed');
@@ -137,7 +153,9 @@ for (const r of res.rows) {
   console.log(`${p(r.rate)}  ${p(r.takeUp)}  ${p(r.avgPd)}  ${m(r.interestPerApplicant)} ${m(-r.fundingPerApplicant)} ${m(-r.lossPerApplicant)} ${m(-r.opexPerApplicant)}   ${m(r.profitPerApplicant)}${mark}`);
 }
 const o1 = res.optimalByProfit;
-console.log(`\nBest rate by profit: ${(o1.rate * 100).toFixed(1)}% -> ${o1.profitPerApplicant.toFixed(2)} per applicant, take-up ${(o1.takeUp * 100).toFixed(1)}%, avg PD of booked loans ${(o1.avgPd * 100).toFixed(1)}%`);
+const repeatOn = opts.repeatProb > 0 && opts.repeatCycles > 1;
+if (repeatOn) console.log(`\nRepeat business counted: ${opts.repeatCycles} loans at most per borrower, ${(opts.repeatProb * 100).toFixed(0)}% of those who finish the term borrow again. Profit is per applicant over all their loans, not discounted in time.`);
+console.log(`${repeatOn ? '' : '\n'}Best rate by profit: ${(o1.rate * 100).toFixed(1)}% -> ${o1.profitPerApplicant.toFixed(2)} per applicant, take-up ${(o1.takeUp * 100).toFixed(1)}%, avg PD of booked loans ${(o1.avgPd * 100).toFixed(1)}%${repeatOn ? `, ${o1.loansPerBorrower.toFixed(2)} loans per borrower` : ''}`);
 if (o1.totalProfit !== undefined) console.log(`Total profit at that rate (market ${opts.marketSize}): ${o1.totalProfit.toFixed(0)}`);
 if (!res.profitable) console.log('WARNING: no rate in this range is profitable. Check funding cost, LGD, PD or the range.');
 if (res.optimumAtEdge) console.log('WARNING: the optimum is at the edge of the range' + (res.cappedAt ? ` (legal cap ${res.cappedAt * 100}%)` : ': widen the range') + '.');

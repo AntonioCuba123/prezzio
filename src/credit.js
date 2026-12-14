@@ -25,6 +25,10 @@ const DEFAULTS = {
   rateRef: 0.30,         // rate at which `pdMedian` is observed
   maxPd: 1,              // credit policy: reject applicants whose PD is above this (1 = approve everyone)
   rateCap: undefined,    // legal maximum rate (the sweep never goes above it)
+  repeatProb: 0,         // 0..1: share of borrowers who finish the term without default and borrow again (0 = no repeat business)
+  repeatCycles: 1,       // loans counted per borrower, the first included (1 = a single loan; needs repeatProb > 0 to matter)
+  repeatOpex: undefined, // cost of a repeat loan (default: the same as the first, `opexPerLoan`)
+  repeatDiscount: 0,     // points of annual rate (as a fraction) taken off the rate of a repeat loan
   numAgents: 2000,
   marketSize: undefined  // applicants per period: scales to total profit
 };
@@ -42,6 +46,11 @@ function resolve(options) {
   for (const [k, lo, hi] of [['lgd', 0, 1], ['rho', 0, 1], ['maxPd', 0, 1], ['fundingCost', 0, 5], ['pdSigma', 0, 5], ['defaultCorrelation', 0, 0.99]]) {
     if (!Number.isFinite(c[k]) || c[k] < lo || c[k] > hi) throw new RangeError(`invalid ${k}: ${c[k]}. Must be between ${lo} and ${hi}`);
   }
+  for (const [k, lo, hi] of [['repeatProb', 0, 1], ['repeatDiscount', 0, 5]]) {
+    if (!Number.isFinite(c[k]) || c[k] < lo || c[k] > hi) throw new RangeError(`invalid ${k}: ${c[k]}. Must be between ${lo} and ${hi}`);
+  }
+  if (!Number.isInteger(c.repeatCycles) || c.repeatCycles < 1) throw new RangeError(`invalid repeatCycles: ${c.repeatCycles}. Must be an integer of 1 or more`);
+  if (c.repeatOpex !== undefined && (!Number.isFinite(c.repeatOpex) || c.repeatOpex < 0)) throw new RangeError(`invalid repeatOpex: ${c.repeatOpex}. Must be 0 or more`);
   if (!Array.isArray(c.rmaxRange) || c.rmaxRange.length !== 2 || !(c.rmaxRange[0] < c.rmaxRange[1]) || c.rmaxRange[0] < 0) {
     throw new RangeError(`invalid rmaxRange: ${c.rmaxRange}. Must be [min, max] with 0 <= min < max`);
   }
@@ -97,7 +106,9 @@ function loanEconomics(rate, pd, options = {}) {
 /** What happens at one annual `rate` for a pool of applicants. */
 function evaluateRate(rate, applicants, options = {}) {
   const c = resolve(options);
-  let applied = 0, approved = 0, taken = 0, interest = 0, funding = 0, loss = 0, opex = 0, profit = 0, pdSum = 0;
+  let applied = 0, approved = 0, taken = 0, interest = 0, funding = 0, loss = 0, opex = 0, profit = 0, pdSum = 0, loans = 0;
+  const repeat = c.repeatProb > 0 && c.repeatCycles > 1;
+  const repeatCost = { ...c, opexPerLoan: c.repeatOpex !== undefined ? c.repeatOpex : c.opexPerLoan };
   for (const a of applicants) {
     applied++;
     if (a.pd > c.maxPd) continue;       // credit policy rejects
@@ -105,6 +116,18 @@ function evaluateRate(rate, applicants, options = {}) {
     if (a.rmax < rate) continue;        // approved, but the rate is above what they accept
     const e = loanEconomics(rate, a.pd, c);
     taken++; interest += e.interest; funding += e.funding; loss += e.loss; opex += e.opex; profit += e.profit; pdSum += e.pdEff;
+    loans++;
+    if (repeat) {
+      // Repeat business: whoever finishes the term without default borrows again with probability `repeatProb`. Cycle k
+      // weighs the product of (survival of the previous loan * repeatProb): the first loan's survival for cycle 2, the repeat loan's
+      // (its own rate, so its own PD when pdSensitivity > 0) from cycle 3 on. The borrower's base risk does not change; time is not discounted.
+      const r = loanEconomics(Math.max(rate - c.repeatDiscount, 0), a.pd, repeatCost);
+      let w = 1;
+      for (let k = 2; k <= c.repeatCycles; k++) {
+        w *= (k === 2 ? e.survival : r.survival) * c.repeatProb;
+        interest += w * r.interest; funding += w * r.funding; loss += w * r.loss; opex += w * r.opex; profit += w * r.profit; loans += w;
+      }
+    }
   }
   const per = x => x / applied;
   return {
@@ -115,7 +138,8 @@ function evaluateRate(rate, applicants, options = {}) {
     avgPd: taken ? pdSum / taken : 0,                 // risk of the loans actually booked (adverse selection shows here)
     interestPerApplicant: per(interest), fundingPerApplicant: per(funding), lossPerApplicant: per(loss), opexPerApplicant: per(opex),
     profitPerApplicant: per(profit),
-    volumePerApplicant: per(taken * c.amount),
+    volumePerApplicant: per(loans * c.amount),        // with repeat business it counts every loan, repeat ones weighted
+    ...(repeat ? { loansPerApplicant: per(loans), loansPerBorrower: taken ? loans / taken : 0 } : {}),
     totalProfit: c.marketSize !== undefined ? per(profit) * c.marketSize : undefined
   };
 }
@@ -142,7 +166,7 @@ function sweepRates(min, max, options = {}) {
   const rates = rateGrid(min, max, step, c);
 
   const rows = rates.map(rate => ({ rate }));
-  const keys = ['approvalRate', 'takeUp', 'takeUpOfApproved', 'avgPd', 'interestPerApplicant', 'fundingPerApplicant', 'lossPerApplicant', 'opexPerApplicant', 'profitPerApplicant', 'volumePerApplicant', 'totalProfit'];
+  const keys = ['approvalRate', 'takeUp', 'takeUpOfApproved', 'avgPd', 'interestPerApplicant', 'fundingPerApplicant', 'lossPerApplicant', 'opexPerApplicant', 'profitPerApplicant', 'volumePerApplicant', 'loansPerApplicant', 'loansPerBorrower', 'totalProfit'];
   for (let k = 0; k < runs; k++) {
     const pool = createApplicants({ ...options, seed: options.seed !== undefined ? options.seed + k : undefined });
     rates.forEach((rate, j) => {
@@ -209,6 +233,7 @@ const summarize = values => {
  */
 function simulateSweep(min, max, options = {}) {
   const c = resolve(options);
+  if (c.repeatProb > 0 && c.repeatCycles > 1) throw new RangeError('repeat business is not modelled by simulateSweep: its simulated defaults cover first loans only (use repeatProb 0 or repeatCycles 1)');
   const { step = 0.01, simRuns = 300 } = options;
   if (!(min >= 0) || !(max > min)) throw new RangeError(`invalid range: ${min}-${max}. Need 0 <= min < max`);
   if (!(step > 0)) throw new RangeError(`invalid step: ${step}`);
