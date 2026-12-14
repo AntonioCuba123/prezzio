@@ -1,0 +1,8 @@
+{
+  "name": "prezzio-website",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node scripts/build.mjs", "test": "node --test test/*.test.mjs"},
+  "dependencies": {"three": "0.170.0"},
+  "engines": {"node": ">=22"}
+}

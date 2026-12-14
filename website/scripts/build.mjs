@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.txt':'text/plain; charset=utf-8','.pdf':'application/pdf'};
+const asset=(filename,bytes)=>({type:types[path.extname(filename)],body:bytes.toString('base64')});
+const files=Object.fromEntries(fs.readdirSync('web').filter(name=>types[path.extname(name)]&&name!=='playbook.pdf').map(name=>['/'+name,asset(name,fs.readFileSync('web/'+name))]));
+const three='node_modules/three/';
+files['/three.module.min.js']=asset('three.module.min.js',fs.readFileSync(three+'build/three.module.min.js'));
+files['/CSS3DRenderer.js']=asset('CSS3DRenderer.js',Buffer.from(fs.readFileSync(three+'examples/jsm/renderers/CSS3DRenderer.js','utf8').replace("from 'three'","from './three.module.min.js'")));
+files['/three-license.txt']=asset('three-license.txt',fs.readFileSync(three+'LICENSE'));
+const pdfPath=process.env.PLAYBOOK_PDF_PATH||'web/playbook.pdf';
+if(!fs.existsSync(pdfPath))throw Error('Provide the private playbook via PLAYBOOK_PDF_PATH or web/playbook.pdf; never commit the PDF or dist.');
+const bytes=fs.readFileSync(pdfPath);if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('The supplied playbook is not a PDF.');
+fs.mkdirSync('dist/server',{recursive:true});
+const assets='const assets='+JSON.stringify(files)+';\nconst pdf='+JSON.stringify(asset('playbook.pdf',bytes))+';\n';
+fs.writeFileSync('dist/server/index.js',assets+fs.readFileSync('worker/index.js','utf8').replace("import { assets, pdf } from './assets.generated.js';\n",""));

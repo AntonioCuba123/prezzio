@@ -1,0 +1,9 @@
+name = "prezzio-playbook"
+main = "dist/server/index.js"
+compatibility_date = "2026-12-13"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prezzio-leads"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+migrations_dir = "drizzle"
