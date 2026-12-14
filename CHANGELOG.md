@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added (MCP: lifetime value)
+- **`price_sweep` and `price_check` accept the lifetime-value inputs** that the CLI already had: `churn_monthly` (turns it on), `horizon_months`, `discount_monthly`, `cac_per_buyer`, `churn_slope` with `churn_ref_price`, plus `market_size` and `fixed_cost` (and `unit_cost` in `price_check`). With `churn_monthly` the answers add the LTV, LTV/CAC, payback and lifetime profit per potential customer (`best_for_lifetime_profit` and a `lifetime` block per price in `price_sweep`), the assumptions are echoed under `assumptions`, and the answer warns when `unit_cost` is missing because the LTV then counts revenue. Without those inputs the answers are byte-for-byte what they were (checked against the previous version for three requests). `test/mcp-lifetime.test.js` compares the numbers with the engine.
+
 ### Added (price-dependent churn)
 - **`--churn-slope K` and `--churn-ref-price P`** make the monthly churn of the lifetime model depend on the price: `churn(price) = churn + K x (price - P) / P`, kept between 0 and 1, where `K` is the churn added per +100% of price over the reference (`0.015` is 1.5 points) and `P` is the price at which `--churn` was observed. Both are your assumptions, they go together and they need `--churn`. The lifetime lines print the churn used at each price (`churnAtPrice` in JSON), and in `--config` they are `churnSlope` and `churnRefPrice`. Without them the churn is constant, as before: 4 representative commands (a price, a lifetime sweep, JSON) are byte-for-byte identical to the previous version. `test/churn-slope.test.js` covers the line, a hand calculation, the off case and the validation.
 
