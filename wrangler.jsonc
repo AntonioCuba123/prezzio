@@ -1,6 +1,7 @@
 {
   // Static landing page served by Cloudflare Workers static assets (no Worker code).
-  "name": "abs-abm",
+  // Name "prezzio" deploys to prezzio.acuba0103.workers.dev, the address already shared.
+  "name": "prezzio",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site" }
 }
