@@ -264,6 +264,34 @@ Posterior: WTP ×0.68 (95% credible interval ×0.66–×0.70)
 - Also `--format json|csv`, `--agents N` (simulated customers per evaluation, 500 to 100000, default 8000), and in `--config`: `"observed": [{"price": 49, "buyers": 184, "total": 200}]` and `"priorSd": 0.5`. In code: `learnWtpScale({ observations, priorSd, predictPrices, ... })`.
 - It learns **one number** and keeps the rest of your market (features, segments, switching cost) as written. The prior is your uncertainty about the assumption, not a fact: tighten it only if you have a reason.
 
+## A full pass: check, learn, then sweep with segments
+
+Use this order when you have one real result and want the simulation to say less wrong things. The hotel numbers below are a **demo**: every share, range, cost and result is made up, so replace them with your own.
+
+1. **Check one real conversion** against your WTP assumption. Always give `--wtp`: without it the default range (30 to 80) is used, and the comparison means nothing for a $188 room.
+
+   ```bash
+   prezzio check 188 --buyers 73 --total 100 --wtp 120,300 --seed 1
+   ```
+
+   If it reports a mismatch, the WTP is the first suspect (the audience, trust and timing are the others). One price cannot tell you the shape of demand.
+
+2. **Learn from results at several prices** when you have them, so the WTP scale is corrected with more than one point:
+
+   ```bash
+   prezzio learn 120 300 --wtp 120,300 --observed "188:73/100,230:52/100" --cost 100
+   ```
+
+3. **Sweep with segments.** Segments are not a command line option: they live in a JSON file read with `--config` (flags override it). `examples/hotel.json` has three segments with made-up shares and ranges:
+
+   ```bash
+   prezzio sweep 120 300 --config examples/hotel.json --seed 1
+   ```
+
+4. **Weigh features** only if you know which ones guests value: `--features "WiFi,Breakfast,Pool" --feature-weights "WiFi=3,Breakfast=2,Pool=1.5"`. They change who counts as a buyer, not the WTP.
+
+Check the result against real bookings before you trust any of it: the simulation compares scenarios, it does not predict occupancy.
+
 ## Anchors from shelf prices (`tools/anchors`)
 
 Observed shelf prices (say, an export from a price tracker) can anchor two of your assumptions. `tools/anchors/anchors.js` reads a JSON or CSV file offline (no network, no dependencies), keeps the comparable products, normalizes them to a price per 100 g, per 100 ml or per item, and writes an `prezzio --config` file:
