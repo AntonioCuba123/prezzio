@@ -28,7 +28,7 @@ function priceRunsBox({ price, columns, runs, agents, pmf, valueLabel, value, lo
   return ascii.box(`RESULT AT $${price}`, lines, ascii.width(columns));
 }
 
-// abs-credit: the rate that earns most and what happens at it
+// prezzio-credit: the rate that earns most and what happens at it
 function rateBox({ rate, columns, takeUp, avgPd, profit, total, warnings }) {
   const lines = [
     row('Take-up', takeUp * 100, 'of applicants accept'),

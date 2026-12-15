@@ -24,7 +24,7 @@ A price, or the interest rate of a loan, is cheap to change in theory and expens
 | The question | Which price earns the most? | Which annual rate earns the most? |
 | What goes wrong | Too low and everyone buys while you leave money on the table. Too high and nobody buys, and you find out *after* you built the product | Too low and you lend at a loss once funding costs and defaults are counted. Too high and the **good borrowers leave first** (adverse selection): you find out months later, in the portfolio |
 | Who is simulated | Customers with a **willingness to pay**, features they need and a tolerance | Applicants with the **highest rate they would accept** and a **default probability** |
-| Command | `prezzio` (also `abs`) | `prezzio-credit` (also `abs-credit`) |
+| Command | `prezzio` (also `prezzio`) | `prezzio-credit` (also `prezzio-credit`) |
 | What you get | The prices that maximize **revenue** and **profit**, how sure the answer is, which price survives a wrong assumption | Take-up, the risk of the loans actually booked and the **profit** per rate; which rate holds up under stress; how wide the profit is if defaults move together; a fit to your portfolio |
 | Start here | [Price](#price-the-first-run) | [Loan rate](#loan-rate-the-first-run) |
 
@@ -62,7 +62,7 @@ Expected revenue per potential customer: $31.03
 (Seed 8: the result is reproducible)
 ```
 
-The **PMF Score** is the share of agents who buy. Multiply by the price and you get revenue; add `--cost 20` and you get profit. The same seed always gives the same result. (With `npm link` you can type `abs 49` directly.)
+The **PMF Score** is the share of agents who buy. Multiply by the price and you get revenue; add `--cost 20` and you get profit. The same seed always gives the same result. (With `npm link` you can type `prezzio 49` directly.)
 
 ### Loan rate: the first run
 
@@ -94,8 +94,8 @@ Eight short lessons: one price, a price curve, a wrong assumption, how sure a nu
 
 - **Node.js 14 or newer.** No dependencies to install: the package has none.
 - **Not on npm yet.** Clone the repository and run the scripts from it: `node src/cli.js` (price), `node src/credit-cli.js` (loan rate) and `node src/mcp.js` (agents).
-- **Shorter commands.** `npm link` inside the clone installs `prezzio` and `abs` (price), `prezzio-credit` and `abs-credit` (loan rate) and `prezzio-mcp` (agent server).
-- **PowerShell.** Through the `npm link` commands, an unquoted list such as `--wtp 100,300` reaches the program separated by a space. Ranges (`--wtp`, `--rmax`) and the lists `--observed`, `--strategies` and `--scenarios` accept a comma or a space. For `--features`, `--must-have`, `--feature-weights`, `--scenario` and `--wtp-grid`, whose items may contain spaces or a `;`, put the value in quotes: `abs 5 --features "a,b,c"`.
+- **Shorter commands.** `npm link` inside the clone installs `prezzio` and `prezzio` (price), `prezzio-credit` and `prezzio-credit` (loan rate) and `prezzio-mcp` (agent server).
+- **PowerShell.** Through the `npm link` commands, an unquoted list such as `--wtp 100,300` reaches the program separated by a space. Ranges (`--wtp`, `--rmax`) and the lists `--observed`, `--strategies` and `--scenarios` accept a comma or a space. For `--features`, `--must-have`, `--feature-weights`, `--scenario` and `--wtp-grid`, whose items may contain spaces or a `;`, put the value in quotes: `prezzio 5 --features "a,b,c"`.
 - **Runs locally.** The engine makes no network calls and your assumptions never leave your machine. A run with 5 scenarios, 26 rates and 20 replicas each takes a few seconds on a laptop.
 
 ![Terminal: clone the repository and run the first command](docs/install.gif)
@@ -142,11 +142,11 @@ The animations are built from the real output of the engine and the CLI (`tools/
 
 ![Forty survey answers become the simulated market](docs/calibrate.gif)
 
-**Check against reality.** `abs check` tells you whether the simulation agrees with a real conversion. Guide: [Calibration](docs/calibration.md).
+**Check against reality.** `prezzio check` tells you whether the simulation agrees with a real conversion. Guide: [Calibration](docs/calibration.md).
 
 ![Comparing the simulation with an observed conversion](docs/check.gif)
 
-**Real results correct your assumption.** `abs learn` learns one correction to your WTP scale from observed results; x1 means your assumption was right. Guide: [Calibration](docs/calibration.md).
+**Real results correct your assumption.** `prezzio learn` learns one correction to your WTP scale from observed results; x1 means your assumption was right. Guide: [Calibration](docs/calibration.md).
 
 ![Learning the WTP scale from real results](docs/learn.gif)
 
@@ -154,7 +154,7 @@ The animations are built from the real output of the engine and the CLI (`tools/
 
 ![Importing a Van Westendorp survey](docs/survey.gif)
 
-**Which feature moves the most buyers.** `abs impact` ranks the features you could add (or lose) by the buyers they bring. Guide: [The market](docs/market.md).
+**Which feature moves the most buyers.** `prezzio impact` ranks the features you could add (or lose) by the buyers they bring. Guide: [The market](docs/market.md).
 
 ![Ranking features by their impact on buyers](docs/impact.gif)
 
@@ -166,7 +166,7 @@ The animations are built from the real output of the engine and the CLI (`tools/
 
 ![Lifetime value, churn and payback](docs/ltv.gif)
 
-**How many visitors does a price test need.** `abs experiment` shows who finds the best price by testing it, and how fast. Guide: [Pricing](docs/pricing.md).
+**How many visitors does a price test need.** `prezzio experiment` shows who finds the best price by testing it, and how fast. Guide: [Pricing](docs/pricing.md).
 
 ![Simulated price tests and the visitors they need](docs/experiment.gif)
 
@@ -174,16 +174,16 @@ The animations are built from the real output of the engine and the CLI (`tools/
 
 ![Bars of profit by rate: take-up falls and the risk of booked loans rises as the rate goes up](docs/credit.gif)
 
-`abs-credit` sweeps the annual rate and shows take-up, the risk of the loans actually booked and the profit per applicant. The next animation is a live run of the stress test, with captions in Spanish: [which risk hurts the most](docs/credit-stress-example.md).
+`prezzio-credit` sweeps the annual rate and shows take-up, the risk of the loans actually booked and the profit per applicant. The next animation is a live run of the stress test, with captions in Spanish: [which risk hurts the most](docs/credit-stress-example.md).
 
-![Live run of abs-credit stress: a command, four scenarios, the profit by rate and the rate that holds up](docs/credit-stress.gif)
+![Live run of prezzio-credit stress: a command, four scenarios, the profit by rate and the rate that holds up](docs/credit-stress.gif)
 
 ## How to use it for a price in five steps
 
-1. **Rehearse a price.** Say how much you think customers pay: `abs 49 --wtp 30,80`.
-2. **Find the best price.** `abs sweep 20 100 --cost 20` draws the price curve and marks the optimum by revenue and by profit. → [Pricing](docs/pricing.md)
-3. **Test your assumption.** `abs sweep 20 100 --cost 20 --wtp-grid "20,70;30,80;40,100"` shows which price survives if the WTP range is wrong. → [Calibration](docs/calibration.md)
-4. **Bring evidence.** Replace the assumption with survey answers (`--wtp-file`, `abs survey`) and compare the model with a real conversion (`abs check`), or learn from real results how far your assumption is off (`abs learn`). → [Calibration](docs/calibration.md)
+1. **Rehearse a price.** Say how much you think customers pay: `prezzio 49 --wtp 30,80`.
+2. **Find the best price.** `prezzio sweep 20 100 --cost 20` draws the price curve and marks the optimum by revenue and by profit. → [Pricing](docs/pricing.md)
+3. **Test your assumption.** `prezzio sweep 20 100 --cost 20 --wtp-grid "20,70;30,80;40,100"` shows which price survives if the WTP range is wrong. → [Calibration](docs/calibration.md)
+4. **Bring evidence.** Replace the assumption with survey answers (`--wtp-file`, `prezzio survey`) and compare the model with a real conversion (`prezzio check`), or learn from real results how far your assumption is off (`prezzio learn`). → [Calibration](docs/calibration.md)
 5. **Decide, then verify.** Use the simulator to pick two or three prices, and test those with real customers.
 
 When the market is less simple: skewed WTP and segments, a competitor your customers use today, features that matter more or less, or a subscription with churn. → [The market](docs/market.md) · [Subscriptions](docs/subscriptions.md)
@@ -224,24 +224,24 @@ What changes when you describe the customer (all with `seed: 1`, 200 runs of 30 
 
 The same ICP across prices (all four features offered): **$79 → 71%**, **$99 → 52%**, **$129 → 21%**. To find the best price for that customer: `node src/cli.js sweep 60 160 --wtp 50,150 --cost 30`.
 
-> **It is still your assumption.** The ICP's willingness to pay and needs are what *you* believe about those customers, not data about restaurants. The PMF Score compares scenarios; it is not a probability of success. Check the range against real customers (`abs check`, `abs learn`). To simulate several groups at once (a price-sensitive one and a premium one), use `segments`: see [The market](docs/market.md).
+> **It is still your assumption.** The ICP's willingness to pay and needs are what *you* believe about those customers, not data about restaurants. The PMF Score compares scenarios; it is not a probability of success. Check the range against real customers (`prezzio check`, `prezzio learn`). To simulate several groups at once (a price-sensitive one and a premium one), use `segments`: see [The market](docs/market.md).
 
 ## How to use it for a loan rate
 
 The loan path goes from a first sweep to a stress test, a view of the worst years and a fit to your portfolio. Each step answers a different question and every default is an assumption to replace with your own.
 
-1. **Sweep the rate.** `abs-credit 15 70` shows take-up, the risk of the booked loans and the profit per applicant at each rate, and marks the best one.
+1. **Sweep the rate.** `prezzio-credit 15 70` shows take-up, the risk of the booked loans and the profit per applicant at each rate, and marks the best one.
 2. **Put in your economics.** `--funding 9 --lgd 0.7 --term 36 --amount 8000 --opex 100`: cost of funds, loss given default, term, principal and cost per loan.
 3. **Say who your applicants are.** `--rmax 25,70` (rates they would accept), `--pd 5` (median default probability) and `--rho 0.5` (how strongly riskier applicants tolerate higher rates; `0` turns adverse selection off).
 4. **Add the constraints.** `--cap 36` for a legal maximum rate and `--max-pd 8` to reject applicants above a default probability.
-5. **Stress it.** `abs-credit stress` runs the same sweep under worse assumptions and finds the rate that holds up (below).
-6. **Look at the bad years.** `abs-credit losses` simulates defaults that can move together and shows the spread of the profit, not only the average (below).
-7. **Fit it to your portfolio.** `abs-credit calibrate portfolio.csv` estimates the acceptance range, the median default and `rho` from your numbers by rate band, and says what they cannot tell (below).
+5. **Stress it.** `prezzio-credit stress` runs the same sweep under worse assumptions and finds the rate that holds up (below).
+6. **Look at the bad years.** `prezzio-credit losses` simulates defaults that can move together and shows the spread of the profit, not only the average (below).
+7. **Fit it to your portfolio.** `prezzio-credit calibrate portfolio.csv` estimates the acceptance range, the median default and `rho` from your numbers by rate band, and says what they cannot tell (below).
 8. **Check the assumptions, then verify.** The slope of default against rate moves the optimum the most and a single snapshot of a portfolio cannot measure it. Use the result to choose rates to test with real applicants. → [Credit](docs/credit.md)
 
 ### Stress test: which rate holds up
 
-`abs-credit stress` runs the same sweep under worse assumptions and shows which rate still earns money in all of them.
+`prezzio-credit stress` runs the same sweep under worse assumptions and shows which rate still earns money in all of them.
 
 ```bash
 node src/credit-cli.js stress 10 35 --step 1 --amount 160000 --term 48 \
@@ -254,7 +254,7 @@ With those illustrative assumptions the best rate barely moves (23% to 25%) whil
 
 ### Simulated defaults: how wide is the profit
 
-The sweeps return expected values, so a portfolio always earns the average. `abs-credit losses` builds many portfolios in which each loan defaults or not, and `--default-corr` sets how much defaults move together through a shared shock.
+The sweeps return expected values, so a portfolio always earns the average. `prezzio-credit losses` builds many portfolios in which each loan defaults or not, and `--default-corr` sets how much defaults move together through a shared shock.
 
 ```bash
 node src/credit-cli.js losses 15 45 --step 5 --seed 1 --default-corr 0.3 --sim-runs 400
@@ -308,35 +308,35 @@ Setup for Claude Desktop, Cursor and opencode, and how a terminal agent uses `AG
 
 | I want to know… | Command | Guide |
 |---|---|---|
-| What share would buy at this price? | `abs 49 --wtp 30,80` | [Concepts](docs/concepts.md) |
-| Which price earns the most? | `abs sweep 20 100 --cost 20` | [Pricing](docs/pricing.md) |
-| Do I cover my fixed costs? | `abs 49 --cost 20 --fixed-cost 5000 --market-size 1000` | [Pricing](docs/pricing.md) |
-| How sure is that answer? | `abs 49 --runs 200 --cost 20` (P10 / P50 / P90) | [Pricing](docs/pricing.md) |
-| Which price survives a wrong assumption? | `abs sweep … --wtp-grid "…"` | [Calibration](docs/calibration.md) |
-| What do my survey answers say? | `abs sweep … --wtp-file answers.csv`, `abs survey …` | [Calibration](docs/calibration.md) |
-| Does the model agree with what really happened? | `abs check 49 --buyers 31 --total 200` | [Calibration](docs/calibration.md) |
-| How many visitors does a price test need? | `abs experiment 30 80 --wtp 30,80 --visitors 2000` | [Pricing](docs/pricing.md) |
-| What do real results say about WTP and the best price? | `abs learn 30 100 --observed "49:31/200,59:22/190"` | [Calibration](docs/calibration.md) |
-| Which feature should I build next? | `abs impact 40 --features "A,B"` | [The market](docs/market.md) |
-| What if customers use an alternative today? | `abs 49 --switching-cost 20 --incumbent-share 0.6` | [The market](docs/market.md) |
-| What is a subscriber worth? | `abs 29 --cost 6 --churn 0.05 --cac 80` | [Subscriptions](docs/subscriptions.md) |
-| Which annual rate earns the most on a loan? | `abs-credit 15 70 --cap 36` | [Credit](docs/credit.md) |
-| Which loan rate survives worse conditions? | `abs-credit stress 15 70` | [Credit](docs/credit.md) |
-| What do I lose if my riskiest applicants tolerate the highest rates? | `abs-credit 15 70 --rho 0.8` (vs `--rho 0`) | [Credit](docs/credit.md) |
-| What if I reject risky applicants or have a legal cap? | `abs-credit 15 70 --max-pd 8 --cap 36` | [Credit](docs/credit.md) |
-| How wide is the profit if defaults move together? | `abs-credit losses 15 45 --default-corr 0.3` | [Credit](docs/credit.md) |
-| Can I fit the model to my portfolio? | `abs-credit calibrate portfolio.csv` | [Credit](docs/credit.md) |
+| What share would buy at this price? | `prezzio 49 --wtp 30,80` | [Concepts](docs/concepts.md) |
+| Which price earns the most? | `prezzio sweep 20 100 --cost 20` | [Pricing](docs/pricing.md) |
+| Do I cover my fixed costs? | `prezzio 49 --cost 20 --fixed-cost 5000 --market-size 1000` | [Pricing](docs/pricing.md) |
+| How sure is that answer? | `prezzio 49 --runs 200 --cost 20` (P10 / P50 / P90) | [Pricing](docs/pricing.md) |
+| Which price survives a wrong assumption? | `prezzio sweep … --wtp-grid "…"` | [Calibration](docs/calibration.md) |
+| What do my survey answers say? | `prezzio sweep … --wtp-file answers.csv`, `prezzio survey …` | [Calibration](docs/calibration.md) |
+| Does the model agree with what really happened? | `prezzio check 49 --buyers 31 --total 200` | [Calibration](docs/calibration.md) |
+| How many visitors does a price test need? | `prezzio experiment 30 80 --wtp 30,80 --visitors 2000` | [Pricing](docs/pricing.md) |
+| What do real results say about WTP and the best price? | `prezzio learn 30 100 --observed "49:31/200,59:22/190"` | [Calibration](docs/calibration.md) |
+| Which feature should I build next? | `prezzio impact 40 --features "A,B"` | [The market](docs/market.md) |
+| What if customers use an alternative today? | `prezzio 49 --switching-cost 20 --incumbent-share 0.6` | [The market](docs/market.md) |
+| What is a subscriber worth? | `prezzio 29 --cost 6 --churn 0.05 --cac 80` | [Subscriptions](docs/subscriptions.md) |
+| Which annual rate earns the most on a loan? | `prezzio-credit 15 70 --cap 36` | [Credit](docs/credit.md) |
+| Which loan rate survives worse conditions? | `prezzio-credit stress 15 70` | [Credit](docs/credit.md) |
+| What do I lose if my riskiest applicants tolerate the highest rates? | `prezzio-credit 15 70 --rho 0.8` (vs `--rho 0`) | [Credit](docs/credit.md) |
+| What if I reject risky applicants or have a legal cap? | `prezzio-credit 15 70 --max-pd 8 --cap 36` | [Credit](docs/credit.md) |
+| How wide is the profit if defaults move together? | `prezzio-credit losses 15 45 --default-corr 0.3` | [Credit](docs/credit.md) |
+| Can I fit the model to my portfolio? | `prezzio-credit calibrate portfolio.csv` | [Credit](docs/credit.md) |
 | Use it from Node.js | `quickValidate`, `sweepPrices`, … | [Library](docs/library.md) |
 | Ask in plain language from Claude, Cursor, opencode… | `prezzio-mcp` (MCP server) | [AI agents](docs/agents.md) |
 
-Every option: [Reference](docs/reference.md) or `abs --help`. For each command, what you are assuming and what to verify with real customers: [Assumptions](docs/assumptions.md).
+Every option: [Reference](docs/reference.md) or `prezzio --help`. For each command, what you are assuming and what to verify with real customers: [Assumptions](docs/assumptions.md).
 
 ## What it does not do
 
 - It **does not predict sales**: it compares scenarios with each other, and the answer depends on your assumption about willingness to pay.
-- It **does not fit purchase history**; it can be calibrated with surveys and learn one correction to your WTP assumption from real results (`abs learn`).
+- It **does not fit purchase history**; it can be calibrated with surveys and learn one correction to your WTP assumption from real results (`prezzio learn`).
 - It **does not model** competitors that react, seasonality, capacity limits, or churn that changes with price.
-- For loans, `abs-credit` is **one period and one product** (no prepayment, refinancing or delinquency stages), its defaults are **illustrative assumptions**, and `abs-credit calibrate` fits it only to **aggregates by rate band**, which leave some numbers unidentified. The central bank rate is an input through `--funding`, not something the model explains.
+- For loans, `prezzio-credit` is **one period and one product** (no prepayment, refinancing or delinquency stages), its defaults are **illustrative assumptions**, and `prezzio-credit calibrate` fits it only to **aggregates by rate band**, which leave some numbers unidentified. The central bank rate is an input through `--funding`, not something the model explains.
 
 More in [Limitations](docs/limitations.md).
 
@@ -349,8 +349,8 @@ src/
   credit-calibrate.js  fit of the loan model to a portfolio by rate band
   stats.js          normal distribution helpers
   data.js           surveys and WTP files (CSV, Gabor-Granger, Van Westendorp)
-  cli.js            entry of abs / prezzio        cli/  its commands (price, sweep, check, impact, learn, survey, experiment, practice)
-  credit-cli.js     entry of abs-credit / prezzio-credit
+  cli.js            entry of prezzio           cli/  its commands (price, sweep, check, impact, learn, survey, experiment, practice)
+  credit-cli.js     entry of prezzio-credit / prezzio-credit
   mcp.js            MCP server (six tools)
   style.js          terminal colors
 docs/               guides, reference and the animations
@@ -366,7 +366,7 @@ site/               landing page
 npm test
 ```
 
-The suites run in a row: the price engine, the loan engine, the ideal-customer section of this README, the rules of the model, the MCP server, the terminal style, the practice lessons, the repository structure, and the numbers and commands quoted by the credit pages. Documentation is tested too: every link and image must exist, `docs/reference.md` must contain the current `abs --help`, and the figures quoted in the credit pages are recomputed from the engine. More in [Development](docs/development.md).
+The suites run in a row: the price engine, the loan engine, the ideal-customer section of this README, the rules of the model, the MCP server, the terminal style, the practice lessons, the repository structure, and the numbers and commands quoted by the credit pages. Documentation is tested too: every link and image must exist, `docs/reference.md` must contain the current `prezzio --help`, and the figures quoted in the credit pages are recomputed from the engine. More in [Development](docs/development.md).
 
 ## Documentation
 

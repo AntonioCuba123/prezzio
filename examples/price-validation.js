@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** 
- * Quick example: price validation using the ABM simulation `abs`
+ * Quick example: price validation using the ABM simulation `prezzio`
  * 
  * Ejecutar: node examples/price-validation.js
  */
@@ -16,7 +16,7 @@ const result = runAbsSimulation({
   tolerance: 20
 });
 
-console.log('=== ABM Simulation Result `abs` ===\n');
+console.log('=== ABM Simulation Result `prezzio` ===\n');
 console.log(`📊 PMF Score: ${result.pmfScore}%`);
 console.log(`🎯 Quality Score: ${result.qualityScore}%`);
 console.log(`📈 Targeting Efficiency: ${result.targetingEfficiency}%`);

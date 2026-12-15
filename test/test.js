@@ -1009,7 +1009,7 @@ assert.deepStrictEqual(Object.keys(computeEconomics({ price: 10, marketSize: 100
   assert.throws(() => A.buildAnchors(rows.slice(0, 2), { unit: 'g', use: 'incumbent' }), /only 2 comparable/);
   assert.throws(() => A.buildAnchors(['a', 'b', 'c', 'd'].map(n => row(`Leche ${n} 100g`, 1, 's1')), { unit: 'g', use: 'wtp-grid' }), /too similar/);
 
-  // The tool end to end, and its output is a valid abs --config
+  // The tool end to end, and its output is a valid prezzio --config
   const fs8 = require('fs'), os8 = require('os'), path8 = require('path'), { spawnSync } = require('child_process');
   const dir8 = fs8.mkdtempSync(path8.join(os8.tmpdir(), 'abs-anchors-'));
   const data8 = path8.join(dir8, 'prices.json'), csv8 = path8.join(dir8, 'prices.csv'), cfgI = path8.join(dir8, 'inc.json'), cfgW = path8.join(dir8, 'wtp.json');
@@ -1021,8 +1021,8 @@ assert.deepStrictEqual(Object.keys(computeEconomics({ price: 10, marketSize: 100
   assert.strictEqual(tool(csv8, '--unit', 'g', '--use', 'incumbent', '--match', 'leche', '--exclude', 'sixpack').status, 0, 'the CSV input works');
   assert.strictEqual(tool(data8, '--unit', 'g', '--use', 'wtp-grid', '--match', 'leche', '--out', cfgW).status, 0);
   assert.deepStrictEqual(JSON.parse(fs8.readFileSync(cfgI, 'utf8')).incumbentPrice, 1);
-  assert.strictEqual(spawnSync(process.execPath, [path8.join(__dirname, '..', 'src', 'cli.js'), 'sweep', '0.8', '1.6', '--step', '0.2', '--runs', '5', '--agents', '60', '--config', cfgW, '--seed', '1'], { encoding: 'utf8' }).status, 0, 'wtpGrid config runs in abs');
-  assert.strictEqual(spawnSync(process.execPath, [path8.join(__dirname, '..', 'src', 'cli.js'), '1.2', '--agents', '100', '--config', cfgI, '--seed', '1'], { encoding: 'utf8' }).status, 0, 'incumbentPrice config runs in abs');
+  assert.strictEqual(spawnSync(process.execPath, [path8.join(__dirname, '..', 'src', 'cli.js'), 'sweep', '0.8', '1.6', '--step', '0.2', '--runs', '5', '--agents', '60', '--config', cfgW, '--seed', '1'], { encoding: 'utf8' }).status, 0, 'wtpGrid config runs in prezzio');
+  assert.strictEqual(spawnSync(process.execPath, [path8.join(__dirname, '..', 'src', 'cli.js'), '1.2', '--agents', '100', '--config', cfgI, '--seed', '1'], { encoding: 'utf8' }).status, 0, 'incumbentPrice config runs in prezzio');
   assert.ok(tool(data8, '--use', 'incumbent').stderr.includes('--unit is required'));
   assert.ok(tool(data8, '--unit', 'g').stderr.includes('--use is required'));
   assert.ok(tool().stderr.includes('needs exactly one input FILE'));
@@ -1131,7 +1131,7 @@ assert.deepStrictEqual(Object.keys(computeEconomics({ price: 10, marketSize: 100
     }
   }
   const help = spawnSync(process.execPath, [pathd.join(root, 'src', 'cli.js'), '--help'], { encoding: 'utf8' }).stdout.trim();
-  assert.ok(fsd.readFileSync(pathd.join(root, 'docs', 'reference.md'), 'utf8').includes(help), 'docs/reference.md must contain the current output of abs --help (regenerate it when you change the options)');
+  assert.ok(fsd.readFileSync(pathd.join(root, 'docs', 'reference.md'), 'utf8').includes(help), 'docs/reference.md must contain the current output of prezzio --help (regenerate it when you change the options)');
   assert.ok(fsd.readFileSync(pathd.join(root, 'README.md'), 'utf8').split('\n').length <= 420, 'the README is a visual tour of the project: keep it under 420 lines and put the detail in docs/');
 }
 

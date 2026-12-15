@@ -1,4 +1,4 @@
-// abs <price>: evaluate one price
+// prezzio <price>: evaluate one price
 const { quickValidate, runMonteCarlo } = require('../../simulation');
 const { fail, money, int, num, band, pct } = require('../util');
 const style = require('../../style');

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** 
- * Example: retention model using the ABM simulation `abs`
+ * Example: retention model using the ABM simulation `prezzio`
  * 
  * Ejecutar: node examples/retention-model.js
  */
@@ -37,7 +37,7 @@ const result3 = runAbsSimulation({
   tolerance: 25
 });
 
-console.log('=== Retention Model with the ABM Simulation `abs` ===\n');
+console.log('=== Retention Model with the ABM Simulation `prezzio` ===\n');
 
 // Result 1
 console.log('📊 Scenario 1: full features, fair price');

@@ -1,4 +1,4 @@
-// abs survey <type> <file>: read a pricing survey on its own
+// prezzio survey <type> <file>: read a pricing survey on its own
 const fs = require('fs');
 const { parseGaborGranger, parseVanWestendorp } = require('../../data');
 const { fail } = require('../util');
@@ -6,7 +6,7 @@ const { fail } = require('../util');
 module.exports = function survey(ctx, printers) {
   const { SURVEY_TYPES, positional } = ctx;
   const { printSurvey } = printers;
-  if (positional.length !== 3) fail('survey needs a type and a file (e.g. abs survey van-westendorp answers.csv)');
+  if (positional.length !== 3) fail('survey needs a type and a file (e.g. prezzio survey van-westendorp answers.csv)');
   const type = SURVEY_TYPES[positional[1].toLowerCase()];
   if (!type) fail('survey type must be gabor-granger or van-westendorp');
   let res;

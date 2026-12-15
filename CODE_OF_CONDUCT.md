@@ -2,7 +2,7 @@
 
 ## Nuestra Compasión / Our Commitment
 
-En nombre de la comunidad `abs`, nos comprometemos a proporcionar un ambiente abierto y acogedor. Cualquier persona que contribuya a este proyecto está esperada que respete a otros y a las diferencias de sus opiniones.
+En nombre de la comunidad `prezzio`, nos comprometemos a proporcionar un ambiente abierto y acogedor. Cualquier persona que contribuya a este proyecto está esperada que respete a otros y a las diferencias de sus opiniones.
 
 ## Estándares de comportamiento / Behavioral Standards
 

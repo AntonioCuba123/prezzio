@@ -69,12 +69,12 @@ assert.ok(run('cli.js', ['5', '--cost', '10', '--wtp', '3,8', '--seed', '1', '-q
 // the environment variable that already existed does the same
 assert.strictEqual(run('cli.js', PRICE, { ABS_NO_TIPS: '1' }).stderr, '');
 
-// abs-credit prints no tips: -q is accepted so a script can use it with both tools, and changes nothing
+// prezzio-credit prints no tips: -q is accepted so a script can use it with both tools, and changes nothing
 const plain = run('credit-cli.js', CREDIT);
 for (const flag of ['-q', '--quiet']) {
   const q = run('credit-cli.js', [...CREDIT, flag]);
   assert.strictEqual(q.status, 0);
-  assert.strictEqual(q.stdout, plain.stdout, `abs-credit ${flag}: same output`);
+  assert.strictEqual(q.stdout, plain.stdout, `prezzio-credit ${flag}: same output`);
   assert.strictEqual(q.stderr, '');
 }
 

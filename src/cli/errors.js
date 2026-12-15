@@ -4,7 +4,7 @@ const style = require('../style');
 const { closest } = require('./suggest');
 
 // fail(message, { hint, program }): hint is one extra line ("Did you mean ...?"); program names the help command; code is 2 unless the command itself failed
-function fail(msg, { hint, program = 'abs', code = 2 } = {}) {
+function fail(msg, { hint, program = 'prezzio', code = 2 } = {}) {
   if (msg) console.error(style.colorFor(process.stderr) ? style.red(msg) : msg);
   if (hint) console.error(hint);
   console.error(`Run '${program} --help' for the options.`);

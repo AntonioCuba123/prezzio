@@ -1,4 +1,4 @@
-// abs-credit stress: the same sweep under worse assumptions, and the rate that holds up.
+// prezzio-credit stress: the same sweep under worse assumptions, and the rate that holds up.
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

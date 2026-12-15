@@ -88,13 +88,13 @@ Alternative: 60% of customers use one today; switching costs $20.00 → they fac
 Expected revenue per potential customer: $18.28
 ```
 
-Those who use an alternative face an effective price of $69, so only 22.6% of them buy, against 61.5% of the others. Across a sweep, the best price falls from $48 to $42 and the profit per potential customer from $21.1 to $14.0 (`abs sweep 20 80 --step 2 --cost 15 --agents 100` with and without the flags).
+Those who use an alternative face an effective price of $69, so only 22.6% of them buy, against 61.5% of the others. Across a sweep, the best price falls from $48 to $42 and the profit per potential customer from $21.1 to $14.0 (`prezzio sweep 20 80 --step 2 --cost 15 --agents 100` with and without the flags).
 
 - It works in every command (price, `--runs`, `sweep`, `--wtp-grid`, `check`) and in `--config` (`switchingCost`, `incumbentShare`, `incumbentPrice`). The result carries an `incumbentBreakdown` with both groups.
 - The WTP draws are the same with or without these options, and the same people are on an alternative at every cost for a given seed, so comparing costs is clean.
 - A scenario in `sensitivitySweep` can override them, which answers "what if switching is easier than I think?".
 - In code: `runAbsSimulation({ price, switchingCost, incumbentShare, incumbentPrice, ... })`.
-- It is a **cost to move**, not competitors that react: it does not model rival prices changing, features of the alternative, or customers who compare several options. If you can measure how many customers leave an alternative at a given price, `abs check` tells you whether the model agrees.
+- It is a **cost to move**, not competitors that react: it does not model rival prices changing, features of the alternative, or customers who compare several options. If you can measure how many customers leave an alternative at a given price, `prezzio check` tells you whether the model agrees.
 
 ## Effect of features
 
@@ -152,9 +152,9 @@ Must-have: Feature D (NOT offered)
   - `--tolerance-pct N` (`tolerancePct: N`): the "maybe" band as a percentage over each customer's WTP, instead of the dollar `[tolerance]`. At price $130 over a WTP of $40-$120, `--tolerance-pct 30` marks as "maybe" the customers who would pay at least $100 (about a quarter of the market). It does not change who buys, only who falls in "maybe" and who in "no-buy".
 - Weights and deal-breakers are **your assumption** about what customers value. If you can ask them (which feature would make you not buy?), put that in; otherwise it is another thing to verify.
 
-## Which feature to build next (`abs impact`)
+## Which feature to build next (`prezzio impact`)
 
-`abs impact <price> --features "A,B,C"` takes the features you offer today and measures what **adding each missing one** or **removing each one you have** would do to the share of buyers, so you can rank the roadmap. Every variant runs on the same simulated customers as the baseline (same seeds), so the differences are paired and the 95% interval is narrow.
+`prezzio impact <price> --features "A,B,C"` takes the features you offer today and measures what **adding each missing one** or **removing each one you have** would do to the share of buyers, so you can rank the roadmap. Every variant runs on the same simulated customers as the baseline (same seeds), so the differences are paired and the 95% interval is narrow.
 
 ```bash
 node src/cli.js impact 40 --features "Feature A,Feature B,Feature C" --wtp 30,80 --seed 3

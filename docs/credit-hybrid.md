@@ -1,10 +1,10 @@
 # Credit: how it fits next to a scoring model
 
-`abs-credit` and a credit scoring model answer different questions. This page says which one each answers, where they meet, and what this tool does not claim. It does not claim to be better than a scoring model, and it does not predict who will default.
+`prezzio-credit` and a credit scoring model answer different questions. This page says which one each answers, where they meet, and what this tool does not claim. It does not claim to be better than a scoring model, and it does not predict who will default.
 
 ## What each one is for
 
-| | Scoring model (statistical, on loan-level history) | `abs-credit` (portfolio scenarios) |
+| | Scoring model (statistical, on loan-level history) | `prezzio-credit` (portfolio scenarios) |
 |---|---|---|
 | Question | How likely is **this applicant** to default? | Which **rate** should I offer, and what happens to the profit if conditions worsen? |
 | Unit | The applicant | The portfolio and its rate |
@@ -14,7 +14,7 @@
 
 ## What this tool does
 
-- **Chooses between rates** under stated assumptions: `abs-credit` sweeps the rate and shows take-up, the risk of the loans actually booked and the profit.
+- **Chooses between rates** under stated assumptions: `prezzio-credit` sweeps the rate and shows take-up, the risk of the loans actually booked and the profit.
 - **Stress-tests the answer**: `stress` runs the same sweep under worse funding, default or loss given default, and says which rate holds up. See [which risk hurts the most](credit-stress-example.md).
 - **Shows the spread of the outcome**, not only the average: `losses` simulates defaults, optionally moving together, and reports a bad year as well as the mean. See [credit](credit.md).
 - **Fits to aggregates** by rate band with `calibrate`, and says which numbers the aggregates cannot identify.

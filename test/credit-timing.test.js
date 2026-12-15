@@ -1,4 +1,4 @@
-// Discounting and early repayment in abs-credit: --discount and --prepay (discountRate and prepayRate in the library).
+// Discounting and early repayment in prezzio-credit: --discount and --prepay (discountRate and prepayRate in the library).
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

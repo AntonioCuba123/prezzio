@@ -1,4 +1,4 @@
-// Simulated defaults (abs-credit losses): the engine, the CLI and the numbers quoted in docs/credit.md.
+// Simulated defaults (prezzio-credit losses): the engine, the CLI and the numbers quoted in docs/credit.md.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

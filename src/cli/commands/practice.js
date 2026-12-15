@@ -1,10 +1,10 @@
-// abs practice [n]: guided lessons that run the real commands, so a new user learns by doing.
+// prezzio practice [n]: guided lessons that run the real commands, so a new user learns by doing.
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { fail } = require('../util');
 const { LESSONS } = require('../lessons');
 
-const SCRIPTS = { abs: 'cli.js', 'abs-credit': 'credit-cli.js' };
+const SCRIPTS = { prezzio: 'cli.js', 'prezzio-credit': 'credit-cli.js' };
 const quote = a => (/[\s;"]/.test(a) ? `"${a}"` : a);
 const show = (tool, args) => `${tool} ${args.map(quote).join(' ')}`;
 
@@ -25,13 +25,13 @@ function index() {
   console.log('');
   LESSONS.forEach((l, i) => console.log(`  ${i + 1}. ${l.title}`));
   console.log('');
-  console.log('Start with: abs practice 1');
-  console.log('When you finish, use your own numbers: abs sweep MIN MAX --wtp-file answers.csv --cost C');
+  console.log('Start with: prezzio practice 1');
+  console.log('When you finish, use your own numbers: prezzio sweep MIN MAX --wtp-file answers.csv --cost C');
 }
 
 function lesson(n) {
   const l = LESSONS[n - 1];
-  const tool = l.tool || 'abs';
+  const tool = l.tool || 'prezzio';
   console.log(`LESSON ${n} OF ${LESSONS.length}: ${l.title.toUpperCase()}`);
   console.log(l.goal);
   console.log('');
@@ -48,15 +48,15 @@ function lesson(n) {
   console.log('THE TRAP');
   console.log(`  ${l.trap}`);
   console.log('');
-  console.log(n < LESSONS.length ? `Next: abs practice ${n + 1}` : 'That was the last lesson. Now try it with your own numbers: abs --help');
+  console.log(n < LESSONS.length ? `Next: prezzio practice ${n + 1}` : 'That was the last lesson. Now try it with your own numbers: prezzio --help');
 }
 
 module.exports = function practice(ctx) {
   const { positional, opts } = ctx;
   if (opts.format !== undefined) fail('practice is a guided tour for people: it has no --format');
-  if (positional.length > 2) fail('practice takes at most one lesson number (e.g. abs practice 2)');
+  if (positional.length > 2) fail('practice takes at most one lesson number (e.g. prezzio practice 2)');
   if (positional.length === 1) return index();
   const n = Number(positional[1]);
-  if (!Number.isInteger(n) || n < 1 || n > LESSONS.length) fail(`practice: the lesson must be a number from 1 to ${LESSONS.length} (see abs practice)`);
+  if (!Number.isInteger(n) || n < 1 || n > LESSONS.length) fail(`practice: the lesson must be a number from 1 to ${LESSONS.length} (see prezzio practice)`);
   lesson(n);
 };

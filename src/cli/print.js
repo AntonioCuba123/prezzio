@@ -118,7 +118,7 @@ module.exports = function printers(ctx) {
       }
       console.log(`Best tested price by expected ${unit}: ${money(r.best.price)} (it is the best one in ${Math.round(r.best.probBest * 100)}% of the posterior). Only the tested prices are known.`);
     } else {
-      console.log('Add a price range to predict other prices: abs learn MIN MAX --observed "..."');
+      console.log('Add a price range to predict other prices: prezzio learn MIN MAX --observed "..."');
     }
     notes.forEach(n => console.log(n));
     console.log('This learns one number (how far WTP is from your assumption) and keeps the rest of your market as written.');
@@ -223,7 +223,7 @@ module.exports = function printers(ctx) {
         ? `Range of acceptable prices: ${money(res.range.min)}–${money(res.range.max)}`
         : 'Range of acceptable prices: not found (the curves do not cross: check the answers)');
       console.log('This is where people object least, not what maximises profit: to see revenue and profit, simulate it:');
-      console.log('  abs sweep MIN MAX --wtp-file FILE --survey van-westendorp --cost N');
+      console.log('  prezzio sweep MIN MAX --wtp-file FILE --survey van-westendorp --cost N');
       notes.forEach(n => console.log(n));
       return;
     }
@@ -246,7 +246,7 @@ module.exports = function printers(ctx) {
       console.log(`  ${money(r.price).padStart(6)}  ${pct(r.share * 100).padStart(8)}  ${money(r.revenue).padStart(8)}` + (hasCost ? money(r.profit).padStart(10) : '') + (r.price === best.price ? `   ◀ max ${key}` : ''));
     }
     console.log('');
-    console.log(`Best tested price by ${key}: ${money(best.price)}. Only the tested prices are known; to try prices in between: abs sweep MIN MAX --wtp-file FILE --survey gabor-granger`);
+    console.log(`Best tested price by ${key}: ${money(best.price)}. Only the tested prices are known; to try prices in between: prezzio sweep MIN MAX --wtp-file FILE --survey gabor-granger`);
     notes.forEach(n => console.log(n));
   }
 

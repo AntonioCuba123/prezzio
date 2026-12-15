@@ -1,4 +1,4 @@
-// The lessons of `abs practice`. Plain data, so tests can run every command they mention and the text cannot drift from the engine.
+// The lessons of `prezzio practice`. Plain data, so tests can run every command they mention and the text cannot drift from the engine.
 // Each lesson: what it teaches, ONE real command (fixed seed: your output matches the text), how to read it,
 // variations to try, and the mistake it prevents. `tool` is the command line the lesson runs.
 
@@ -97,7 +97,7 @@ const LESSONS = [
   {
     title: 'Loans: which rate to charge?',
     goal: 'Find the annual rate that earns the most once riskier applicants accept it.',
-    tool: 'abs-credit',
+    tool: 'prezzio-credit',
     cmd: ['15', '70', '--step', '5', '--agents', '500', '--runs', '3', '--seed', '1'],
     read: [
       'A higher rate earns more per loan but fewer applicants take it (take-up falls).',

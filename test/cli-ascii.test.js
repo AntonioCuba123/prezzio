@@ -33,7 +33,7 @@ assert.ok(sample.every(l => l.length === 40), 'every line of a box has the same 
 assert.ok(sample[2].endsWith('... |'));
 
 // with color forced, every command draws its box, in pure ASCII within 64 columns
-for (const [label, file, args] of [['one price', 'cli.js', PRICE], ['many runs', 'cli.js', RUNS], ['abs-credit', 'credit-cli.js', CREDIT]]) {
+for (const [label, file, args] of [['one price', 'cli.js', PRICE], ['many runs', 'cli.js', RUNS], ['prezzio-credit', 'credit-cli.js', CREDIT]]) {
   const r = run(file, args, { FORCE_COLOR: '1' });
   assert.strictEqual(r.status, 0, label);
   assert.ok(isBox(r.stdout), `${label}: box on a human-facing output`);
