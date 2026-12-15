@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.13.0
 
 ### Added
 - **The help in Spanish, in plain business language**: `prezzio --help`, `prezzio help <command>`, the short help of a bare `prezzio` and `prezzio-credit --help` come in Spanish with `--lang es`, `PREZZIO_LANG=es` or a computer whose language is Spanish (`LANG`, `LC_ALL`, `LC_MESSAGES`). They say what each command and option does for someone who sets prices, not how it is computed; flags and command names do not change. English stays the default everywhere else, and `--lang en` forces it. Only the help changes: results, tips and errors are the same in both. `test/cli-help.test.js` checks that both languages name the same options. New files: `src/cli/lang.js`, `src/cli/usage-es.js`, `src/cli/credit-usage-es.js`.
