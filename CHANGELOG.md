@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Seasons**: a `"seasons"` list in `--config` runs the price sweep once per season (same prices, same seeds) and reports the best price in each season, the best single price for the whole year and what charging by season adds. Each season takes `months`, `demand`, `wtpScale`, `segmentShares`, `cost`, `incumbentPrice` and `supply`, a cap on what you can sell in a month of that season (a harvest, rooms): with it a scarce season gets the price that sells what you have. Demos in `examples/hotel-seasons.json` and `examples/agro-seasons.json`; guide in `docs/market.md#seasons`. In the library: `seasonalSweep` in `src/seasons.js`. Without `"seasons"` every output is the same as before (checked against 2.12.0 with fixed seeds). Not yet with `--churn`, `--wtp-grid` or the MCP server.
+
+### Changed
+- `docs/limitations.md` no longer says that churn cannot change with price: `--churn-slope` does that since 2.11.0.
+
 ## 2.12.0
 
 ### Changed

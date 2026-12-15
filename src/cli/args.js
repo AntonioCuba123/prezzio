@@ -1,4 +1,4 @@
-// Reads the command line (and --config) into { positional, opts, segments }. No validation of values here: see context.js.
+// Reads the command line (and --config) into { positional, opts, segments, seasons }. No validation of values here: see context.js.
 const fs = require('fs');
 const style = require('../style');
 const { showHelp, showVersion } = require('./help');
@@ -44,7 +44,7 @@ function parseCommandLine() {
   }
 
   // ---- --config: a JSON file with the same options; explicit flags win -----------------
-  let segments;
+  let segments, seasons;
   if (opts.config !== undefined) {
     let cfg;
     try {
@@ -57,13 +57,14 @@ function parseCommandLine() {
       step: 'step', format: 'format', distribution: 'distribution', smooth: 'smooth', wtpFile: 'wtp-file', wtpCol: 'wtp-col', agents: 'agents', buyers: 'buyers', total: 'total', survey: 'survey', switchingCost: 'switching-cost', incumbentShare: 'incumbent-share', incumbentPrice: 'incumbent-price', featureWeights: 'feature-weights', mustHave: 'must-have', tolerancePct: 'tolerance-pct', wtpByCoverage: 'wtp-by-coverage', churn: 'churn', churnSlope: 'churn-slope', churnRefPrice: 'churn-ref-price', horizon: 'horizon', discount: 'discount', cac: 'cac', observed: 'observed', priorSd: 'prior-sd', visitors: 'visitors', strategies: 'strategies', epsilon: 'epsilon', testShare: 'test-share' };
     for (const [k, v] of Object.entries(cfg)) {
       if (k === 'segments') { segments = v; continue; }
+      if (k === 'seasons') { seasons = v; continue; }
       if (k === 'wtpGrid') {
         if (!Array.isArray(v) || v.some(r => !Array.isArray(r))) fail(`${opts.config}: "wtpGrid" must be a list of [min, max] pairs`);
         if (opts['wtp-grid'] === undefined) opts['wtp-grid'] = v.map(r => r.join(',')).join(';');
         continue;
       }
       if (k.startsWith('_') || k === 'price' || k === 'tolerance' || k === 'sweep') continue; // keys starting with _ are notes
-      if (!(k in KEYS)) fail(`${opts.config}: unknown key "${k}". Allowed: price, tolerance, sweep, segments, wtpGrid, ${Object.keys(KEYS).join(', ')}`);
+      if (!(k in KEYS)) fail(`${opts.config}: unknown key "${k}". Allowed: price, tolerance, sweep, segments, seasons, wtpGrid, ${Object.keys(KEYS).join(', ')}`);
       const flag = KEYS[k];
       if (k === 'observed' && Array.isArray(v) && v.every(o => o && typeof o === 'object')) {
         if (opts[flag] === undefined) opts[flag] = v.map(o => `${o.price}:${o.buyers}/${o.total}`).join(',');
@@ -87,7 +88,7 @@ function parseCommandLine() {
     // The configured tolerance applies whenever the command line gives none (even if it overrides the price)
     if (positional.length === 1 && positional[0] !== 'sweep' && cfg.tolerance !== undefined) positional.push(String(cfg.tolerance));
   }
-  return { positional, opts, segments };
+  return { positional, opts, segments, seasons };
 }
 
 module.exports = { parseCommandLine };
