@@ -24,7 +24,7 @@ A price, or the interest rate of a loan, is cheap to change in theory and expens
 | The question | Which price earns the most? | Which annual rate earns the most? |
 | What goes wrong | Too low and everyone buys while you leave money on the table. Too high and nobody buys, and you find out *after* you built the product | Too low and you lend at a loss once funding costs and defaults are counted. Too high and the **good borrowers leave first** (adverse selection): you find out months later, in the portfolio |
 | Who is simulated | Customers with a **willingness to pay**, features they need and a tolerance | Applicants with the **highest rate they would accept** and a **default probability** |
-| Command | `prezzio` (also `prezzio`) | `prezzio-credit` (also `prezzio-credit`) |
+| Command | `prezzio` | `prezzio-credit` |
 | What you get | The prices that maximize **revenue** and **profit**, how sure the answer is, which price survives a wrong assumption | Take-up, the risk of the loans actually booked and the **profit** per rate; which rate holds up under stress; how wide the profit is if defaults move together; a fit to your portfolio |
 | Start here | [Price](#price-the-first-run) | [Loan rate](#loan-rate-the-first-run) |
 
@@ -40,11 +40,12 @@ It is for a **new idea**, for a **running business** that wants to raise, lower 
 
 ## Try it
 
-The package is not published on npm yet. Clone the repo (Node.js 14+). Pick the question you have; each takes seconds.
+Install it from npm (Node.js 18 or newer), or run it without installing. Pick the question you have; each takes seconds.
 
 ```bash
-git clone https://github.com/AntonioCuba123/prezzio
-cd prezzio
+npm i -g prezzio
+# or, without installing:
+npx prezzio 49 --seed 8
 ```
 
 ### Price: the first run
@@ -92,13 +93,13 @@ Eight short lessons: one price, a price curve, a wrong assumption, how sure a nu
 
 ## Install and requirements
 
-- **Node.js 14 or newer.** No dependencies to install: the package has none.
-- **Not on npm yet.** Clone the repository and run the scripts from it: `node src/cli.js` (price), `node src/credit-cli.js` (loan rate) and `node src/mcp.js` (agents).
-- **Shorter commands.** `npm link` inside the clone installs `prezzio` and `prezzio` (price), `prezzio-credit` and `prezzio-credit` (loan rate) and `prezzio-mcp` (agent server).
+- **Node.js 18 or newer.** No dependencies to install: the package has none.
+- **Install from npm.** `npm i -g prezzio` installs `prezzio` (price), `prezzio-credit` (loan rate) and `prezzio-mcp` (agent server). To run it without installing, use `npx prezzio 49 --seed 8`.
+- **For development, clone the repository.** You can run the scripts directly: `node src/cli.js` (price), `node src/credit-cli.js` (loan rate) and `node src/mcp.js` (agents). `npm link` inside the clone installs the same commands as a global install.
 - **PowerShell.** Through the `npm link` commands, an unquoted list such as `--wtp 100,300` reaches the program separated by a space. Ranges (`--wtp`, `--rmax`) and the lists `--observed`, `--strategies` and `--scenarios` accept a comma or a space. For `--features`, `--must-have`, `--feature-weights`, `--scenario` and `--wtp-grid`, whose items may contain spaces or a `;`, put the value in quotes: `prezzio 5 --features "a,b,c"`.
 - **Runs locally.** The engine makes no network calls and your assumptions never leave your machine. A run with 5 scenarios, 26 rates and 20 replicas each takes a few seconds on a laptop.
 
-![Terminal: clone the repository and run the first command](docs/install.gif)
+![Terminal: installing prezzio from npm and running a price check](docs/install.gif)
 
 ## See it in action
 
@@ -349,8 +350,8 @@ src/
   credit-calibrate.js  fit of the loan model to a portfolio by rate band
   stats.js          normal distribution helpers
   data.js           surveys and WTP files (CSV, Gabor-Granger, Van Westendorp)
-  cli.js            entry of prezzio           cli/  its commands (price, sweep, check, impact, learn, survey, experiment, practice)
-  credit-cli.js     entry of prezzio-credit / prezzio-credit
+  cli.js            entry of prezzio              cli/  its commands (price, sweep, check, impact, learn, survey, experiment, practice)
+  credit-cli.js     entry of prezzio-credit
   mcp.js            MCP server (six tools)
   style.js          terminal colors
 docs/               guides, reference and the animations

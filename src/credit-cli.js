@@ -9,7 +9,7 @@ const fs = require('fs');
 const style = require('./style');
 style.install();
 
-const USAGE = `Usage: prezzio-credit <min> <max> [options]  rates in % per year, e.g. prezzio-credit 15 70
+const USAGE = `Usage: prezzio-credit <min> <max> [options]      rates in % per year, e.g. prezzio-credit 15 70
        prezzio-credit stress <min> <max> [options]   the same under worse assumptions: which rate holds up?
        prezzio-credit losses <min> <max> [options]   simulated defaults: how wide is the profit, if defaults move together?
        prezzio-credit calibrate <file.csv> [options] fit rmax range, median default and rho to your portfolio

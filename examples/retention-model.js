@@ -37,7 +37,7 @@ const result3 = runAbsSimulation({
   tolerance: 25
 });
 
-console.log('=== Retention Model with the ABM Simulation `prezzio` ===\n');
+console.log('=== Retention Model with the ABM simulation `prezzio` ===\n');
 
 // Result 1
 console.log('📊 Scenario 1: full features, fair price');

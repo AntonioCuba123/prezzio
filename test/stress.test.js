@@ -65,7 +65,7 @@ const onlyMine = run(['stress', ...flags, '--scenario', 'bad:funding=+3,pd=x2,lg
 assert.ok(!onlyMine.stdout.includes('illustrative shifts'), 'no note about presets when none was used');
 assert.ok(onlyMine.stdout.includes('Best worst case'), 'with base + one adverse scenario a rate holds up');
 // Absolute values
-assert.deepStrictEqual(JSON.parse(run(['stress', ...flags, '--scenario', 'abs:funding=14,lgd=0.65', '--format', 'json']).stdout).scenarios[1].params, { fundingCost: 0.14, pdMedian: 0.04, lgd: 0.65, rho: 0.5 });
+assert.deepStrictEqual(JSON.parse(run(['stress', ...flags, '--scenario', 'prezzio:funding=14,lgd=0.65', '--format', 'json']).stdout).scenarios[1].params, { fundingCost: 0.14, pdMedian: 0.04, lgd: 0.65, rho: 0.5 });
 // Mistakes stop with a message
 for (const bad of [['--scenario', 'nocolon'], ['--scenario', 'x:foo=+1'], ['--scenario', 'x:lgd=abc'], ['--scenario', 'x:'], ['--scenarios', 'nope']]) {
   const r = run(['stress', ...flags, ...bad]);

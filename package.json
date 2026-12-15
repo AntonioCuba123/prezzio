@@ -6,9 +6,7 @@
   "bin": {
     "prezzio": "src/cli.js",
     "prezzio-credit": "src/credit-cli.js",
-    "prezzio-mcp": "src/mcp.js",
-    "abs": "src/cli.js",
-    "abs-credit": "src/credit-cli.js"
+    "prezzio-mcp": "src/mcp.js"
   },
   "files": [
     "src/",
@@ -32,13 +30,18 @@
     "agent-based-modeling",
     "startup-validation",
     "product-market-fit",
-    "abs",
     "simulation",
     "startup",
     "interest-rate",
     "credit"
   ],
-  "author": "AntonioCuba123",
+  "author": "Sinapsis Innovadora",
   "license": "MIT",
-  "dependencies": {}
+  "dependencies": {},
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

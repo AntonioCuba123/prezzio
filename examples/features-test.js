@@ -34,7 +34,7 @@ const resultC = runAbsSimulation({
   tolerance: 30
 });
 
-console.log('=== Feature Testing with the ABM Simulation `prezzio` ===\n');
+console.log('=== Feature Testing with the ABM simulation `prezzio` ===\n');
 
 // Result A
 console.log('📊 Scenario A: 3 features offered');

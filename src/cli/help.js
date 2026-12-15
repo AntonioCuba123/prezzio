@@ -47,15 +47,15 @@ const DOCS = (USAGE.match(/https:\/\/\S+#readme/) || [])[0];
 const CONCISE = `Usage: prezzio <price> | prezzio <command> [options]
 
 TRY
-  prezzio 49 --wtp 30,80        # who buys at $49 if customers would pay $30 to $80?
-  prezzio sweep 20 100 --cost 20  # which price earns the most?
-  prezzio-credit 15 70          # which annual loan rate earns the most?
-  prezzio practice              # 8 guided lessons that run real commands
+  prezzio 49 --wtp 30,80            # who buys at $49 if customers would pay $30 to $80?
+  prezzio sweep 20 100 --cost 20    # which price earns the most?
+  prezzio-credit 15 70              # which annual loan rate earns the most?
+  prezzio practice                  # 8 guided lessons that run real commands
 
 The WTP range and the costs are your assumptions: replace them with your own.
 
 Commands: ${commandNames().filter(n => n !== 'help').join(', ')}
-Every option: prezzio --help  One command: prezzio help sweep
+Every option: prezzio --help      One command: prezzio help sweep
 Docs: ${DOCS}`;
 
 function showHelp(name) {

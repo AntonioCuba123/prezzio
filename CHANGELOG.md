@@ -3,7 +3,12 @@
 ## 2.11.1
 
 ### Changed
-- **The command line shows its published names**: help, errors, tips, the lessons of `prezzio practice` and the docs say `prezzio` and `prezzio-credit` instead of `abs` and `abs-credit`. The old names still work as aliases.
+- **Documentation and examples name the commands `prezzio` and `prezzio-credit`**, not `abs` and `abs-credit` (the aliases were removed in 2.11.0).
+
+## 2.11.0 - 2026-12-14
+
+### Changed (before publishing on npm)
+- **The aliases `abs` and `abs-credit` are withdrawn.** The commands are `prezzio` (price), `prezzio-credit` (loan rate) and `prezzio-mcp` (agent server). The help texts, error messages and the README now name `prezzio` and `prezzio-credit`.
 
 ### Fixed (findings of the automated reviews of the merged pull requests)
 - **Repeat business with `--prepay`**: a borrower who repaid early kept accumulating default risk for the rest of the term, so the share who may borrow again was understated (with a 50% PD and immediate prepayment: 0.50 instead of 0.9439). `loanEconomics` now accumulates the defaults of the borrowers who are still active; without prepayment `noDefault` is still the same number as `survival`, bit for bit.
@@ -128,17 +133,11 @@
 ### Docs
 - Added the `LICENSE` file (MIT, as `package.json` already declared); the README and the video note link to it. The package description is now in English, like the documentation.
 
-## Unreleased
-
 ### Docs
 - The npm package ships only `src/`, `examples/`, `tools/anchors/` and the CHANGELOG (about 60 kB instead of 10 MB: no animations, video or tests), and `package.json` now has `repository`, `homepage` and `bugs` so that the relative links of the README resolve. A test checks the contents of the package.
 
-## Unreleased
-
 ### Docs
 - Animation for `abs experiment` (`docs/experiment.gif`, scene `experiment` in `tools/gifs`), drawn from the real numbers of the engine.
-
-## 2.11.0
 
 ### New
 - **`abs experiment <min> <max>`** and `runPriceExperiment()`: how long does it take, and what does it cost, to find the best price by testing it on visitors? Compares a Thompson-sampling bandit, epsilon-greedy and a classic A/B test on the same simulated customers, against the true expected value of every price (measured on a separate large cohort). Reports the share of the best value earned, the loss per visitor, how often the recommendation is within 2% of the best price, and the visitors needed for 90% confidence. `--cost` scores by profit.
