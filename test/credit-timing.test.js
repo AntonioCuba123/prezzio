@@ -1,4 +1,5 @@
 // Discounting and early repayment in prezzio-credit: --discount and --prepay (discountRate and prepayRate in the library).
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

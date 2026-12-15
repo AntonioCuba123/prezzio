@@ -1,4 +1,5 @@
 // prezzio-credit stress --sample N --range ...: the profit of each rate across combinations drawn from the user's ranges.
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

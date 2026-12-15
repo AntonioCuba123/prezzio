@@ -1,4 +1,4 @@
-// The help text of `prezzio --help`. Keep docs/reference.md in sync (npm test checks it).
+// The help text of `prezzio --help` in English. Keep docs/reference.md in sync (npm test checks it), and usage-es.js with the same options.
 const USAGE = `Usage: prezzio <price> | prezzio <command> [options]
 
 COMMANDS
@@ -47,6 +47,7 @@ RUN AND OUTPUT
   --format table|json|csv            output format (default: table)
   --json                             same as --format json
   -q, --quiet                        hide the "Tip:" lines on stderr (errors and warnings still print)
+  --lang es|en                       language of this help (default: your system's; also PREZZIO_LANG=es)
 
   --no-color                         plain text, no green (also: NO_COLOR=1; it is already plain when piped or with --format json/csv)
   --version                          print the version and exit
@@ -98,4 +99,20 @@ DOCUMENTATION
   Guides and reference  https://github.com/AntonioCuba123/prezzio#readme
   Report a problem      https://github.com/AntonioCuba123/prezzio/issues`;
 
-module.exports = { USAGE };
+const CONCISE = `Usage: prezzio <price> | prezzio <command> [options]
+
+TRY
+  prezzio 49 --wtp 30,80            # who buys at $49 if customers would pay $30 to $80?
+  prezzio sweep 20 100 --cost 20    # which price earns the most?
+  prezzio-credit 15 70              # which annual loan rate earns the most?
+  prezzio practice                  # 8 guided lessons that run real commands
+
+The WTP range and the costs are your assumptions: replace them with your own.
+
+Commands: {commands}
+Every option: prezzio --help      One command: prezzio help sweep
+Docs: {docs}`;
+
+const LABELS = { commands: 'COMMANDS', examples: 'EXAMPLES', more: 'MORE EXAMPLES', docs: 'DOCUMENTATION', usage: 'Usage:', options: 'OPTIONS FOR THIS COMMAND', every: 'Every option: prezzio --help' };
+
+module.exports = { USAGE, CONCISE, LABELS };

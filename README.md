@@ -330,7 +330,7 @@ Setup for Claude Desktop, Cursor and opencode, and how a terminal agent uses `AG
 | Use it from Node.js | `quickValidate`, `sweepPrices`, … | [Library](docs/library.md) |
 | Ask in plain language from Claude, Cursor, opencode… | `prezzio-mcp` (MCP server) | [AI agents](docs/agents.md) |
 
-Every option: [Reference](docs/reference.md) or `prezzio --help`. For each command, what you are assuming and what to verify with real customers: [Assumptions](docs/assumptions.md).
+Every option: [Reference](docs/reference.md) or `prezzio --help`. The help is in Spanish on a computer in Spanish, or with `--lang es` (*la ayuda en castellano*); `--lang en` keeps it in English. For each command, what you are assuming and what to verify with real customers: [Assumptions](docs/assumptions.md).
 
 ## What it does not do
 

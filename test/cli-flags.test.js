@@ -1,4 +1,5 @@
 // --json (same as --format json) and -q / --quiet (hides the Tip lines, never warnings or errors).
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');

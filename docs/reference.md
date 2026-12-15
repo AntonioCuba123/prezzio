@@ -90,6 +90,7 @@ RUN AND OUTPUT
   --format table|json|csv            output format (default: table)
   --json                             same as --format json
   -q, --quiet                        hide the "Tip:" lines on stderr (errors and warnings still print)
+  --lang es|en                       language of this help (default: your system's; also PREZZIO_LANG=es)
 
   --no-color                         plain text, no green (also: NO_COLOR=1; it is already plain when piped or with --format json/csv)
   --version                          print the version and exit
