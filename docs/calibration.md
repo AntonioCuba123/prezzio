@@ -294,7 +294,7 @@ Check the result against real bookings before you trust any of it: the simulatio
 
 ## Anchors from shelf prices (`tools/anchors`)
 
-Observed shelf prices (say, an export from a price tracker) can anchor two of your assumptions. `tools/anchors/anchors.js` reads a JSON or CSV file offline (no network, no dependencies), keeps the comparable products, normalizes them to a price per 100 g, per 100 ml or per item, and writes an `prezzio --config` file:
+Observed shelf prices (say, an export from a price tracker) can anchor two of your assumptions. `tools/anchors/anchors.js` reads a JSON or CSV file offline (no network, no dependencies), keeps the comparable products, normalizes them to a price per 100 g, per 100 ml or per item, and writes a `prezzio --config` file:
 
 ```bash
 node tools/anchors/anchors.js prices.json --unit g --use incumbent --match "leche evaporada" --exclude coco \
