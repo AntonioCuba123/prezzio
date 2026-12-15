@@ -108,7 +108,7 @@ footer{padding:48px 0 56px;color:var(--mut);font-size:14px;text-align:center}
   <div class="btns">
     <a class="cta" href="#demo">Ver la demo de precios ↓</a>
     <a class="cta ghost" href="#credito">Ver tasas de crédito</a>
-    <a class="cta ghost" href="#empezar">Ver el comando</a>
+    <a class="cta ghost" href="#empezar">Probar con npx</a>
   </div>
   <ul class="trust">
     <li>Sin clientes ni encuestas para empezar</li>
@@ -219,24 +219,30 @@ Best rate by profit: 35.0% -&gt; 617.89 per applicant, take-up 62.4%, avg PD of 
 
 <section id="empezar">
   <h2>Pruébalo con tu caso en un minuto</h2>
-  <p class="sub">Node.js 14 o superior, sin instalar dependencias. El paquete aún no está en npm: se clona el repositorio.</p>
+  <p class="sub">Ya está en npm (<a href="https://www.npmjs.com/package/prezzio">prezzio 2.12.0</a>). Con Node.js 18 o superior, un solo comando y nada que clonar:</p>
   <div class="cmd">
-    <pre id="c1">git clone https://github.com/AntonioCuba123/prezzio && cd prezzio
-node src/cli.js sweep 3 10 --step 0.25 --wtp 3,8 --cost 1.5 --seed 1 --agents 1000 --runs 50</pre>
+    <pre id="c1">npx prezzio 49 --cost 20</pre>
     <button class="copy" data-target="c1" type="button">Copiar</button>
   </div>
-  <p class="small">Resumen de lo que imprime (la salida completa incluye la tabla por precio; el CLI imprime en inglés):</p>
+  <p class="small">Simula un precio de $49 con costo unitario de $20. La última línea resume el resultado (el CLI imprime en inglés):</p>
+<pre>Bottom line: at $49.00, about 63% buy and each potential customer is worth $18.37 of profit on average. This rests on your WTP assumption; check it with real customers.</pre>
+  <p class="small">Ese resultado usa el rango de disposición a pagar por defecto ($30 a $80). Para barrer precios con tu propio supuesto:</p>
+  <div class="cmd">
+    <pre id="c2">npx prezzio sweep 3 10 --step 0.25 --wtp 3,8 --cost 1.5 --seed 1 --agents 1000 --runs 50</pre>
+    <button class="copy" data-target="c2" type="button">Copiar</button>
+  </div>
 <pre>Price that maximizes revenue:  $4  ($3.20 per potential customer)
 Price that maximizes profit:   $4.75  ($2.11 per potential customer)
 Spread at $4.75 (profit per potential customer): P10 $2.04 · P50 $2.10 · P90 $2.17</pre>
-  <p class="small">Ahora cambia <code>--wtp 3,8</code> por lo que crees que pagan tus clientes y <code>--cost</code> por tu costo. Todas las opciones: <a href="https://github.com/AntonioCuba123/prezzio/blob/main/docs/reference.md">referencia</a>.</p>
+  <p class="small">Cambia <code>--wtp 3,8</code> por lo que crees que pagan tus clientes y <code>--cost</code> por tu costo. Para usarlo seguido, instálalo con <code>npm i -g prezzio</code> y escribe solo <code>prezzio</code>. Todas las opciones: <a href="https://github.com/AntonioCuba123/prezzio/blob/main/docs/reference.md">referencia</a>.</p>
 </section>
 
 <section class="final">
   <h2>Ensaya el precio o la tasa antes de decidirlos</h2>
   <p class="sub">Un minuto de simulación sirve para elegir qué precios o tasas probar con clientes reales.</p>
   <div class="btns">
-    <a class="cta" href="#empezar">Ver el comando</a>
+    <a class="cta" href="#empezar">Probar con npx</a>
+    <a class="cta ghost" href="https://www.npmjs.com/package/prezzio">Ver en npm</a>
     <a class="cta ghost" href="https://github.com/AntonioCuba123/prezzio/issues/new?title=Quiero%20probar%20prezzio%20con%20mi%20caso&amp;body=Qu%C3%A9%20vendo%3A%0APrecio%20actual%3A%0AQu%C3%A9%20estoy%20pensando%20cambiar%3A%0A">Cuéntame tu caso en una issue</a>
   </div>
   <p class="small">La issue es pública: no pongas datos privados.</p>
@@ -245,6 +251,7 @@ Spread at $4.75 (profit per potential customer): P10 $2.04 · P50 $2.10 · P90 $
 <footer>
   Licencia <a href="https://github.com/AntonioCuba123/prezzio/blob/main/LICENSE">MIT</a> ·
   <a href="https://github.com/AntonioCuba123/prezzio">Código</a> ·
+  <a href="https://www.npmjs.com/package/prezzio">npm</a> ·
   <a href="https://github.com/AntonioCuba123/prezzio/blob/main/docs/limitations.md">Limitaciones</a> ·
   <a href="https://github.com/AntonioCuba123/prezzio/blob/main/docs/assumptions.md">Supuestos</a>
 </footer>
