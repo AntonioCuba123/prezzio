@@ -1,5 +1,5 @@
-// Language of the help text: --lang es|en, then PREZZIO_LANG, then the system language (LC_ALL, LC_MESSAGES, LANG).
-// Spanish when the choice starts with "es", English otherwise. Only the help changes: results, tips and errors stay in English.
+// Language of the text the command line prints: --lang es|en, then PREZZIO_LANG, then the system language (LC_ALL, LC_MESSAGES, LANG).
+// Spanish when the choice starts with "es", English otherwise. Help, results, tips, errors and lessons change; json and csv never do (see i18n.js).
 const LANGS = ['es', 'en'];
 
 function fromEnv(env = process.env) {

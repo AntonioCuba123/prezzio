@@ -84,6 +84,7 @@ const { sampleStress, parseRanges } = require('./credit-ranges');
 const { printSample } = require('./credit-sample-print');
 const fail = (msg, extra) => failWith(msg, { program: 'prezzio-credit', ...extra });
 const lang = require('./cli/lang');
+require('./cli/i18n').install();
 const HELP = lang.current() === 'es' ? require('./cli/credit-usage-es').USAGE : USAGE;
 
 const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--sample', '--range', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
@@ -156,7 +157,7 @@ if (o.agents !== undefined) opts.numAgents = n(o.agents, '--agents');
 if (o.seed !== undefined) opts.seed = n(o.seed, '--seed');
 if (o['default-corr'] !== undefined) opts.defaultCorrelation = n(o['default-corr'], '--default-corr');
 if (o['sim-runs'] !== undefined) opts.simRuns = n(o['sim-runs'], '--sim-runs');
-if (o.format === 'json') style.setPlain(true); // machine output: never color
+if (o.format === 'json') { style.setPlain(true); require('./cli/i18n').setStdout(false); } // machine output: never color, never translated
 
 if (stress) { runStress(); return; }
 if (losses) { runLosses(); return; }
