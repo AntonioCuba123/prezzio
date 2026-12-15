@@ -24,7 +24,7 @@ name, price, and optionally list_price, store, currency, category, line, product
   --price-field price|list   price actually charged (default) or the list price before discounts
   --max-age-days N        ignore snapshots older than N days (relative to --now, default today)
   --now YYYY-MM-DD        reference date for --max-age-days (default today)
-  --out FILE.json         write an prezzio --config file (keys starting with _ are notes)
+  --out FILE.json         write a prezzio --config file (keys starting with _ are notes)
 `;
 
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
