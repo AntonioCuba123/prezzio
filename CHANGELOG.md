@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.11.1
 
 ### Changed
 - **The command line shows its published names**: help, errors, tips, the lessons of `prezzio practice` and the docs say `prezzio` and `prezzio-credit` instead of `abs` and `abs-credit`. The old names still work as aliases.
