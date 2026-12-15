@@ -1,5 +1,6 @@
 // Turns the parsed command line into one validated context: every option as a typed value, plus the helpers that print notes.
 // Invalid input stops here with a clear message (fail), before any command runs.
+const { validateReaction, rivalPriceAt } = require('../rival');
 const fs = require('fs');
 const { summarizeWtp } = require('../simulation');
 const { parseWtpCsv, parseGaborGranger, parseVanWestendorp } = require('../data');
@@ -24,6 +25,15 @@ function buildContext({ positional, opts, segments }) {
   const switchingCost = opts['switching-cost'] !== undefined ? num(opts['switching-cost'], '--switching-cost', { exclusive: false }) : undefined;
   const incumbentShare = opts['incumbent-share'] !== undefined ? num(opts['incumbent-share'], '--incumbent-share', { exclusive: false }) : undefined;
   const incumbentPrice = opts['incumbent-price'] !== undefined ? num(opts['incumbent-price'], '--incumbent-price', { exclusive: false }) : undefined;
+  // A reacting rival: one rule, or several separated by ; for the robustness grid of prezzio sweep
+  const rivalRules = opts['rival-reaction'] !== undefined ? String(opts['rival-reaction']).split(';').map(x => x.trim()).filter(Boolean) : undefined;
+  if (rivalRules !== undefined && rivalRules.length === 0) fail('--rival-reaction needs a rule: ignore, cuts, cuts:K, follow:K or match');
+  const rivalGrid = rivalRules && rivalRules.length > 1 ? rivalRules : undefined;
+  const rivalReaction = rivalRules && rivalRules.length === 1 ? rivalRules[0] : undefined;
+  const currentPrice = opts['current-price'] !== undefined ? num(opts['current-price'], '--current-price') : undefined;
+  const rivalFloor = opts['rival-floor'] !== undefined ? num(opts['rival-floor'], '--rival-floor', { exclusive: false }) : undefined;
+  const hasReaction = rivalRules !== undefined || currentPrice !== undefined || rivalFloor !== undefined;
+  if (hasReaction && incumbentPrice === undefined) fail('--rival-reaction, --current-price and --rival-floor need --incumbent-price: what the rival charges today');
   let featureWeights;
   if (opts['feature-weights'] !== undefined) {
     featureWeights = {};
@@ -55,8 +65,8 @@ function buildContext({ positional, opts, segments }) {
   const discount = opts.discount !== undefined ? num(opts.discount, '--discount', { exclusive: false }) : undefined;
   const cac = opts.cac !== undefined ? num(opts.cac, '--cac', { exclusive: false }) : undefined;
   if (churn === undefined && (horizon !== undefined || discount !== undefined || cac !== undefined)) fail('--horizon, --discount and --cac need --churn: the lifetime model starts from the monthly churn rate');
-  const marketOpts = { switchingCost, incumbentShare, incumbentPrice, featureWeights, mustHave, tolerancePct, coverageScalesWtp, churn, churnSlope, churnRefPrice, horizon, discount, cac };
-  const hasSwitching = switchingCost !== undefined || incumbentShare !== undefined || incumbentPrice !== undefined;
+  const marketOpts = { switchingCost, incumbentShare, incumbentPrice, rivalReaction, currentPrice, rivalFloor, featureWeights, mustHave, tolerancePct, coverageScalesWtp, churn, churnSlope, churnRefPrice, horizon, discount, cac };
+  const hasSwitching = switchingCost !== undefined || incumbentShare !== undefined || incumbentPrice !== undefined || hasReaction;
   const MAX_AGENTS = 1000000;
   const numAgents = opts.agents !== undefined ? num(opts.agents, '--agents', { integer: true }) : 30;
   if (numAgents > MAX_AGENTS) fail(`--agents must be at most ${MAX_AGENTS}`);
@@ -130,14 +140,20 @@ function buildContext({ positional, opts, segments }) {
   if (wtpDistribution === 'segmented' && wtpRange) fail('--wtp cannot be combined with segments: give each segment its own wtpRange in the config');
   if (segments !== undefined && wtpDistribution !== 'segmented') fail('"segments" in the config needs --distribution segmented (or omit --distribution)');
   const persona = wtpRange ? { wtpRange } : {};
+  // With a reacting rival the price of the alternative depends on yours (one rule; a grid is printed by sweep)
+  let reaction = null;
+  if (hasReaction && !rivalGrid) {
+    try { reaction = validateReaction({ rivalReaction, currentPrice, rivalFloor, incumbentPrice }); } catch (e) { fail(e.message); }
+  }
+  const rivalLine = () => (reaction ? `Rival: charges ${money(incumbentPrice)} today and reacts by "${reaction.rule}"` + (reaction.currentPrice !== undefined ? ` to your change from ${money(reaction.currentPrice)}` : '') + (reaction.floor ? `, never below ${money(reaction.floor)}` : '') : '');
   const switchingLine = price => {
-    const share = incumbentShare ?? 1, cost = switchingCost ?? 0, saves = incumbentPrice ?? 0;
+    const share = incumbentShare ?? 1, cost = switchingCost ?? 0, saves = reaction ? rivalPriceAt(reaction, price) : incumbentPrice ?? 0;
     const eff = Math.max(0, price + cost - saves);
-    return `Alternative: ${Math.round(share * 100)}% of customers use one today; switching costs ${money(cost)}` + (saves ? ` and they stop paying ${money(saves)}` : '') + ` → they face an effective price of ${money(eff)} (the rest face ${money(price)})`;
+    return `Alternative: ${Math.round(share * 100)}% of customers use one today; switching costs ${money(cost)}` + (saves ? ` and they stop paying ${money(saves)}` : '') + ` → they face an effective price of ${money(eff)} (the rest face ${money(price)})` + (reaction ? `\n${rivalLine()}: at ${money(price)} it charges ${money(saves)}` : '');
   };
   const switchingNote = () => {
     const share = incumbentShare ?? 1, cost = switchingCost ?? 0, saves = incumbentPrice ?? 0, net = cost - saves;
-    return `Alternative: ${Math.round(share * 100)}% of customers use one today; switching costs ${money(cost)}` + (saves ? ` and they stop paying ${money(saves)}` : '') + ` → they face the price ${net >= 0 ? 'plus' : 'minus'} ${money(Math.abs(net))}`;
+    return `Alternative: ${Math.round(share * 100)}% of customers use one today; switching costs ${money(cost)}` + (saves ? ` and they stop paying ${money(saves)}` : '') + ` → they face the price ${net >= 0 ? 'plus' : 'minus'} ${money(Math.abs(net))}` + (reaction ? `\n${rivalLine()} (the "Rival" column)` : '');
   };
   const wtpLabel = () => {
     if (wtpInfo) return 'observed WTP';
@@ -169,6 +185,8 @@ function buildContext({ positional, opts, segments }) {
     cac,
     marketOpts,
     hasSwitching,
+    rivalGrid,
+    reaction,
     MAX_AGENTS,
     numAgents,
     marketSize,

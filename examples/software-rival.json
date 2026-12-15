@@ -1,0 +1,26 @@
+{
+  "_comment": "Illustrative and made up: a billing and inventory SaaS for small shops that charges $29 a month, against a rival at $19 that 70% of prospects use today. rivalReaction lists the reactions to compare; give one rule to see a single sweep with the rival's price.",
+  "sweep": { "min": 19, "max": 59, "step": 5 },
+  "runs": 200,
+  "seed": 7,
+  "segments": [
+    { "name": "micro",  "share": 0.55, "wtpRange": [12, 45],  "featuresNeeded": ["Invoicing"] },
+    { "name": "small",  "share": 0.35, "wtpRange": [25, 80],  "featuresNeeded": ["Invoicing", "Inventory"] },
+    { "name": "medium", "share": 0.10, "wtpRange": [60, 180], "featuresNeeded": ["Invoicing", "Inventory", "Reports", "Accounting API"], "toleranceMultiplier": 1.3 }
+  ],
+  "features": ["Invoicing", "Inventory", "Reports"],
+  "featureWeights": { "Invoicing": 3 },
+  "wtpByCoverage": true,
+  "cost": 6,
+  "churn": 0.04,
+  "horizon": 24,
+  "churnSlope": 0.02,
+  "churnRefPrice": 29,
+  "cac": 120,
+  "switchingCost": 15,
+  "incumbentShare": 0.7,
+  "incumbentPrice": 19,
+  "currentPrice": 29,
+  "rivalFloor": 9,
+  "rivalReaction": "ignore;cuts;follow:0.5;match"
+}

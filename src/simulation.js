@@ -2,6 +2,7 @@
 // abs ABM Simulation - Agent Based Modeling para PMF
 // ==========================================
 
+const { validateReaction, rivalPriceAt } = require('./rival');
 const { churnAt, validateChurnSlope } = require('./churn');
 
 /**
@@ -273,7 +274,10 @@ function runAbsSimulation(config = {}) {
   const unitCost = config.unitCost;
   const { fixedCost, marketSize } = config;
   validateBusiness(fixedCost, marketSize);
-  const switching = validateSwitching(config);
+  // A reacting rival moves its price (incumbentPrice) with yours; off unless rivalReaction / currentPrice is given
+  const reaction = validateReaction(config);
+  const rivalPrice = reaction ? rivalPriceAt(reaction, price) : undefined;
+  const switching = validateSwitching(reaction ? { ...config, incumbentPrice: rivalPrice } : config);
   const life = validateLifetime(config);
   const knownFeatures = new Set([...FEATURE_POOL, ...(config.persona?.featuresNeeded ?? []), ...(Array.isArray(config.segments) ? config.segments.flatMap(g => g?.featuresNeeded ?? []) : []), ...(Array.isArray(config.featuresOffered) ? config.featuresOffered : [])]);
   const featureModel = validateFeatureModel(config, knownFeatures);
@@ -423,6 +427,7 @@ function runAbsSimulation(config = {}) {
     incumbentBreakdown = {
       switchingCost: switching.cost, incumbentShare: switching.share, incumbentPrice: switching.saves,
       effectivePrice: Math.max(0, price + switching.net),
+      ...(reaction && { rivalReaction: reaction.rule, rivalPriceToday: reaction.rivalPriceToday, rivalPrice }),
       incumbentUsers: part(agents.filter(a => a.incumbent)), others: part(agents.filter(a => !a.incumbent))
     };
   }
@@ -521,6 +526,9 @@ function runAbsSimulation(config = {}) {
  * @param {number} [options.switchingCost] - Cost for someone who uses an alternative today to switch to yours (see runAbsSimulation)
  * @param {number} [options.incumbentShare] - Fraction of customers who use an alternative today (default 1 once switching is set)
  * @param {number} [options.incumbentPrice] - What they stop paying for the alternative
+ * @param {string} [options.rivalReaction] - How that price reacts to yours: ignore | cuts[:K] | follow:K | match (see src/rival.js)
+ * @param {number} [options.currentPrice] - Your price today, from which the rival measures your change
+ * @param {number} [options.rivalFloor] - The rival never goes below this price
  * @param {number} [options.seed] - Seed for reproducible results
  * @returns {object} Instant PMF result with per-persona targeting analysis
  */
@@ -549,6 +557,9 @@ function quickValidate(price, tolerance = 15, persona = {}, options = {}) {
     switchingCost: options.switchingCost,
     incumbentShare: options.incumbentShare,
     incumbentPrice: options.incumbentPrice,
+    rivalReaction: options.rivalReaction,
+    currentPrice: options.currentPrice,
+    rivalFloor: options.rivalFloor,
     numAgents: options.numAgents ?? 30, // 30 by default: fast, but noisy; raise it for steadier results
     tolerance: tolerance,
     persona: persona,
@@ -826,11 +837,12 @@ function sweepPrices(options = {}) {
   const points = [];
   for (let i = 0; i < count; i++) {
     const price = Number((minPrice + i * step).toFixed(priceDecimals));
-    let buys = 0;
+    let buys = 0, rivalAt;
     const segTotals = new Map(); // segment name -> { buys, agents } over all runs
     const rates = []; // per-run fraction of agents who buy (one value per simulated cohort)
     for (let r = 0; r < runs; r++) {
       const run = runAbsSimulation({ ...simConfig, price, numAgents, seed: seed + r });
+      rivalAt = run.incumbentBreakdown?.rivalPrice;
       const buyers = run.buyCount;
       buys += buyers;
       for (const g of run.segmentBreakdown ?? []) {
@@ -842,6 +854,7 @@ function sweepPrices(options = {}) {
     }
     const buyRate = buys / (runs * numAgents); // fraction of agents who buy, averaged over runs
     const point = { price, pmfScore: round2(buyRate * 100), expectedRevenue: sig(price * buyRate) };
+    if (rivalAt !== undefined) point.rivalPrice = rivalAt;
     // P10/P50/P90 across the simulated cohorts (sampling noise, not assumption uncertainty)
     const range = {
       pmfScore: spread(rates.map(x => x * 100), round2),
@@ -1309,14 +1322,19 @@ const SCENARIO_FORBIDDEN = ['minPrice', 'maxPrice', 'step', 'runs', 'seed', 'num
  *  - minimax regret: the price whose largest shortfall from each scenario's own best price is smallest.
  * Money metric: profit per potential customer if `unitCost` is given, revenue otherwise.
  *
- * @param {object} options - Same as sweepPrices, plus `scenarios`: [{ name?, ...overrides }] (1 to 20)
+ * @param {object} options - Same as sweepPrices, plus `scenarios`: [{ name?, ...overrides }] (1 to 20) and, optionally,
+ *   `metric: 'lifetime'` to compare lifetime profit per potential customer (needs churn)
  * @returns {{metric: string, runs: number, numAgents: number, prices: number[], scenarios: object[], table: object[], robust: object, optimaRange: object}}
  */
 function sensitivitySweep(options = {}) {
-  const { scenarios, ...base } = options;
+  const { scenarios, metric: wanted, ...base } = options;
   if (!Array.isArray(scenarios) || scenarios.length === 0) throw new TypeError('scenarios must be a non-empty array of option objects');
   if (scenarios.length > MAX_SCENARIOS) throw new RangeError(`Too many scenarios (${scenarios.length}). Maximum ${MAX_SCENARIOS}`);
-  const metric = base.unitCost !== undefined ? 'expectedProfit' : 'expectedRevenue';
+  if (wanted !== undefined && wanted !== 'lifetime') throw new RangeError(`invalid metric: ${wanted}. Leave it out, or 'lifetime' (needs churn)`);
+  if (wanted === 'lifetime' && base.churn === undefined) throw new RangeError("metric 'lifetime' needs churn");
+  // lifetimeProfit: profit per potential customer over the horizon (the lifetime model), instead of one month
+  const metric = wanted === 'lifetime' ? 'lifetimeProfit' : base.unitCost !== undefined ? 'expectedProfit' : 'expectedRevenue';
+  const valueOf = p => (metric === 'lifetimeProfit' ? p.lifetime.profitPerCustomer : p[metric]);
   const names = scenarios.map((sc, i) => {
     if (sc === null || typeof sc !== 'object' || Array.isArray(sc)) throw new TypeError(`scenarios[${i}] must be an object of option overrides`);
     const bad = SCENARIO_FORBIDDEN.find(k => k in sc);
@@ -1331,7 +1349,7 @@ function sensitivitySweep(options = {}) {
   });
   const prices = results[0].res.points.map(p => p.price);
   const out = results.map(({ overrides, res }, i) => {
-    const values = res.points.map(p => p[metric]);
+    const values = res.points.map(valueOf);
     const top = Math.max(...values);
     const bestIdx = values.indexOf(top);
     const near = top > 0 ? prices.filter((_, j) => values[j] >= top * 0.98) : [];

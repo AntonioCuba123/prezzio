@@ -7,7 +7,7 @@ Where the model stops. Read this before deciding anything with it.
 ## What the simulator does not do
 
 - **It does not fit sales history**: it can be calibrated with survey answers (`--wtp-file`, `--survey`) and compared with a real conversion (`prezzio check`), but it does not learn from purchase history or experiments.
-- **It does not model** competitors that react (competition appears only as a switching cost), a capacity limit outside the seasons (`supply` exists only per season: see [seasons](market.md#seasons-seasons-in---config)), or the choice between storing a harvest and selling it now. Churn can change with price (`--churn-slope`, see [subscriptions](subscriptions.md)), but seasons do not combine with churn yet.
+- **It does not model** a rival that answers in rounds, with a delay, or by winning your customers back (a rival can react to your price once, by a rule you declare: see [the market](market.md#a-rival-that-reacts---rival-reaction---current-price)), a capacity limit outside the seasons (`supply` exists only per season: see [seasons](market.md#seasons-seasons-in---config)), or the choice between storing a harvest and selling it now. Churn can change with price (`--churn-slope`, see [subscriptions](subscriptions.md)), but seasons do not combine with churn yet.
 - **It is relative**: it compares scenarios with each other; it does not predict absolute sales.
 
 ## Credit (`prezzio-credit`)

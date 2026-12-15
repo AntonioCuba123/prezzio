@@ -62,6 +62,9 @@ COMPETITION
   --switching-cost N                 cost for someone who uses an alternative today to move to yours (adds to the price they face)
   --incumbent-share S                fraction (0-1) who use an alternative today (default 1 once --switching-cost is set)
   --incumbent-price N                what they stop paying for the alternative if they switch (lowers the price they face)
+  --current-price N                  your price today: the rival reacts to your change from it (default rule: cuts)
+  --rival-reaction R                 ignore | cuts[:K] | follow:K | match; several with ; compare them in sweep
+  --rival-floor N                    the rival never prices below N (needs --incumbent-price)
 
 FOR ONE COMMAND
   --buyers N --total M   (check) real result at <price>: N bought out of M who were offered it
@@ -89,6 +92,7 @@ MORE EXAMPLES
   prezzio impact 40 --features "Feature A,Feature B" --wtp 30,80   # rank every feature by the buyers it would add or remove
   prezzio sweep 20 100 --config market.json           # segments (price-sensitive, standard, premium) from a file
   prezzio --config examples/hotel-seasons.json        # best price in each season and the best single price for the year
+  prezzio --config examples/software-rival.json       # the price that holds up whichever way a rival reacts
 
 DOCUMENTATION
   Guides and reference  https://github.com/AntonioCuba123/prezzio#readme
