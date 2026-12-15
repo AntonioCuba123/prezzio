@@ -112,6 +112,7 @@ if (r.segmentBreakdown) { console.log('By segment:'); r.segmentBreakdown.forEach
     console.log(`Profit per potential customer over the horizon: ${money(r.lifetime.profitPerCustomer)}` + (r.lifetime.netProfit !== undefined ? `; net of the fixed cost with ${int(marketSize)} potential customers: ${money(r.lifetime.netProfit)}` + (fixedCost !== undefined ? (r.lifetime.breaksEven ? ' → covers it' : ' → does NOT cover it') : '') : ''));
     if (unitCost === undefined) console.log('  (no --cost: the lifetime value is revenue; add --cost for margin)');
   }
+  console.log(verdict.bottomLine({ price, pmf: r.pmfScore, profit: unitCost !== undefined ? r.expectedProfit : undefined, revenue: r.expectedRevenue, margin: price - (unitCost ?? 0), money }));
   console.log(seed !== undefined
     ? `(Seed ${seed}: the result is reproducible)`
     : '(Stochastic result: varies between runs; use --seed N to fix it)');
