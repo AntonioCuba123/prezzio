@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.13.0
 
 ### Added
 - **A rival that reacts**: `--current-price` and `--rival-reaction ignore|cuts[:K]|follow:K|match` make the alternative's price (`--incumbent-price`) move with yours, never below `--rival-floor`. The default rule is `cuts`: the rival follows your cuts and ignores your increases. With one rule the sweep shows the rival's price at each of yours (`Rival` column, `rivalPrice`, `rival_price`); with several separated by `;` it compares them and prints the price that holds up whichever way the rival reacts (best worst case and least regret), in lifetime profit when there is churn. A single `follow`/`match` sweep warns when the best price runs to the top of the range. Demo in `examples/software-rival.json`; guide in `docs/market.md`. In the library: `src/rival.js`, the options `rivalReaction`, `currentPrice`, `rivalFloor`, and `sensitivitySweep({ metric: 'lifetime' })`. Without the new options every output is the same as before (6 commands compared byte for byte with fixed seeds).
