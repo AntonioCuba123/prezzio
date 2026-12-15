@@ -1,6 +1,6 @@
 {
   "name": "prezzio",
-  "version": "2.11.2",
+  "version": "2.12.0",
   "description": "Agent-based simulator: explore price, cost, feature and retention scenarios, and the annual rate of a loan, with synthetic customers and applicants",
   "main": "src/simulation.js",
   "bin": {
