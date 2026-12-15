@@ -6,10 +6,10 @@ Find the best price for revenue and for profit, include your costs, and see how 
 
 | Case | How | What it tells you |
 |---|---|---|
-| **Should I raise or lower the price?** | `abs sweep MIN MAX --wtp … --cost …` | How buyers, revenue and profit change, and where profit flattens |
-| **Is a discount worth it?** | `abs sweep 40 50 --step 10 --cost 20` (normal price vs discounted) | With a $20 cost and WTP $30–$80, going from $50 to $40 raises buyers from 59% to 80%, but profit falls from $17.67 to $16.03 per potential customer |
-| **High-ticket services** | `abs sweep 80 320 --step 20 --wtp 100,300 --cost 60` | Revenue peaks at $140 but profit peaks at $180–$200: cost pushes the price up |
-| **Which features to include?** | `abs 49 --features "Feature A,Feature B"` and compare adding features | How much the PMF rises with each feature you cover (see [effect of features](market.md#effect-of-features)) |
+| **Should I raise or lower the price?** | `prezzio sweep MIN MAX --wtp … --cost …` | How buyers, revenue and profit change, and where profit flattens |
+| **Is a discount worth it?** | `prezzio sweep 40 50 --step 10 --cost 20` (normal price vs discounted) | With a $20 cost and WTP $30–$80, going from $50 to $40 raises buyers from 59% to 80%, but profit falls from $17.67 to $16.03 per potential customer |
+| **High-ticket services** | `prezzio sweep 80 320 --step 20 --wtp 100,300 --cost 60` | Revenue peaks at $140 but profit peaks at $180–$200: cost pushes the price up |
+| **Which features to include?** | `prezzio 49 --features "Feature A,Feature B"` and compare adding features | How much the PMF rises with each feature you cover (see [effect of features](market.md#effect-of-features)) |
 | **Different segments** | One run per segment with its own `--wtp` | Which segment tolerates a higher price (`persona.wtpRange` / `persona.featuresNeeded` in code) |
 | **New product for your current customers** | `--wtp` with what they already pay and the features they use | Whether they would buy it at that price |
 | **Talk or teach about pricing** | Show the sweep in a meeting or workshop | A discussion with numbers on screen |
@@ -29,7 +29,7 @@ Maximizing revenue and maximizing profit give **different prices**: the higher t
 
 With a $20 cost, selling at $15 loses $5 per sale even if 100% buy: the CLI warns about it. These optima depend on the WTP range you assume (for this uniform range they equal ≈ `(max WTP + cost) / 2`), so use them to compare scenarios, not as a guaranteed price.
 
-## Price sweep: `abs sweep`
+## Price sweep: `prezzio sweep`
 
 ![Bars of profit by price with max revenue and max profit marked](sweep.gif)
 
@@ -149,14 +149,14 @@ Expected profit per potential customer: $17.84 mean (P10 $14.50 · P50 $17.89 ·
 The mean barely moves; the noise shrinks roughly with the square root of the agent count. It only reduces sampling noise: it does not make your WTP assumption any more certain. Accepted range: 1 to 1,000,000 (code: `numAgents`).
 
 - **What the band means:** how much the outcome varies *between simulated cohorts* of agents (sampling noise). It does **not** include uncertainty in your assumptions (the WTP range): for that, repeat with different `--wtp` values, as in the cafe example.
-- In `abs sweep` the table shows the band at the optimal price, and `--format json|csv` include P10/P50/P90 for every price.
+- In `prezzio sweep` the table shows the band at the optimal price, and `--format json|csv` include P10/P50/P90 for every price.
 - In code: `runMonteCarlo({ price, runs, seed, unitCost, ... })` returns `{ pmfScore, expectedRevenue, expectedProfit }`, each with `{ mean, p10, p50, p90 }`; every `sweepPrices` point has a `range` with the same bands.
 
-## How long does it take to find the price by testing it? (`abs experiment`)
+## How long does it take to find the price by testing it? (`prezzio experiment`)
 
 ![Three ways of searching for the price: the chance of recommending a near-best price grows with the visitors, fastest for the bandit](experiment.gif)
 
-Everything above assumes you can simulate the market. In real life you find out by **charging different prices to real visitors, one at a time**, and every visitor who sees a bad price is revenue lost. `abs experiment` simulates that: the same visitors go through three ways of searching for the price, and it measures what each costs and how fast it finds the right one.
+Everything above assumes you can simulate the market. In real life you find out by **charging different prices to real visitors, one at a time**, and every visitor who sees a bad price is revenue lost. `prezzio experiment` simulates that: the same visitors go through three ways of searching for the price, and it measures what each costs and how fast it finds the right one.
 
 ```bash
 node src/cli.js experiment 30 80 --wtp 30,80 --seed 1 --visitors 2000 --runs 30
@@ -192,7 +192,7 @@ How to read it:
 - **Chance after N visitors**: how that probability grows with the number of visitors, and the visitors needed to reach 90%. If a row says `not reached`, the prices are too close to tell apart with that many visitors, or you need more.
 
 - Options: `--visitors N` (10 to 100000, default 2000), `--runs N` (simulated experiments, default 30), `--strategies a,b`, `--epsilon E`, `--test-share S`, `--step N` to set the candidate prices (default: 6 between min and max, at most 50), `--cost C` to score by profit, `--format json|csv`, and in `--config`: `visitors`, `strategies`, `epsilon`, `testShare`. In code: `runPriceExperiment({ prices, visitors, runs, ... })`.
-- It uses the market you assume (`--wtp`, `--distribution`, `--segments`...), so it measures **how costly and slow it is to find the price in that market**, not what the real market is. Pair it with `abs learn`: once you have real results, learn from them; before that, this tells you how many visitors a price test needs.
+- It uses the market you assume (`--wtp`, `--distribution`, `--segments`...), so it measures **how costly and slow it is to find the price in that market**, not what the real market is. Pair it with `prezzio learn`: once you have real results, learn from them; before that, this tells you how many visitors a price test needs.
 - A price test also has things the simulation leaves out: customers who see two prices and compare them, weekday effects, and the time visitors take to arrive.
 
 ## Output formats (`--format`)

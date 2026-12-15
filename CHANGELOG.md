@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.11.1
+
+### Changed
+- **Documentation and examples name the commands `prezzio` and `prezzio-credit`**, not `abs` and `abs-credit` (the aliases were removed in 2.11.0).
+
 ## 2.11.0 - 2026-12-14
 
 ### Changed (before publishing on npm)

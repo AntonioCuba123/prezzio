@@ -13,7 +13,7 @@ A rate is not a price. Two things change the answer:
 1. **Adverse selection.** The applicants with the fewest alternatives are often the riskiest, and they tolerate the highest rates. Raise the rate and the good payers leave first. `--rho` sets how strong that link is (0 = none, 1 = strong).
 2. **Default loss.** Each loan can fail. The lender loses `LGD × outstanding balance` and stops receiving interest. A higher rate also makes payments heavier, so the default probability rises with it (`--pd-sensitivity`).
 
-## `abs-credit`
+## `prezzio-credit`
 
 ```bash
 node src/credit-cli.js 15 70 --step 5 --seed 1 --market-size 10000
@@ -32,7 +32,7 @@ Best rate by profit: 35.0% -> 617.89 per applicant, take-up 62.4%, avg PD of boo
 
 Per applicant (whether they end up borrowing or not): `interest − funding cost − expected loss − operating cost`. **take-up** is the share of all applicants who end with a loan; **avg PD** is the risk of the loans actually booked, which is where adverse selection shows.
 
-With `npm link` you can type `abs-credit` directly.
+With `npm link` you can type `prezzio-credit` directly.
 
 | I want to… | Option |
 |---|---|
@@ -47,7 +47,7 @@ With `npm link` you can type `abs-credit` directly.
 | Discount the cash flows, or let borrowers repay early | `--discount 9 --prepay 8` (see "Timing" below) |
 | Machine-readable output | `--format json` (or `--json`) |
 
-Run `abs-credit --help` for every option and its default.
+Run `prezzio-credit --help` for every option and its default.
 
 ## Repeat business: the borrower who comes back
 
@@ -69,7 +69,7 @@ Best rate by profit: 100.0% -> 132.82 per applicant, take-up 62.5%, avg PD of bo
 | `--opex-repeat N` | Cost of a repeat loan (default: `--opex`). Often lower: the identity and the score already exist |
 | `--repeat-discount N` | Points of annual rate taken off a repeat loan, in percent (default 0) |
 
-What to read from it: with a single loan the same example earns 48.47 per applicant; counting the repeat loans it earns 132.82. Note that `--repeat-prob` is **one number you assume**: it does not depend on the rate or on how the first loan went, so a repeat discount only pays if it raises that probability, and the model cannot tell you whether it does. Measure it from your own renewals. Profit is not discounted in time, the risk of a borrower does not change between loans, and `abs-credit losses` does not model repeat business (it refuses the options).
+What to read from it: with a single loan the same example earns 48.47 per applicant; counting the repeat loans it earns 132.82. Note that `--repeat-prob` is **one number you assume**: it does not depend on the rate or on how the first loan went, so a repeat discount only pays if it raises that probability, and the model cannot tell you whether it does. Measure it from your own renewals. Profit is not discounted in time, the risk of a borrower does not change between loans, and `prezzio-credit losses` does not model repeat business (it refuses the options).
 
 ## Timing: discounting and early repayment
 
@@ -92,8 +92,8 @@ Best rate by profit: 11.5% -> 3433.74 per applicant, take-up 42.0%, avg PD of bo
 What to read from it: the same loan earns 6,473.18 per applicant undiscounted, 4,607.24 with `--discount 9`, 4,696.02 with `--prepay 8` and 3,433.74 with both. The rate that maximizes profit did not move here (11.5%); the profit did. Both numbers are **assumptions you give**: the discount is the return you ask of capital (it is not `--funding`), and the prepayment is the share of your own book that repays early each year (look at your last cohorts).
 
 - With `--repeat-prob`, someone who repaid early counts as having finished without default and can borrow again; a repeat loan starts at the end of the previous term (the schedule of the contract), and with `--discount` its flows are brought back by that many months.
-- They apply to `abs-credit` and `abs-credit stress`. `abs-credit losses`, `abs-credit calibrate` and the library function `simulateSweep` refuse them: their simulated defaults use the undiscounted schedule to maturity.
-- Careful with the unit: here `--discount` is an **annual percent**; in `abs` (prices) `--discount` is a monthly fraction.
+- They apply to `prezzio-credit` and `prezzio-credit stress`. `prezzio-credit losses`, `prezzio-credit calibrate` and the library function `simulateSweep` refuse them: their simulated defaults use the undiscounted schedule to maturity.
+- Careful with the unit: here `--discount` is an **annual percent**; in `prezzio` (prices) `--discount` is a monthly fraction.
 
 ## From Node.js
 
@@ -189,7 +189,7 @@ On that file it prints, among other things:
 - The median default probability: 4.83% (true value 5%).
 - rho 0.57, with a standard error of 0.09 (true value 0.5).
 - The observed and the fitted take-up and default in every band, and the deviance, to see whether the model reproduces your bands.
-- A ready-to-run `abs-credit` command with the estimated numbers.
+- A ready-to-run `prezzio-credit` command with the estimated numbers.
 
 ### What aggregates can and cannot tell you
 

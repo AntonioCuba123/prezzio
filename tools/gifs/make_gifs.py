@@ -331,7 +331,7 @@ def s_repro(d, t):
         x = 90 + k * 560; w = 520
         a0 = prog(t, 0.4 + k * 2.6)
         d.rounded_rectangle([x, 160, x + w, 560], radius=18, fill=fade(NODE, a0), outline=fade(col, a0), width=2)
-        d.text((x + 28, 178), f"abs 49 {title}" if k == 0 else "abs 49", font=f_mono_b, fill=fade(STRONG, a0))
+        d.text((x + 28, 178), f"prezzio 49 {title}" if k == 0 else "prezzio 49", font=f_mono_b, fill=fade(STRONG, a0))
         for j, v in enumerate(vals):
             a = prog(t, 1.0 + k * 2.6 + j * 0.7)
             y = 250 + j * 92; d.rounded_rectangle([x + 28, y, x + w - 28, y + 76], radius=12, fill=fade((40, 40, 40), a))

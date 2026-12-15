@@ -1,5 +1,5 @@
 'use strict';
-// Human output of `abs-credit stress --sample N --range ...` (see src/credit-ranges.js).
+// Human output of `prezzio-credit stress --sample N --range ...` (see src/credit-ranges.js).
 const money = x => (x < 0 ? '-' : '') + Math.abs(Math.round(x)).toLocaleString('en-US');
 const pc = x => (x * 100).toFixed(1) + '%';
 

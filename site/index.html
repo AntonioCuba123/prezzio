@@ -163,12 +163,12 @@ footer{padding:48px 0 56px;color:var(--mut);font-size:14px;text-align:center}
   <h2>¿Cuál es tu caso?</h2>
   <p class="sub">Cada situación es una pregunta frecuente y el comando que la responde.</p>
   <div class="grid sit">
-    <div class="card"><p class="q">«Voy a lanzar algo y no sé cuánto cobrar»</p><p>Barre un rango, marca el precio que más deja y cuánto varía el resultado.</p><code>abs sweep 20 100 --cost 20</code></div>
-    <div class="card"><p class="q">«¿Hago un descuento?»</p><p>Con costo $20 y clientes entre $30 y $80, bajar de $50 a $40 sube los compradores de 59% a 80%… y <strong>baja</strong> la ganancia de $17.67 a $16.03 por cliente potencial.</p><code>abs sweep 40 50 --step 10 --cost 20</code></div>
-    <div class="card"><p class="q">«¿Cubro mis costos fijos?»</p><p>Con $5,000 de costo fijo y 1,000 clientes potenciales, calcula las unidades de equilibrio y la ganancia neta.</p><code>abs 49 --cost 20 --fixed-cost 5000 --market-size 1000</code></div>
-    <div class="card"><p class="q">«¿Y si mi supuesto está mal?»</p><p>Repite el barrido bajo varios rangos y te dice qué precio aguanta si te equivocaste.</p><code>abs sweep 3 10 --cost 1.5 --wtp-grid "3,6;3,8;4,10"</code></div>
-    <div class="card"><p class="q">«¿Qué función construyo primero?»</p><p>Ordena cada función por los compradores que suma o pierde.</p><code>abs impact 40 --features "A,B,C"</code></div>
-    <div class="card"><p class="q">«Ya vendí algo: ¿qué tan lejos estaba?»</p><p>Contrasta la simulación con ventas reales y aprende cuánto te equivocaste en el supuesto.</p><code>abs learn 30 100 --observed "49:31/200"</code></div>
+    <div class="card"><p class="q">«Voy a lanzar algo y no sé cuánto cobrar»</p><p>Barre un rango, marca el precio que más deja y cuánto varía el resultado.</p><code>prezzio sweep 20 100 --cost 20</code></div>
+    <div class="card"><p class="q">«¿Hago un descuento?»</p><p>Con costo $20 y clientes entre $30 y $80, bajar de $50 a $40 sube los compradores de 59% a 80%… y <strong>baja</strong> la ganancia de $17.67 a $16.03 por cliente potencial.</p><code>prezzio sweep 40 50 --step 10 --cost 20</code></div>
+    <div class="card"><p class="q">«¿Cubro mis costos fijos?»</p><p>Con $5,000 de costo fijo y 1,000 clientes potenciales, calcula las unidades de equilibrio y la ganancia neta.</p><code>prezzio 49 --cost 20 --fixed-cost 5000 --market-size 1000</code></div>
+    <div class="card"><p class="q">«¿Y si mi supuesto está mal?»</p><p>Repite el barrido bajo varios rangos y te dice qué precio aguanta si te equivocaste.</p><code>prezzio sweep 3 10 --cost 1.5 --wtp-grid "3,6;3,8;4,10"</code></div>
+    <div class="card"><p class="q">«¿Qué función construyo primero?»</p><p>Ordena cada función por los compradores que suma o pierde.</p><code>prezzio impact 40 --features "A,B,C"</code></div>
+    <div class="card"><p class="q">«Ya vendí algo: ¿qué tan lejos estaba?»</p><p>Contrasta la simulación con ventas reales y aprende cuánto te equivocaste en el supuesto.</p><code>prezzio learn 30 100 --observed "49:31/200"</code></div>
   </div>
 </section>
 
@@ -184,7 +184,7 @@ footer{padding:48px 0 56px;color:var(--mut);font-size:14px;text-align:center}
 
 <section id="credito">
   <h2>¿Fijas la tasa de un crédito? <span class="tag">nuevo</span></h2>
-  <p class="sub">Subir la tasa reduce la demanda y además cambia su composición: <strong>se van primero los buenos pagadores</strong>, porque los más riesgosos toleran tasas altas, y el riesgo de lo colocado sube. <code>abs-credit</code> barre la tasa y marca la de mayor beneficio esperado, con pérdida por impago, tope legal y política de crédito.</p>
+  <p class="sub">Subir la tasa reduce la demanda y además cambia su composición: <strong>se van primero los buenos pagadores</strong>, porque los más riesgosos toleran tasas altas, y el riesgo de lo colocado sube. <code>prezzio-credit</code> barre la tasa y marca la de mayor beneficio esperado, con pérdida por impago, tope legal y política de crédito.</p>
   <div class="two">
     <pre>  rate  take-up  avg PD   interest   funding      loss      opex    profit/applicant
  15.0%  100.0%    6.4%     779.99 -  418.26 -  203.50 -   80.00       78.23  &lt;- max volume

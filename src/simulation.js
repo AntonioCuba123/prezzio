@@ -225,7 +225,7 @@ function shuffle(list, rng) {
 }
 
 /**
- * Runs the `abs` ABM simulation with an ICP (Ideal Customer Profile) configuration
+ * Runs the `prezzio` ABM simulation with an ICP (Ideal Customer Profile) configuration
  * @param {object} [config={}] - Simulation configuration (optional)
  * @param {object} [config.persona={}] - Ideal customer profile (buyer persona)
  * @param {number} [config.price=49] - Price to validate (in dollars, > 0)
@@ -437,7 +437,7 @@ function runAbsSimulation(config = {}) {
     };
   }
 
-  // 3. PMF METRICS CALCULATION using abs
+  // 3. PMF METRICS CALCULATION using prezzio
   const avgPriceDeviation = totalAbsPriceDeviation / numAgents;
   const avgFeaturesDeviation = totalAbsFeaturesDeviation / numAgents;
   

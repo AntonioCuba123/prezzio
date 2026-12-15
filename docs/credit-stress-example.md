@@ -1,6 +1,6 @@
 # Credit stress: which risk hurts the most
 
-A worked example of `abs-credit stress`: the same loan rate sweep under worse conditions, one risk at a time and then all together. It uses the case of [vehicle loans to businesses](credit-b2b-vehicle.md), so the assumptions are the ones of that page.
+A worked example of `prezzio-credit stress`: the same loan rate sweep under worse conditions, one risk at a time and then all together. It uses the case of [vehicle loans to businesses](credit-b2b-vehicle.md), so the assumptions are the ones of that page.
 
 > **Scenario tool, not a credit model, and not legal advice.** Every number below comes from illustrative assumptions, not from a portfolio. Use the page to learn how to read a stress test, and replace the assumptions with your own before drawing any conclusion.
 

@@ -97,14 +97,14 @@ WTP data: examples/wtp-survey.csv · column "wtp" · n=40 · median $7.50 · 10t
 - **`examples/wtp-survey.csv` is synthetic** (40 made-up answers); replace it with your data.
 - Note: what people *say* they would pay usually exceeds what they actually pay. Use it to compare prices with each other, not as a sales forecast.
 
-## Import a pricing survey: Gabor-Granger and Van Westendorp (`abs survey`, `--survey`)
+## Import a pricing survey: Gabor-Granger and Van Westendorp (`prezzio survey`, `--survey`)
 
 If you ran a pricing survey, you do not need to turn it into WTP answers by hand. Two classic formats are understood (header row required; `examples/gabor-granger.csv` and `examples/van-westendorp.csv` are synthetic samples):
 
 - **Gabor-Granger**: each person said yes or no at several prices. One row per person with one column per price (`id,20,30,40,...`, cells `1/0` or `yes/no`), or one row per answer (`respondent,price,answer`). Their WTP is the highest price they accepted.
 - **Van Westendorp**: each person gave four prices: too cheap, cheap, expensive, too expensive (columns found by name). People whose answers are not in that order are excluded and counted.
 
-**1. Read the survey on its own** (`abs survey <type> <file>`; `gg` and `vw` are accepted as short names):
+**1. Read the survey on its own** (`prezzio survey <type> <file>`; `gg` and `vw` are accepted as short names):
 
 ```bash
 node src/cli.js survey van-westendorp examples/van-westendorp.csv
@@ -120,7 +120,7 @@ Van Westendorp survey · 60 respondents
 
 Range of acceptable prices: $20.60–$51.25
 This is where people object least, not what maximises profit: to see revenue and profit, simulate it:
-  abs sweep MIN MAX --wtp-file FILE --survey van-westendorp --cost N
+  prezzio sweep MIN MAX --wtp-file FILE --survey van-westendorp --cost N
 ```
 
 ```bash
@@ -139,7 +139,7 @@ Gabor-Granger survey · 60 respondents · 7 price levels · cost $10.00
   $70.00      6.7%     $4.67     $4.00
   $80.00      1.7%     $1.33     $1.17
 
-Best tested price by profit: $30.00. Only the tested prices are known; to try prices in between: abs sweep MIN MAX --wtp-file FILE --survey gabor-granger
+Best tested price by profit: $30.00. Only the tested prices are known; to try prices in between: prezzio sweep MIN MAX --wtp-file FILE --survey gabor-granger
 ```
 
 **2. Simulate from it**: add `--survey TYPE` to `--wtp-file` and every command works with the survey as the market (price, `sweep`, `--runs`, `check`, `--fixed-cost`...). The simulator then also answers what the survey cannot: prices you did not ask about, profit with your cost, break-even.
@@ -168,10 +168,10 @@ Price that maximizes profit:   $40  ($23.19 per potential customer)
 - For Gabor-Granger the simulated demand at each tested price **equals the share who said yes** (it is tested): the survey is reproduced exactly where you measured it, and interpolated in between.
 - For Van Westendorp a person's WTP is taken as the midpoint between their "expensive" and "too expensive" answers: below it they buy, above it they hesitate and then walk away. It is an assumption, not a measurement; the four classic points are reported as they are.
 - Van Westendorp tells you where people stop objecting, not which price earns the most: the simulated sweep adds cost and revenue, and the two usually do not coincide.
-- Both surveys measure what people *say*. After a real run, `abs check` tells you whether the answers matched what they did.
+- Both surveys measure what people *say*. After a real run, `prezzio check` tells you whether the answers matched what they did.
 - In code: `parseGaborGranger(text)` and `parseVanWestendorp(text)` (in `src/data.js`) return `values` (WTP answers for `wtpSamples`), `n`, `skipped`, `inconsistent` and the demand table or the price points. `--config` accepts `"survey"`.
 
-## Check against reality: does the simulation agree with what happened? (`abs check`)
+## Check against reality: does the simulation agree with what happened? (`prezzio check`)
 
 ![A real conversion of 15.5% against the simulated 58-66%, and the WTP that would explain it](check.gif)
 
@@ -209,11 +209,11 @@ Simulated: 61.8% on average; 200 cohorts of 200 people range 58.0%–66.5% (P10�
 - Use people who really saw the offer as `--total`. The simulator only counts "can afford it and gets the features"; real conversion also loses people to traffic quality, trust and timing, so a mismatch is a reason to look, not proof that the WTP is wrong.
 - In code: `checkObserved({ price, buyers, total, wtpRange, ... })` returns `observed`, `simulated`, `percentile`, `pValue`, `verdict`, `direction` and `calibration`. `--format json|csv` give every number.
 
-## Learn from real results (`abs learn`)
+## Learn from real results (`prezzio learn`)
 
 ![The prior over the WTP scale is wide; two real results narrow it to a small interval](learn.gif)
 
-`abs check` tells you whether the simulation agrees with one real conversion. `abs learn` goes one step further: it uses **one or several** real results to correct your WTP assumption, says how sure it is, and predicts the other prices.
+`prezzio check` tells you whether the simulation agrees with one real conversion. `prezzio learn` goes one step further: it uses **one or several** real results to correct your WTP assumption, says how sure it is, and predicts the other prices.
 
 The unknown is a single number: a **multiplier on every willingness to pay** (×1 is your assumption as written, ×1.4 means customers value it 40% more). Your assumption is the prior: a normal curve on the log of that multiplier, centred on ×1, with `--prior-sd` as its width (default 0.5, about ×0.4 to ×2.7 with 95% probability). Each real result — `PRICE:BUYERS/TOTAL` — updates it through the binomial likelihood of the simulated buy rate at that price.
 
@@ -266,7 +266,7 @@ Posterior: WTP ×0.68 (95% credible interval ×0.66–×0.70)
 
 ## Anchors from shelf prices (`tools/anchors`)
 
-Observed shelf prices (say, an export from a price tracker) can anchor two of your assumptions. `tools/anchors/anchors.js` reads a JSON or CSV file offline (no network, no dependencies), keeps the comparable products, normalizes them to a price per 100 g, per 100 ml or per item, and writes an `abs --config` file:
+Observed shelf prices (say, an export from a price tracker) can anchor two of your assumptions. `tools/anchors/anchors.js` reads a JSON or CSV file offline (no network, no dependencies), keeps the comparable products, normalizes them to a price per 100 g, per 100 ml or per item, and writes an `prezzio --config` file:
 
 ```bash
 node tools/anchors/anchors.js prices.json --unit g --use incumbent --match "leche evaporada" --exclude coco \
@@ -276,6 +276,6 @@ node src/cli.js 1.2 --config anchor.json --switching-cost 0.2 --incumbent-share 
 
 - Columns used: `name`, `price` (and optionally `list_price`, `store`, `currency`, `category`, `line`, `product_id`, `queried_at`). Sizes are read from the name ("410g", "1 L", "6 x 200 ml"); a pack without a readable multiplier ("Sixpack 410 g") is dropped as ambiguous instead of being read as one unit.
 - Only the latest snapshot of each product in each store counts. It reports how many rows were read, matched, dropped, and used, and warns below 20 products.
-- `--use incumbent` writes `incumbentPrice` (the median). `--use wtp-grid` writes `wtpGrid` scenarios (P10–P90, P25–P75, P50–P90) for `abs sweep --wtp-grid`.
+- `--use incumbent` writes `incumbentPrice` (the median). `--use wtp-grid` writes `wtpGrid` scenarios (P10–P90, P25–P75, P50–P90) for `prezzio sweep --wtp-grid`.
 - **Pick one, not both.** `incumbentPrice` subtracts what the customer pays today from your price, so it only fits when your WTP means "what they would pay over what they pay now"; a `wtp-grid` from shelf prices treats them as absolute prices for your product. Using both counts the alternative twice.
-- **What it is not.** Shelf prices are what sellers charge where products sell, not what buyers are willing to pay, and there are no quantities: they anchor your assumptions, they do not calibrate the model (that takes your own funnel, with `abs check`). They only fit products comparable to the ones you filter.
+- **What it is not.** Shelf prices are what sellers charge where products sell, not what buyers are willing to pay, and there are no quantities: they anchor your assumptions, they do not calibrate the model (that takes your own funnel, with `prezzio check`). They only fit products comparable to the ones you filter.

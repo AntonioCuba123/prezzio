@@ -1,4 +1,4 @@
-// The lessons of `abs practice`. Plain data, so tests can run every command they mention and the text cannot drift from the engine.
+// The lessons of `prezzio practice`. Plain data, so tests can run every command they mention and the text cannot drift from the engine.
 // Each lesson: what it teaches, ONE real command (fixed seed: your output matches the text), how to read it,
 // variations to try, and the mistake it prevents. `tool` is the command line the lesson runs.
 
