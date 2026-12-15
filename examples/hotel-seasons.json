@@ -1,0 +1,16 @@
+{
+  "_comment": "The demo hotel of hotel.json through a year with three seasons. Every number is made up: months say how long each season lasts, demand how many guests look for a room, wtpScale how much more or less they would pay.",
+  "cost": 100,
+  "runs": 200,
+  "sweep": { "min": 120, "max": 400, "step": 10 },
+  "segments": [
+    { "name": "budget",   "share": 0.4, "wtpRange": [120, 180] },
+    { "name": "standard", "share": 0.4, "wtpRange": [150, 220] },
+    { "name": "premium",  "share": 0.2, "wtpRange": [200, 350] }
+  ],
+  "seasons": [
+    { "name": "high", "months": 3, "demand": 1.6, "wtpScale": 1.3 },
+    { "name": "mid",  "months": 5 },
+    { "name": "low",  "months": 4, "demand": 0.5, "wtpScale": 0.8 }
+  ]
+}

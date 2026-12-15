@@ -7,7 +7,7 @@ Start with the [main README](../README.md): the five-step flow and the table "Wh
 | [Concepts](concepts.md) | How the synthetic customers decide, what a result contains, how to read the PMF Score |
 | [Pricing](pricing.md) | Price sweeps, revenue and profit, fixed costs and break-even, spread, output formats |
 | [Calibration](calibration.md) | The WTP assumption, sensitivity grid, survey answers, Gabor-Granger and Van Westendorp, checking against a real conversion, learning from real results (Bayesian), a full pass with segments, shelf prices as anchors |
-| [The market](market.md) | Skewed WTP and segments, competition as a switching cost, features, weights and must-haves, feature impact |
+| [The market](market.md) | Skewed WTP and segments, competition as a switching cost, seasons and harvest supply, features, weights and must-haves, feature impact |
 | [Subscriptions](subscriptions.md) | Churn, lifetime value, CAC and payback |
 | [AI agents](agents.md) | Use it in plain language from Claude, Cursor, opencode and similar: MCP server and instructions for terminal agents |
 | [Credit](credit.md) | Choosing the rate of a loan: adverse selection, default loss, legal cap, credit policy |

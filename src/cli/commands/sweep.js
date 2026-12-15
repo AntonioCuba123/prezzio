@@ -12,6 +12,13 @@ module.exports = function sweep(ctx, printers) {
   const runs = opts.runs !== undefined ? num(opts.runs, '--runs', { integer: true }) : 100;
   const step = opts.step !== undefined ? num(opts.step, '--step') : undefined;
 
+  // ---- "seasons" in --config: the best price in each season and for the whole year ----
+  if (ctx.seasons !== undefined) {
+    if (opts['wtp-grid'] !== undefined) fail('seasons cannot be combined with --wtp-grid yet: run the grid once per season');
+    require('../seasons')(ctx, { minPrice, maxPrice, step, runs });
+    return;
+  }
+
   // ---- --wtp-grid: the same sweep under several WTP assumptions -------------------
   if (opts['wtp-grid'] !== undefined) {
     if (wtpRange || segments || wtpSamples) fail('--wtp-grid replaces --wtp, segments and --wtp-file: put the WTP scenarios in the grid');

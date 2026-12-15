@@ -43,7 +43,7 @@ RUN AND OUTPUT
   --seed N                           seed (reproducible result)
   --runs N                           simulation runs: with N > 1 reports P10/P50/P90 (default: 1; sweep: 100)
   --agents N                         agents per simulated cohort (default: 30; more agents = steadier results, slower)
-  --config FILE.json                 read options (and market segments) from a JSON file; flags override it
+  --config FILE.json                 read options (market segments, seasons) from a JSON file; flags override it
   --format table|json|csv            output format (default: table)
   --json                             same as --format json
   -q, --quiet                        hide the "Tip:" lines on stderr (errors and warnings still print)
@@ -88,6 +88,7 @@ MORE EXAMPLES
   prezzio experiment 30 80 --wtp 30,80 --visitors 2000   # compare a bandit, epsilon-greedy and an A/B test at finding the best price
   prezzio impact 40 --features "Feature A,Feature B" --wtp 30,80   # rank every feature by the buyers it would add or remove
   prezzio sweep 20 100 --config market.json           # segments (price-sensitive, standard, premium) from a file
+  prezzio --config examples/hotel-seasons.json        # best price in each season and the best single price for the year
 
 DOCUMENTATION
   Guides and reference  https://github.com/AntonioCuba123/prezzio#readme

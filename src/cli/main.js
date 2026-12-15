@@ -18,7 +18,7 @@ const COMMANDS = {
 };
 
 function run() {
-  const { positional, opts, segments } = parseCommandLine();
+  const { positional, opts, segments, seasons } = parseCommandLine();
   const first = positional[0];
   if (first === 'help') showHelp(positional[1]);
   if (first === undefined && Object.keys(opts).length === 0) showConciseHelp();
@@ -27,7 +27,8 @@ function run() {
     if (looksLikeNumber(first)) fail(`The price must be a number greater than 0 (got "${first}")`, { hint: 'Write it as a plain number, for example 49 or 49.50' });
     fail(`Unknown command: ${first}`, { hint: suggestion(first, Object.keys(COMMANDS), true) });
   }
-  const ctx = buildContext({ positional, opts, segments });
+  if (seasons !== undefined && first !== 'sweep') fail('"seasons" in the config works with prezzio sweep <min> <max> (or a "sweep" key in the config)');
+  const ctx = { ...buildContext({ positional, opts, segments }), seasons };
   const printers = buildPrinters(ctx);
   try {
     const name = ctx.positional[0];
