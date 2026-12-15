@@ -20,6 +20,7 @@ function suggestion(word, candidates, quote = false) {
 // The hint for an unknown option. --flag=value is a habit from other tools: here the value goes after a space.
 function optionHint(flag, known) {
   const eq = flag.indexOf('=');
+  if (/^--segments?$/.test(eq > 2 ? flag.slice(0, eq) : flag)) return 'Market segments do not go on the command line: put them in a JSON file and use --config FILE.json (see examples/market.json)';
   if (eq > 2 && known.includes(flag.slice(0, eq))) return `Write the value after a space: ${flag.slice(0, eq)} ${flag.slice(eq + 1)}`;
   return suggestion(flag, known);
 }

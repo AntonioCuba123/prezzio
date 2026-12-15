@@ -4,6 +4,10 @@
 
 ### Changed
 - **Documentation and examples name the commands `prezzio` and `prezzio-credit`**, not `abs` and `abs-credit` (the aliases were removed in 2.11.0).
+- **`--segments` explains itself**: market segments live in a JSON file, so the unknown-option error now points to `--config FILE.json` and `examples/market.json`.
+
+### Added
+- **Guide `A full pass: check, learn, then sweep with segments`** in `docs/calibration.md`, with a demo market in `examples/hotel.json` (every number is made up).
 
 ## 2.11.0 - 2026-12-14
 

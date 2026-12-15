@@ -32,6 +32,7 @@ failsWith('cli.js', ['swep', '3', '10'], ['Unknown command: swep', "Did you mean
 failsWith('cli.js', ['zzzzzz', '3', '10'], ['Unknown command: zzzzzz'], { notExpected: ['Did you mean'] });
 // prezzio: a mistyped option, an unknown one, --flag=value and a short flag
 failsWith('cli.js', ['sweep', '3', '10', '--wtpp', '3,8'], ['Unknown option: --wtpp', 'Did you mean --wtp?']);
+failsWith('cli.js', ['sweep', '3', '10', '--segments', '[]'], ['Unknown option: --segments', '--config FILE.json']);
 failsWith('cli.js', ['--bogus'], ['Unknown option: --bogus'], { notExpected: ['Did you mean'] });
 failsWith('cli.js', ['sweep', '3', '10', '--wtp=3,8'], ['Unknown option: --wtp=3,8', 'Write the value after a space: --wtp 3,8']);
 failsWith('cli.js', ['-x', '5'], ['Unknown option: -x']);
