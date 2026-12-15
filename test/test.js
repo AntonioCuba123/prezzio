@@ -1,4 +1,5 @@
 // Essentially deterministic tests: the simulation is random, so we
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 // comprueban promedios sobre muchas corridas y la forma del resultado.
 const assert = require('assert');
 const { quickValidate, runAbsSimulation, runMonteCarlo, sweepPrices, sensitivitySweep, checkObserved, computeEconomics, summarizeWtp, UserAgent, createRng, shuffle } = require('../src/simulation');

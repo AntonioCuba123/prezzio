@@ -4,9 +4,10 @@ const style = require('../style');
 const { showHelp, showVersion } = require('./help');
 const { fail, pct } = require('./util');
 const { optionHint, looksLikeOption } = require('./errors');
+const lang = require('./lang');
 
 function parseCommandLine() {
-  const args = style.consume(process.argv.slice(2));
+  const args = lang.consume(style.consume(process.argv.slice(2)), fail);
   const positional = [];
   const opts = {};
   let jsonFlag = false; // --json is --format json: an explicit --format wins the --config file, but the two cannot disagree
@@ -31,7 +32,7 @@ function parseCommandLine() {
     } else if (a === '-q' || a === '--quiet') {
       opts.quiet = true;
     } else if (looksLikeOption(a)) {
-      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--version', '--json', '--quiet', '--no-color', '--color']) });
+      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--version', '--json', '--quiet', '--no-color', '--color', '--lang']) });
     } else {
       positional.push(a);
     }

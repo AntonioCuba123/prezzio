@@ -1,4 +1,5 @@
 // prezzio-credit stress: the extra keys of a scenario (rmax, pdSensitivity, opex, repeatProb) in src/credit-shifts.js.
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

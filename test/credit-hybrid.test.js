@@ -1,4 +1,5 @@
 // docs/credit-hybrid.md: the page must not claim superiority or prediction, its links and commands must be real.
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

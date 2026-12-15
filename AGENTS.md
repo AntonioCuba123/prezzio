@@ -29,6 +29,8 @@ node src/credit-cli.js 15 70 --step 1 --funding 8 --lgd 0.6 --rmax 20,60 --agent
 
 After `npm link` the commands are `prezzio` and `prezzio-credit` (the old aliases `prezzio` and `prezzio-credit` still work but are no longer shown).
 
+The help (`--help`, `prezzio help <command>`) is in Spanish when the system language is Spanish or with `--lang es`; add `--lang en` if you parse it. Results, tips and errors are always in English.
+
 Units, a classic trap: in the credit CLI `--funding`, `--rmax`, `--pd`, `--cap` and `--max-pd` are **percent**, but `--lgd` is a **fraction 0-1** (`--lgd 0.6`). In the credit JSON the rates are fractions (`0.15` is 15%). In `prezzio-credit stress --scenario`, `funding=+3` and `pd=+2` are percentage **points**, `lgd` and `rho` are fractions, `x2` multiplies and a plain value sets it.
 
 ## Where things are

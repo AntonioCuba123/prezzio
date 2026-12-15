@@ -1,4 +1,5 @@
 // Green terminal style: only when it is safe, and never in what scripts and agents read.
+process.env.PREZZIO_LANG = 'en'; // the help checks below read the English text, even on a computer in Spanish
 const assert = require('assert');
 const path = require('path');
 const { spawnSync } = require('child_process');

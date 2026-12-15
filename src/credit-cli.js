@@ -70,6 +70,7 @@ RUN AND OUTPUT
   --format table|json   output (default table)
   --json                same as --format json
   -q, --quiet           accepted so a script can use it with prezzio; prezzio-credit prints no tips
+  --lang es|en          language of this help (default: your system's; also PREZZIO_LANG=es)
 
   --no-color            plain text, no green (also: NO_COLOR=1; already plain when piped or with --format json)
   --version             print the version and exit
@@ -82,26 +83,28 @@ const { rateBox } = require('./cli/verdict');
 const { sampleStress, parseRanges } = require('./credit-ranges');
 const { printSample } = require('./credit-sample-print');
 const fail = (msg, extra) => failWith(msg, { program: 'prezzio-credit', ...extra });
+const lang = require('./cli/lang');
+const HELP = lang.current() === 'es' ? require('./cli/credit-usage-es').USAGE : USAGE;
 
 const WITH_VALUE = new Set(['--step', '--amount', '--term', '--funding', '--opex', '--lgd', '--rmax', '--pd', '--pd-sigma', '--rho', '--pd-sensitivity', '--max-pd', '--cap', '--market-size', '--scenarios', '--sample', '--range', '--agents', '--runs', '--seed', '--format', '--default-corr', '--sim-runs', '--repeat-prob', '--cycles', '--opex-repeat', '--repeat-discount', '--discount', '--prepay']);
-const args = style.consume(process.argv.slice(2)), pos = [], o = {};
+const args = lang.consume(style.consume(process.argv.slice(2)), fail), pos = [], o = {};
 let jsonFlag = false; // --json is --format json
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
-  if (a === '-h' || a === '--help') { console.log(style.helpText(USAGE)); process.exit(0); }
+  if (a === '-h' || a === '--help') { console.log(style.helpText(HELP)); process.exit(0); }
   if (a === '--version') showVersion();
   if (a === '--json') { jsonFlag = true; continue; }
   if (a === '-q' || a === '--quiet') continue; // prezzio-credit prints no tips: accepted so one script can call both tools
   if (a === '--scenario') { if (args[i + 1] === undefined) fail('Missing value for --scenario'); (o.scenarioList = o.scenarioList || []).push(args[++i]); continue; }
   if (WITH_VALUE.has(a)) { if (args[i + 1] === undefined) fail(`Missing value for ${a}`); o[a.slice(2)] = args[++i]; }
-  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--json', '--quiet', '--no-color', '--color']) });
+  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--json', '--quiet', '--no-color', '--color', '--lang']) });
   else pos.push(a);
 }
 if (jsonFlag) {
   if (o.format !== undefined && o.format !== 'json') fail(`--json cannot be combined with --format ${o.format}`);
   o.format = 'json';
 }
-if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(USAGE)); process.exit(0); }
+if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { console.log(style.helpText(HELP)); process.exit(0); }
 const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
 const TIMING_FLAGS = ['discount', 'prepay'];
 if (pos[0] === 'calibrate') {

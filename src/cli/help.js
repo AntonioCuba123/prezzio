@@ -1,10 +1,11 @@
 // Help beyond `prezzio --help`: `prezzio help [command]`, the short help of a bare `prezzio`, and --version.
-// Everything is derived from the one USAGE text, so there is nothing to keep in sync by hand.
+// Everything is derived from the one USAGE text of each language, so there is nothing to keep in sync by hand.
 const style = require('../style');
-const { USAGE } = require('./usage');
 const { fail, suggestion } = require('./errors');
+const lang = require('./lang');
 
-const HEADER = /^[A-Z][A-Z0-9 &/,'():-]+$/;
+const TEXTS = { en: require('./usage'), es: require('./usage-es') };
+const HEADER = /^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9 &/,'():-]+$/;
 
 // { HEADER: [non-empty lines] } of the help text
 function sections(text) {
@@ -17,50 +18,48 @@ function sections(text) {
   return out;
 }
 
-const SECTIONS = sections(USAGE);
-const EXAMPLES = [...SECTIONS.EXAMPLES, ...(SECTIONS['MORE EXAMPLES'] || [])];
-const NOT_OPTIONS = ['COMMANDS', 'EXAMPLES', 'MORE EXAMPLES', 'DOCUMENTATION'];
-
 // "  prezzio sweep 20 100 ..." -> "sweep"; "  prezzio 49" and "  prezzio <price>" are not commands
 const wordOf = line => (line.match(/^\s+prezzio ([a-z][a-z-]*)(?:\s|$)/) || [])[1];
 
-function commandNames() {
+// The help of one language: the full text, its sections, its examples
+function textOf(code = lang.current()) {
+  const t = TEXTS[code] || TEXTS.en;
+  const S = sections(t.USAGE);
+  return { ...t, S, examples: [...S[t.LABELS.examples], ...(S[t.LABELS.more] || [])] };
+}
+
+function commandNames(code) {
+  const t = textOf(code);
   const names = new Set();
-  for (const line of [...SECTIONS.COMMANDS, ...EXAMPLES]) { const w = wordOf(line); if (w) names.add(w); }
+  for (const line of [...t.S[t.LABELS.commands], ...t.examples]) { const w = wordOf(line); if (w) names.add(w); }
   return [...names];
 }
 
 // What one command uses: its line in COMMANDS, its examples, and the options the help marks with "(command)"
-function commandHelp(name) {
-  const synopsis = SECTIONS.COMMANDS.filter(l => wordOf(l) === name);
-  const examples = EXAMPLES.filter(l => wordOf(l) === name);
-  const options = Object.entries(SECTIONS).filter(([h]) => !NOT_OPTIONS.includes(h)).flatMap(([, lines]) => lines).filter(l => l.includes(`(${name})`));
+function commandHelp(name, code) {
+  const t = textOf(code);
+  const L = t.LABELS;
+  const notOptions = [L.commands, L.examples, L.more, L.docs];
+  const synopsis = t.S[L.commands].filter(l => wordOf(l) === name);
+  const examples = t.examples.filter(l => wordOf(l) === name);
+  const options = Object.entries(t.S).filter(([h]) => !notOptions.includes(h)).flatMap(([, lines]) => lines).filter(l => l.includes(`(${name})`));
   const out = [];
-  if (synopsis.length) out.push(`Usage: ${synopsis[0].trim()}`, '');
-  if (examples.length) out.push('EXAMPLES', ...examples, '');
-  if (options.length) out.push('OPTIONS FOR THIS COMMAND', ...options, '');
-  out.push('Every option: prezzio --help');
+  if (synopsis.length) out.push(`${L.usage} ${synopsis[0].trim()}`, '');
+  if (examples.length) out.push(L.examples, ...examples, '');
+  if (options.length) out.push(L.options, ...options, '');
+  out.push(L.every);
   return out.join('\n');
 }
 
-const DOCS = (USAGE.match(/https:\/\/\S+#readme/) || [])[0];
-const CONCISE = `Usage: prezzio <price> | prezzio <command> [options]
-
-TRY
-  prezzio 49 --wtp 30,80            # who buys at $49 if customers would pay $30 to $80?
-  prezzio sweep 20 100 --cost 20    # which price earns the most?
-  prezzio-credit 15 70              # which annual loan rate earns the most?
-  prezzio practice                  # 8 guided lessons that run real commands
-
-The WTP range and the costs are your assumptions: replace them with your own.
-
-Commands: ${commandNames().filter(n => n !== 'help').join(', ')}
-Every option: prezzio --help      One command: prezzio help sweep
-Docs: ${DOCS}`;
+function conciseHelp(code) {
+  const t = textOf(code);
+  const docs = (t.USAGE.match(/https:\/\/\S+#readme/) || [])[0];
+  return t.CONCISE.replace('{commands}', commandNames(code).filter(n => n !== 'help').join(', ')).replace('{docs}', docs);
+}
 
 function showHelp(name) {
   if (name === undefined || !Number.isNaN(Number(name))) {
-    console.log(style.helpText(USAGE));
+    console.log(style.helpText(textOf().USAGE));
     process.exit(0);
   }
   const names = commandNames();
@@ -70,7 +69,7 @@ function showHelp(name) {
 }
 
 function showConciseHelp() {
-  console.log(style.helpText(CONCISE));
+  console.log(style.helpText(conciseHelp()));
   process.exit(0);
 }
 
@@ -79,4 +78,4 @@ function showVersion() {
   process.exit(0);
 }
 
-module.exports = { showHelp, showConciseHelp, showVersion, commandNames, commandHelp };
+module.exports = { showHelp, showConciseHelp, showVersion, commandNames, commandHelp, conciseHelp, sections };
