@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **`prezzio <price>` ends with a "Bottom line" sentence** in the table output: who buys, what a potential customer is worth (or that every sale loses money, or that `--cost` is missing), and that it rests on your WTP assumption. It uses only the numbers printed above it, and it does not appear in `--format json`, `--format csv` or `--runs`.
+
 ## 2.11.2
 
 ### Changed
