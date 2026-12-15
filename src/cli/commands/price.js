@@ -6,6 +6,7 @@ const verdict = require('../verdict');
 
 module.exports = function price(ctx, printers) {
   const { features, wtpRange, unitCost, fixedCost, horizon, marketOpts, hasSwitching, numAgents, marketSize, hasNet, lifeLines, wtpSamples, wtpInfo, wtpSmoothing, printWtpInfo, seed, format, machine, csvCell, wtpDistribution, persona, switchingLine, switchingNote, wtpLabel, segmentLine, breakEvenLine, positional, opts, segments } = ctx;
+  if (ctx.rivalGrid) fail('Several --rival-reaction rules work with prezzio sweep <min> <max>; for one price give one rule');
   const price = Number(positional[0]);
   const tolerance = positional[1] !== undefined ? Number(positional[1]) : 15;
 

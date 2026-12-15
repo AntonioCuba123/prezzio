@@ -3,9 +3,10 @@ const { money, int, pct } = require('./util');
 
 module.exports = function printers(ctx) {
   const { features, unitCost, wtpInfo, format, csvCell, wtpLabel } = ctx;
-  function printSensitivity(sens, { minPrice, maxPrice, runs }) {
+  function printSensitivity(sens, { minPrice, maxPrice, runs, kind = 'wtp' }) {
     const isProfit = sens.metric === 'expectedProfit';
-    const what = isProfit ? 'profit' : 'revenue';
+    const what = sens.metric === 'lifetimeProfit' ? 'lifetime profit' : isProfit ? 'profit' : 'revenue';
+    const rival = kind === 'rival';
     const rows = sens.table;
     const worstPrice = sens.robust.maximin.price, regretPrice = sens.robust.minRegret.price;
     const notes = [];
@@ -24,7 +25,7 @@ module.exports = function printers(ctx) {
       notes.forEach(n => console.error(n));
       return;
     }
-    console.log(`Price sensitivity $${minPrice}–$${maxPrice} · ${sens.prices.length} prices · ${runs} runs × ${sens.numAgents} agents · ${sens.scenarios.length} WTP scenarios` +
+    console.log(`Price sensitivity $${minPrice}–$${maxPrice} · ${sens.prices.length} prices · ${runs} runs × ${sens.numAgents} agents · ${sens.scenarios.length} ${rival ? 'rival reactions' : 'WTP scenarios'}` +
       (unitCost !== undefined ? ` · cost ${money(unitCost)}` : ''));
     console.log('');
     if (sens.scenarios.length <= 6) {
@@ -43,13 +44,14 @@ module.exports = function printers(ctx) {
         (sc.plateau.min !== null && sc.plateau.min !== sc.plateau.max ? ` · near-optimal $${sc.plateau.min}–$${sc.plateau.max}` : ''));
     }
     console.log('');
-    console.log('Price that holds up if your WTP assumption is wrong:');
+    console.log(rival ? 'Price that holds up whichever way the rival reacts:' : 'Price that holds up if your WTP assumption is wrong:');
     console.log(`  Best worst case: $${worstPrice} (${what} is at least ${money(sens.robust.maximin.worst)} in every scenario)`);
     console.log(`  Least regret:    $${regretPrice} (never more than ${money(sens.robust.minRegret.maxRegret)} below the best price of any scenario)`);
     const spread = sens.optimaRange;
     console.log(spread.min === spread.max
-      ? `The best price is $${spread.min} in every scenario: your WTP range does not change the answer.`
-      : `The best price moves from $${spread.min} to $${spread.max} depending on the WTP range: the assumption matters, so check it against real customers.`);
+      ? `The best price is $${spread.min} in every scenario: ${rival ? 'how the rival reacts' : 'your WTP range'} does not change the answer.`
+      : rival ? `The best price moves from $${spread.min} to $${spread.max} depending on how the rival reacts: watch what it did the last time someone moved.`
+        : `The best price moves from $${spread.min} to $${spread.max} depending on the WTP range: the assumption matters, so check it against real customers.`);
     notes.forEach(n => console.log(n));
   }
 

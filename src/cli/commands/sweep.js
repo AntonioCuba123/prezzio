@@ -3,7 +3,7 @@ const { sweepPrices, sensitivitySweep } = require('../../simulation');
 const { fail, money, int, num, band } = require('../util');
 
 module.exports = function sweep(ctx, printers) {
-  const { features, wtpRange, unitCost, fixedCost, churn, horizon, marketOpts, hasSwitching, numAgents, marketSize, hasNet, wtpSamples, wtpInfo, wtpSmoothing, printWtpInfo, seed, format, machine, csvCell, wtpDistribution, persona, switchingNote, wtpLabel, positional, opts, segments } = ctx;
+  const { features, wtpRange, unitCost, fixedCost, churn, horizon, marketOpts, hasSwitching, numAgents, marketSize, hasNet, wtpSamples, wtpInfo, wtpSmoothing, printWtpInfo, seed, format, machine, csvCell, wtpDistribution, persona, switchingNote, wtpLabel, positional, opts, segments, rivalGrid, reaction } = ctx;
   const { printSensitivity } = printers;
   if (positional.length !== 3) fail('sweep needs <min> and <max>');
   const minPrice = num(positional[1], '<min>');
@@ -15,7 +15,23 @@ module.exports = function sweep(ctx, printers) {
   // ---- "seasons" in --config: the best price in each season and for the whole year ----
   if (ctx.seasons !== undefined) {
     if (opts['wtp-grid'] !== undefined) fail('seasons cannot be combined with --wtp-grid yet: run the grid once per season');
+    if (rivalGrid) fail('seasons take one --rival-reaction rule, not several: run the rules one at a time');
     require('../seasons')(ctx, { minPrice, maxPrice, step, runs });
+    return;
+  }
+
+  // ---- --rival-reaction "a;b;c": the same sweep under several rival reactions ------
+  if (rivalGrid) {
+    if (opts['wtp-grid'] !== undefined) fail('--wtp-grid and several --rival-reaction rules cannot go together: vary one assumption at a time');
+    const { rivalReaction: _r, ...base } = marketOpts;
+    let sens;
+    try {
+      const scenarios = rivalGrid.map(rule => ({ name: rule, rivalReaction: rule }));
+      sens = sensitivitySweep({ ...base, minPrice, maxPrice, step, runs, numAgents, seed, unitCost, fixedCost, marketSize, persona, featuresOffered: features, wtpSamples, wtpSmoothing, wtpDistribution, segments, scenarios, ...(churn !== undefined && { metric: 'lifetime' }) });
+    } catch (e) {
+      fail(e.message);
+    }
+    printSensitivity(sens, { minPrice, maxPrice, runs, kind: 'rival' });
     return;
   }
 
@@ -58,6 +74,9 @@ module.exports = function sweep(ctx, printers) {
   if ([bestRev, bestProfit].some(p => p !== undefined && (p === firstPrice || p === lastPrice))) {
     endNotes.push('⚠ The optimum is at an end of the evaluated range: widen it to confirm there is no better price outside.');
   }
+  if (reaction && !reaction.cutsOnly && reaction.k > 0 && [bestRev, bestProfit, res.best.lifetime?.price].includes(lastPrice)) {
+    endNotes.push(`⚠ With a rival that follows your increases ("${reaction.rule}") the best price runs to the top of the range: the gap between you never changes, so raising looks free. Real rivals rarely follow every increase; compare with --rival-reaction "cuts;${reaction.rule}".`);
+  }
   const noProfit = hasCost && !(res.best.profit.expectedProfit > 0);
 
   if (machine) printWtpInfo();
@@ -73,7 +92,7 @@ module.exports = function sweep(ctx, printers) {
       marketSize !== undefined ? ['expected_buyers'] : [],
       hasNet ? ['expected_net_profit', 'prob_break_even'] : [],
       res.best.lifetime ? ['ltv', 'lifetime_profit_per_customer'] : [],
-      ['best_revenue'], hasCost ? ['best_profit'] : []);
+      reaction ? ['rival_price'] : [], ['best_revenue'], hasCost ? ['best_profit'] : []);
     console.log(cols.join(','));
     for (const p of res.points) {
       const g = p.range;
@@ -83,7 +102,7 @@ module.exports = function sweep(ctx, printers) {
         marketSize !== undefined ? [p.expectedBuyers] : [],
         hasNet ? [p.expectedNetProfit, p.probBreakEven] : [],
         res.best.lifetime ? [p.lifetime.ltv, p.lifetime.profitPerCustomer] : [],
-        [p.price === bestRev], hasCost ? [p.price === bestProfit] : []);
+        reaction ? [p.rivalPrice] : [], [p.price === bestRev], hasCost ? [p.price === bestProfit] : []);
       console.log(row.map(csvCell).join(','));
     }
     endNotes.forEach(n => console.error(n));
@@ -98,14 +117,14 @@ module.exports = function sweep(ctx, printers) {
   if (hasSwitching) console.log(switchingNote());
   printWtpInfo();
   console.log('');
-  console.log(`${'Price'.padStart(8)} ${'PMF'.padStart(7)} ${'Revenue'.padStart(9)}` + (hasCost ? ` ${'Profit'.padStart(9)}` : '') + (fixedCost !== undefined ? ` ${'BE units'.padStart(9)}` : '') + (hasNet ? ` ${'Net profit'.padStart(12)} ${'P(BE)'.padStart(6)}` : '') + `  Bar: ${hasCost ? 'profit' : 'revenue'}`);
+  console.log(`${'Price'.padStart(8)} ${'PMF'.padStart(7)} ${'Revenue'.padStart(9)}` + (hasCost ? ` ${'Profit'.padStart(9)}` : '') + (fixedCost !== undefined ? ` ${'BE units'.padStart(9)}` : '') + (hasNet ? ` ${'Net profit'.padStart(12)} ${'P(BE)'.padStart(6)}` : '') + (reaction ? ` ${'Rival'.padStart(9)}` : '') + `  Bar: ${hasCost ? 'profit' : 'revenue'}`);
   for (const p of res.points) {
     const bar = '█'.repeat(maxVal > 0 ? Math.round(Math.max(p[metric], 0) / maxVal * BAR) : 0);
     const marks = [p.price === bestRev ? 'max revenue' : '', hasCost && p.price === bestProfit ? 'max profit' : ''].filter(Boolean).join(', ');
     console.log(`${('$' + p.price).padStart(8)} ${(p.pmfScore.toFixed(1) + '%').padStart(7)} ${money(p.expectedRevenue).padStart(9)}` +
       (hasCost ? ` ${money(p.expectedProfit).padStart(9)}` : '') +
     (fixedCost !== undefined ? ` ${(p.breakEvenUnits === null ? 'never' : int(p.breakEvenUnits)).padStart(9)}` : '') +
-    (hasNet ? ` ${money(p.expectedNetProfit).padStart(12)} ${(Math.round(p.probBreakEven * 100) + '%').padStart(6)}` : '') + `  ${bar.padEnd(BAR)}${marks ? ' ◀ ' + marks : ''}`);
+    (hasNet ? ` ${money(p.expectedNetProfit).padStart(12)} ${(Math.round(p.probBreakEven * 100) + '%').padStart(6)}` : '') + (reaction ? ` ${money(p.rivalPrice).padStart(9)}` : '') + `  ${bar.padEnd(BAR)}${marks ? ' ◀ ' + marks : ''}`);
   }
   console.log('');
   console.log(`Price that maximizes revenue:  $${bestRev}  (${money(res.best.revenue.expectedRevenue)} per potential customer)`);

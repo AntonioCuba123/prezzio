@@ -94,7 +94,42 @@ Those who use an alternative face an effective price of $69, so only 22.6% of th
 - The WTP draws are the same with or without these options, and the same people are on an alternative at every cost for a given seed, so comparing costs is clean.
 - A scenario in `sensitivitySweep` can override them, which answers "what if switching is easier than I think?".
 - In code: `runAbsSimulation({ price, switchingCost, incumbentShare, incumbentPrice, ... })`.
-- It is a **cost to move**, not competitors that react: it does not model rival prices changing, features of the alternative, or customers who compare several options. If you can measure how many customers leave an alternative at a given price, `prezzio check` tells you whether the model agrees.
+- On its own it is a **cost to move**: the alternative's price stays put whatever you charge. To let it react, see the next section. It does not model features of the alternative or customers who compare several options. If you can measure how many customers leave an alternative at a given price, `prezzio check` tells you whether the model agrees.
+
+### A rival that reacts (`--rival-reaction`, `--current-price`)
+
+The alternative's price (`--incumbent-price`) can move with yours, by a rule you declare. You move first and the rival answers once; the sweep then asks "which price is best if they answer like this?". The answer depends on the rule more than on anything else, so the main output is the price that holds up across several rules.
+
+- `--current-price N`: your price today, from which the rival measures your change. Giving it turns the reaction on with the default rule, `cuts`.
+- `--rival-reaction RULE`: `ignore` (the rival keeps its price), `cuts` or `cuts:K` (it follows K times your cuts and ignores your increases; K is 1 by default), `follow:K` (it follows K times any change, up or down), `match` (`follow:1`). Several rules separated by `;` run the robustness grid in `prezzio sweep`.
+- `--rival-floor N`: the rival never goes below this price (its cost). Default 0.
+- All three need `--incumbent-price`, the rival's price today. In `--config`: `rivalReaction`, `currentPrice`, `rivalFloor`.
+
+`examples/software-rival.json` is a made-up SaaS that charges $29 against a rival at $19 used by 70% of prospects, with churn, so the grid compares lifetime profit per potential customer:
+
+```bash
+prezzio --config examples/software-rival.json
+```
+
+```
+Best lifetime profit price in each scenario (per potential customer):
+  ignore      $34  ($193.57) · near-optimal $34–$39
+  cuts        $34  ($193.57) · near-optimal $34–$39
+  follow:0.5  $49  ($224.63) · near-optimal $44–$49
+  match       $59  ($341.24)
+
+Price that holds up whichever way the rival reacts:
+  Best worst case: $34 (lifetime profit is at least $193.57 in every scenario)
+  Least regret:    $49 (never more than $46.44 below the best price of any scenario)
+```
+
+How to read it:
+
+- With `cuts` the best price is the same as with `ignore`, but cutting costs more: at $24 the rival drops to $14 and lifetime profit is $133.52 instead of $144.01.
+- With `follow` or `match` raising looks free, because the gap between you and the rival never changes, and the best price runs to the top of the range. Real rivals rarely follow every increase; treat `match` as a ceiling, not a forecast. A single `follow` or `match` sweep warns when this happens.
+- With one rule (`--rival-reaction cuts`), the sweep prints the rival's price at each of yours in a `Rival` column (`rivalPrice` in JSON, `rival_price` in CSV).
+- Only the customers who use the rival see its price move; the rest decide on your price alone. The rival answers at once (no delay in months), and your customers do not go back to it when it cuts. There are no rounds to an equilibrium: that would need the rival's own demand and costs.
+- In code: `runAbsSimulation({ price, incumbentPrice, currentPrice, rivalReaction: 'cuts', ... })`; the grid is `sensitivitySweep` with one scenario per rule and `metric: 'lifetime'` when there is churn.
 
 ## Seasons (`"seasons"` in `--config`)
 
