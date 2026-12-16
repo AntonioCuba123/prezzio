@@ -33,11 +33,11 @@ const LEARN = [
   x(/^Learning the WTP scale from (\d+) observations?: (.*)$/, 'Aprendiendo la escala de WTP con $1 observaciones: $2'),
   x(/^Prior:\s+WTP (.*) \(95% range (.*); --prior-sd (.*)\)$/, 'A priori:    WTP $1 (rango al 95% de $2; --prior-sd $3)'),
   x(/^Posterior: WTP (.*) \(95% credible interval (.*)\)$/, 'A posteriori: WTP $1 (intervalo creíble al 95% de $2)'),
-  x(/^\s+your WTP range (.*) becomes about (.*) \(95%: (.*)\)$/, '  tu rango de WTP $1 pasa a ser cerca de $2 (95%: $3)'),
+  x(/^\s+your WTP range (.*) becomes about (.*) \(95%: (.*)\)$/, (m, a, b, c) => `  tu rango de WTP ${a} pasa a ser cerca de ${b} (95%: ${c.replace(' to ', ' a ')})`),
   x(/^Fit \(what the model, after learning, says about each real result\):$/, 'Ajuste (lo que dice el modelo, ya aprendido, de cada resultado real):'),
   [/^(\s+\$[\d.]+): observed (.*) · model (.*)  (✘ does not fit|✔ consistent)$/, (m, p, o, md, v) => `${p}: observado ${o} · modelo ${md}  ${v.startsWith('✘') ? '✘ no encaja' : '✔ coherente'}`],
-  x(/^Prediction \((.*) per potential customer, 95% credible interval\):$/, 'Predicción ($1 por cliente potencial, intervalo creíble al 95%):'),
-  x(/^Best tested price by expected (.*): (.*) \(it is the best one in (\d+)% of the posterior\)\. Only the tested prices are known\.$/, 'Mejor precio probado por $1 esperado: $2 (es el mejor en el $3% de la distribución a posteriori). Solo se conocen los precios probados.'),
+  x(/^Prediction \((.*) per potential customer, 95% credible interval\):$/, (m, k) => `Predicción (${{ profit: 'ganancia', revenue: 'ingreso' }[k] || k} por cliente potencial, intervalo creíble al 95%):`),
+  x(/^Best tested price by expected (.*): (.*) \(it is the best one in (\d+)% of the posterior\)\. Only the tested prices are known\.$/, (m, k, p, n) => `Mejor precio probado por ${{ profit: 'ganancia', revenue: 'ingreso' }[k] || k} esperado: ${p} (es el mejor en el ${n}% de la distribución a posteriori). Solo se conocen los precios probados.`),
   x(/^Add a price range to predict other prices: prezzio learn MIN MAX --observed "\.\.\."$/, 'Añade un rango de precios para predecir otros precios: prezzio learn MÍN MÁX --observed "..."'),
   x(/^This learns one number \(how far WTP is from your assumption\) and keeps the rest of your market as written\.$/, 'Esto aprende un solo número (qué tan lejos está el WTP de tu supuesto) y deja el resto de tu mercado como lo escribiste.')
 ];
@@ -76,7 +76,7 @@ const ERRORS = [
 // prezzio-credit: la curva de tasas
 const CREDIT = [
   [/^\s+rate\s+take-up\s+avg PD\s+interest.*$/, l => fit(l, [['rate', 'tasa'], ['take-up', 'acepta.'], ['avg PD', 'PD med'], ['interest', 'interés'], ['funding', 'fondeo'], ['loss', 'pérdida'], ['opex', 'opex'], ['profit/applicant', 'ganancia/solic.']])],
-  x(/^Best rate by profit: (.*) -> (.*) per applicant, take-up (.*), avg PD of booked loans (.*)$/, 'Mejor tasa por ganancia: $1 -> $2 por solicitante, aceptación $3, PD promedio de los préstamos otorgados $4'),
+  x(/^Best rate by profit: (.*) -> (.*) per applicant, take-up (.*), avg PD of booked loans (.*?)(?:, (.*) loans per borrower)?$/, (m, r, g, a, p, l) => `Mejor tasa por ganancia: ${r} -> ${g} por solicitante, aceptación ${a}, PD promedio de los préstamos otorgados ${p}${l ? `, ${l} préstamos por prestatario` : ''}`),
   x(/^Assumptions, not measurements: tolerance to the rate, risk and the PD-vs-rate slope are inputs\. Calibrate with your real portfolio\.$/, 'Supuestos, no mediciones: la tolerancia a la tasa, el riesgo y la pendiente de PD frente a la tasa son entradas. Calibra con tu cartera real.')
 ];
 
