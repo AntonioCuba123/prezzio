@@ -9,7 +9,7 @@ COMANDOS
   prezzio impact <precio> --features "A,B"          Qué funcionalidad te suma (o te quita) más compradores
   prezzio learn [mín máx] --observed "49:31/200"    Corrige cuánto pagan tus clientes con tus ventas reales
   prezzio experiment <mín> <máx>                    Cuántas visitas necesitas para encontrar el mejor precio probando
-  prezzio practice [n]                              Aprende haciendo: 8 lecciones guiadas (en inglés) con comandos reales
+  prezzio practice [n]                              Aprende haciendo: 8 lecciones guiadas con comandos reales
   prezzio help [comando]                            Muestra esta ayuda, o solo lo que usa un comando
 
 EJEMPLOS

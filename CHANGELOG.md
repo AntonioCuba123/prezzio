@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Results, errors and lessons in Spanish**: with `--lang es` (or `PREZZIO_LANG=es`, or a computer in Spanish) the tables and notes of `prezzio` and `prezzio-credit` sweeps, `impact`, `check`, `learn`, the lifetime lines, the "Tip", the usage errors and the 8 lessons of `prezzio practice` come in Spanish. The commands inside the lessons run with `--lang es` too. `--format json` and `--format csv` are never translated, and the English output is byte for byte the same as before. Money keeps the ` sign and the decimal point. Still in English: `experiment`, `survey`, `seasons`, `prezzio-credit stress|losses|calibrate`, the MCP server and the warnings of the engine. Code in `src/cli/i18n.js`, `es-results.js`, `es-more.js`, `lessons-es.js`; test in `test/castellano.test.js`.
+
 ## 2.13.0
 
 ### Added

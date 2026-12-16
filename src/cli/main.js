@@ -6,6 +6,7 @@ const { suggestion, looksLikeNumber } = require('./errors');
 const { showHelp, showConciseHelp } = require('./help');
 const buildPrinters = require('./print');
 const verifyTip = require('./tips');
+const i18n = require('./i18n');
 
 const COMMANDS = {
   survey: require('./commands/survey'),
@@ -18,6 +19,7 @@ const COMMANDS = {
 };
 
 function run() {
+  i18n.install();
   const { positional, opts, segments, seasons } = parseCommandLine();
   const first = positional[0];
   if (first === 'help') showHelp(positional[1]);
@@ -29,6 +31,7 @@ function run() {
   }
   if (seasons !== undefined && first !== 'sweep') fail('"seasons" in the config works with prezzio sweep <min> <max> (or a "sweep" key in the config)');
   const ctx = { ...buildContext({ positional, opts, segments }), seasons };
+  if (ctx.format === 'json' || ctx.format === 'csv') i18n.setStdout(false);
   const printers = buildPrinters(ctx);
   try {
     const name = ctx.positional[0];
