@@ -41,7 +41,7 @@ Las representaciones fuera de línea también pueden sujetas a este Código de C
 
 ## Hacer cumplir / Enforcing
 
-Los casos de conducta abusiva, acosadora o inapropiada pueden ser reportados al equipo del proyecto en [email@example.com]. Todos los quejas serán revisadas y se tomarán las medidas correctivas que consideren necesarias.
+Los casos de conducta abusiva, acosadora o inapropiada pueden ser reportados al equipo del proyecto en prezzio.peru@gmail.com. Todos los quejas serán revisadas y se tomarán las medidas correctivas que consideren necesarias.
 
 Los mantenedores del proyecto tienen el derecho y la responsabilidad de remover, editar, o rechazar comentarios, commits, código, wiki edits, issues, y otros contribuciones que no alineen con este Código de Conducta.
 
@@ -51,4 +51,4 @@ Este Código de Conducta se basa en el [Contributor Convenant](https://www.contr
 
 ## Questions / Preguntas
 
-Para preguntas sobre este Código de Conducta, contactar al equipo del proyecto en [email@example.com].
+Para preguntas sobre este Código de Conducta, contactar al equipo del proyecto en prezzio.peru@gmail.com.
