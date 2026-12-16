@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.14.0
 
 ### Changed
 - **The guides in `docs/` are in Spanish.** All of them, including `docs/reference.md` (it now holds the Spanish `prezzio --help`, and the check in `test/test.js` compares against `--lang es`). The numbers, commands and example outputs are the real ones, generated with `--lang es`; the tests that pin them (`calibrate`, `losses`, `rival`, `seasons`, `credit-b2b`, `credit-hybrid`, `credit-stress-example`) were updated. The `_comment` of the files in `examples/` is in Spanish too.
