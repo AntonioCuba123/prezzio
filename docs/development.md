@@ -7,7 +7,6 @@ node examples/price-validation.js   # validación de un precio
 node examples/features-test.js      # comparación de funcionalidades
 node examples/quick-validation.js   # varios precios con quickValidate
 node examples/retention-model.js    # satisfacción y retención
-node test-heterogeneous.js          # tipos de usuario heterogéneos (script aparte)
 ```
 
 # Pruebas
