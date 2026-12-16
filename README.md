@@ -1,210 +1,212 @@
-# prezzio: Rehearse a price or a loan rate before you launch
+# prezzio: ensaya un precio o la tasa de un préstamo antes de lanzarlo
 
 [![CI](https://github.com/AntonioCuba123/prezzio/actions/workflows/ci.yml/badge.svg)](https://github.com/AntonioCuba123/prezzio/actions/workflows/ci.yml)
 
 <table>
 <tr>
 <td width="50%" valign="top" align="center">
-<b>A price</b><br>
-<img src="docs/story-2-agents.gif" alt="999 synthetic customers turn green, amber or red as the price moves; the buyers send coins to the register" width="100%"><br>
-<sub>Which price earns the most?<br><code>node src/cli.js sweep 20 100 --cost 20</code></sub>
+<b>Un precio</b><br>
+<img src="docs/story-2-agents.gif" alt="999 clientes sintéticos se ponen verdes, ámbar o rojos al mover el precio; los compradores mandan monedas a la caja" width="100%"><br>
+<sub>¿Qué precio gana más?<br><code>node src/cli.js sweep 20 100 --cost 20</code></sub>
 </td>
 <td width="50%" valign="top" align="center">
-<b>The interest rate of a loan</b><br>
-<img src="docs/credit.gif" alt="Bars of profit by rate: take-up falls and the risk of booked loans rises as the rate goes up" width="100%"><br>
-<sub>Which annual rate earns the most?<br><code>node src/credit-cli.js 15 70 --step 1</code></sub>
+<b>La tasa de interés de un préstamo</b><br>
+<img src="docs/credit.gif" alt="Barras de ganancia por tasa: la aceptación cae y el riesgo de los préstamos otorgados sube al subir la tasa" width="100%"><br>
+<sub>¿Qué tasa anual gana más?<br><code>node src/credit-cli.js 15 70 --step 1</code></sub>
 </td>
 </tr>
 </table>
 
-A price, or the interest rate of a loan, is cheap to change in theory and expensive to get wrong in practice. Surveys take weeks and real tests need customers (or a portfolio) you may not have yet. **prezzio** lets you rehearse first: it creates synthetic customers or applicants, sweeps the variable you control, and shows how much the answer moves if your assumptions are wrong.
+Un precio, o la tasa de interés de un préstamo, es barato de cambiar en teoría y caro de equivocar en la práctica. Las encuestas tardan semanas y las pruebas reales necesitan clientes (o una cartera) que quizá todavía no tienes. **prezzio** te deja ensayar primero: crea clientes o solicitantes sintéticos, recorre la variable que controlas y muestra cuánto se mueve la respuesta si tus supuestos están equivocados.
 
-| | Price | Loan rate |
+| | Precio | Tasa de un préstamo |
 |---|---|---|
-| The question | Which price earns the most? | Which annual rate earns the most? |
-| What goes wrong | Too low and everyone buys while you leave money on the table. Too high and nobody buys, and you find out *after* you built the product | Too low and you lend at a loss once funding costs and defaults are counted. Too high and the **good borrowers leave first** (adverse selection): you find out months later, in the portfolio |
-| Who is simulated | Customers with a **willingness to pay**, features they need and a tolerance | Applicants with the **highest rate they would accept** and a **default probability** |
-| Command | `prezzio` | `prezzio-credit` |
-| What you get | The prices that maximize **revenue** and **profit**, how sure the answer is, which price survives a wrong assumption | Take-up, the risk of the loans actually booked and the **profit** per rate; which rate holds up under stress; how wide the profit is if defaults move together; a fit to your portfolio |
-| Start here | [Price](#price-the-first-run) | [Loan rate](#loan-rate-the-first-run) |
+| La pregunta | ¿Qué precio gana más? | ¿Qué tasa anual gana más? |
+| Qué sale mal | Muy bajo y todos compran mientras dejas dinero sobre la mesa. Muy alto y nadie compra, y lo descubres *después* de construir el producto | Muy baja y prestas a pérdida una vez contados el costo de fondeo y los impagos. Muy alta y **los buenos pagadores se van primero** (selección adversa): lo descubres meses después, en la cartera |
+| Quién se simula | Clientes con una **disposición a pagar**, las funcionalidades que necesitan y una tolerancia | Solicitantes con la **tasa más alta que aceptarían** y una **probabilidad de impago** |
+| Comando | `prezzio` | `prezzio-credit` |
+| Qué obtienes | Los precios que maximizan el **ingreso** y la **ganancia**, qué tan segura es la respuesta, qué precio aguanta un supuesto equivocado | Aceptación, el riesgo de los préstamos realmente otorgados y la **ganancia** por tasa; qué tasa aguanta un estrés; qué tan ancha es la ganancia si los impagos se mueven juntos; un ajuste a tu cartera |
+| Empieza aquí | [Precio](#precio-la-primera-corrida) | [Tasa de un préstamo](#tasa-de-un-préstamo-la-primera-corrida) |
 
-In both, it shows what to verify with real data. Command line and library, no dependencies, just Node.js.
+En los dos casos te dice qué verificar con datos reales. Línea de comandos y biblioteca, sin dependencias, solo Node.js.
 
-It is for a **new idea**, for a **running business** that wants to raise, lower or launch something, and for **small businesses** (a cafe, a workshop, a professional service).
+Sirve para una **idea nueva**, para un **negocio en marcha** que quiere subir, bajar o lanzar algo, y para **pequeños negocios** (un café, un taller, un servicio profesional).
 
-> **This is a tool for exploring scenarios, not a market study or a credit model.** Customers and applicants are synthetic. Willingness to pay is **your assumption** (or your survey), not measured behavior: $30–$80 by default; set it with `--wtp`. For loans, the rate applicants tolerate, their default probability and the loss on default are also **assumptions**: the defaults are illustrative and must be replaced with your portfolio. Treat every result as a hypothesis to check with real data.
+> **Es una herramienta para explorar escenarios, no un estudio de mercado ni un modelo de crédito.** Los clientes y los solicitantes son sintéticos. La disposición a pagar (WTP) es **tu supuesto** (o tu encuesta), no un comportamiento medido: por defecto va de $30 a $80; defínela con `--wtp`. En los préstamos, la tasa que toleran los solicitantes, su probabilidad de impago y la pérdida en caso de impago también son **supuestos**: los valores por defecto son ilustrativos y hay que reemplazarlos por los de tu cartera. Toma cada resultado como una hipótesis que verificar con datos reales.
 
-## Contents
+## Contenido
 
-[Try it](#try-it) · [Install](#install-and-requirements) · [See it in action](#see-it-in-action) · [Price in five steps](#how-to-use-it-for-a-price-in-five-steps) · [Your ideal customer](#define-who-you-sell-to-your-ideal-customer-icp) · [Loan rate step by step](#how-to-use-it-for-a-loan-rate) · [From code](#use-it-from-code) · [AI agents](#use-it-with-ai-agents) · [Which command](#which-command-do-i-use) · [Limits](#what-it-does-not-do) · [Project layout](#project-layout) · [Tests](#tests) · [Documentation](#documentation)
+[Pruébalo](#pruébalo) · [Instalación](#instalación-y-requisitos) · [Míralo en acción](#míralo-en-acción) · [Precio en cinco pasos](#cómo-usarlo-para-un-precio-en-cinco-pasos) · [Tu cliente ideal](#define-a-quién-le-vendes-tu-cliente-ideal-icp) · [Tasa de un préstamo paso a paso](#cómo-usarlo-para-la-tasa-de-un-préstamo) · [Desde código](#úsalo-desde-código) · [Agentes de IA](#úsalo-con-agentes-de-ia) · [Qué comando uso](#qué-comando-uso) · [Límites](#lo-que-no-hace) · [Estructura](#estructura-del-proyecto) · [Pruebas](#pruebas) · [Documentación](#documentación)
 
-## Try it
+## Pruébalo
 
-Install it from npm (Node.js 18 or newer), or run it without installing. Pick the question you have; each takes seconds.
+Instálalo desde npm (Node.js 18 o más nuevo) o ejecútalo sin instalar. Elige la pregunta que tienes; cada una tarda segundos.
 
 ```bash
 npm i -g prezzio
-# or, without installing:
+# o, sin instalar:
 npx prezzio 49 --seed 8
 ```
 
-### Price: the first run
+**En castellano.** La ayuda, los resultados, los errores y las lecciones salen en castellano con `--lang es` o con `PREZZIO_LANG=es` (también si el idioma de tu computadora es el español). Con `--lang en` salen en inglés. Los formatos `--format json` y `--format csv` nunca se traducen. Los ejemplos de esta sección usan `--lang es`.
+
+### Precio: la primera corrida
 
 ```bash
-node src/cli.js 49 --seed 8
+node src/cli.js 49 --seed 8 --lang es
 ```
 
 ```
-Price: $49
-PMF Score: 63.33%
-Buy: 19 of 30 agents (maybe: 10, no-buy: 1)
-Quality Score: 77.83%
-Expected revenue per potential customer: $31.03
-(Seed 8: the result is reproducible)
+Precio: $49
+Puntaje PMF (quién compra): 63.33%
+Compran: 19 de 30 clientes simulados (quizá: 10, no compran: 1)
+Puntaje de calidad: 77.83%
+Ingreso esperado por cliente potencial: $31.03
+(Semilla 8: el resultado se puede reproducir)
 ```
 
-The **PMF Score** is the share of agents who buy. Multiply by the price and you get revenue; add `--cost 20` and you get profit. The same seed always gives the same result. (With `npm link` you can type `prezzio 49` directly.)
+El **Puntaje PMF** es la parte de los clientes simulados que compra. Multiplícalo por el precio y obtienes el ingreso; añade `--cost 20` y obtienes la ganancia. La misma semilla da siempre el mismo resultado. (Con `npm link` puedes escribir `prezzio 49` directamente.)
 
-### Loan rate: the first run
+### Tasa de un préstamo: la primera corrida
 
 ```bash
-node src/credit-cli.js 15 60 --step 5 --seed 1 --cap 45
+node src/credit-cli.js 15 60 --step 5 --seed 1 --cap 45 --lang es
 ```
 
 ```
-  rate  take-up  avg PD   interest   funding      loss      opex    profit/applicant
- 15.0%  100.0%    6.4%     779.99 -  418.26 -  203.50 -   80.00       78.23  <- max volume
+  tasa  acepta.  PD med    interés    fondeo   pérdida      opex     ganancia/solic.
+ 15.0%  100.0%    6.4%     779.99 -  418.26 -  203.50 -   80.00       78.23  <- máx. volumen
  ...
- 35.0%   62.4%   10.8%    1159.26 -  267.46 -  223.97 -   49.94      617.89  <- max profit
+ 35.0%   62.4%   10.8%    1159.26 -  267.46 -  223.97 -   49.94      617.89  <- máx. ganancia
  ...
-Best rate by profit: 35.0% -> 617.89 per applicant, take-up 62.4%, avg PD of booked loans 10.8%
+Mejor tasa por ganancia: 35.0% -> 617.89 por solicitante, aceptación 62.4%, PD promedio de los préstamos otorgados 10.8%
 ```
 
-As the rate goes up, take-up falls **and** the average default probability of the loans actually booked rises (6.4% at 15%, 14.2% at 45%): that is adverse selection. These numbers come from illustrative defaults, not from a real portfolio. → [Credit](docs/credit.md)
+Al subir la tasa, la aceptación cae **y** sube la probabilidad media de impago de los préstamos realmente otorgados (6.4% a 15%, 14.2% a 45%): es la selección adversa. Estos números salen de valores por defecto ilustrativos, no de una cartera real. → [Crédito](docs/credit.md)
 
-### Learn it by doing (price and loan rates)
+### Aprende haciendo (precio y tasas de préstamo)
 
 ```bash
-node src/cli.js practice      # the list of lessons
-node src/cli.js practice 1    # start here
+node src/cli.js practice --lang es      # la lista de lecciones
+node src/cli.js practice 1 --lang es    # empieza aquí
 ```
 
-Eight short lessons: one price, a price curve, a wrong assumption, how sure a number is, features, subscriptions, loan rates and checking against reality. Each one runs a real command with a fixed seed (your output matches the text), explains how to read it, suggests variations to try and names the mistake it prevents. Nothing to install and no files needed.
+Ocho lecciones cortas: un precio, una curva de precios, un supuesto equivocado, qué tan seguro es un número, funcionalidades, suscripciones, tasas de préstamo y compararlo con la realidad. Cada una ejecuta un comando real con una semilla fija (tu salida coincide con el texto), explica cómo leerlo, sugiere variaciones para probar y nombra el error que evita. No hay nada que instalar ni archivos que preparar.
 
-## Install and requirements
+## Instalación y requisitos
 
-- **Node.js 18 or newer.** No dependencies to install: the package has none.
-- **Install from npm.** `npm i -g prezzio` installs `prezzio` (price), `prezzio-credit` (loan rate) and `prezzio-mcp` (agent server). To run it without installing, use `npx prezzio 49 --seed 8`.
-- **For development, clone the repository.** You can run the scripts directly: `node src/cli.js` (price), `node src/credit-cli.js` (loan rate) and `node src/mcp.js` (agents). `npm link` inside the clone installs the same commands as a global install.
-- **PowerShell.** Through the `npm link` commands, an unquoted list such as `--wtp 100,300` reaches the program separated by a space. Ranges (`--wtp`, `--rmax`) and the lists `--observed`, `--strategies` and `--scenarios` accept a comma or a space. For `--features`, `--must-have`, `--feature-weights`, `--scenario` and `--wtp-grid`, whose items may contain spaces or a `;`, put the value in quotes: `prezzio 5 --features "a,b,c"`.
-- **Runs locally.** The engine makes no network calls and your assumptions never leave your machine. A run with 5 scenarios, 26 rates and 20 replicas each takes a few seconds on a laptop.
+- **Node.js 18 o más nuevo.** No hay dependencias que instalar: el paquete no tiene ninguna.
+- **Instala desde npm.** `npm i -g prezzio` instala `prezzio` (precio), `prezzio-credit` (tasa de un préstamo) y `prezzio-mcp` (servidor para agentes). Para ejecutarlo sin instalar, usa `npx prezzio 49 --seed 8`.
+- **Para desarrollar, clona el repositorio.** Puedes ejecutar los scripts directamente: `node src/cli.js` (precio), `node src/credit-cli.js` (tasa de un préstamo) y `node src/mcp.js` (agentes). `npm link` dentro del clon instala los mismos comandos que una instalación global.
+- **PowerShell.** Con los comandos de `npm link`, una lista sin comillas como `--wtp 100,300` llega al programa separada por un espacio. Los rangos (`--wtp`, `--rmax`) y las listas `--observed`, `--strategies` y `--scenarios` aceptan una coma o un espacio. Para `--features`, `--must-have`, `--feature-weights`, `--scenario` y `--wtp-grid`, cuyos elementos pueden contener espacios o un `;`, pon el valor entre comillas: `prezzio 5 --features "a,b,c"`.
+- **Corre en tu máquina.** El motor no hace llamadas de red y tus supuestos nunca salen de tu computadora. Una corrida con 5 escenarios, 26 tasas y 20 réplicas cada una tarda unos segundos en una laptop.
 
-![Terminal: installing prezzio from npm and running a price check](docs/install.gif)
+![Terminal: instalar prezzio desde npm y correr una verificación de precio](docs/install.gif)
 
-## See it in action
+## Míralo en acción
 
-The animations are built from the real output of the engine and the CLI (`tools/gifs` generates them), not drawn by hand. The credit stress animation also renders the output of a live run; its generator is not in this repository.
+Las animaciones se construyen con la salida real del motor y de la línea de comandos (`tools/gifs` las genera), no están dibujadas a mano. La animación del estrés de crédito también muestra la salida de una corrida real; su generador no está en este repositorio.
 
-### The price
+### El precio
 
-**How it works.** Each synthetic customer decides on its own: it buys if the price is within its willingness to pay, hesitates ("maybe") when the price is slightly over or a feature is missing, and walks away beyond that. Guide: [Concepts](docs/concepts.md).
+**Cómo funciona.** Cada cliente sintético decide por su cuenta: compra si el precio está dentro de su disposición a pagar, duda ("quizá") cuando el precio se pasa un poco o falta una funcionalidad, y se va más allá de eso. Guía: [Conceptos](docs/concepts.md).
 
-![Each agent decides on its own whether to buy, hesitate or leave](docs/how-it-works.gif)
+![Cada agente decide por su cuenta si compra, duda o se va](docs/how-it-works.gif)
 
-**How to read the PMF Score.** A high PMF Score at a low price is not a good business: revenue and profit are what decide. Guide: [Concepts](docs/concepts.md).
+**Cómo leer el Puntaje PMF.** Un Puntaje PMF alto a un precio bajo no es un buen negocio: lo que decide es el ingreso y la ganancia. Guía: [Conceptos](docs/concepts.md).
 
-![Reading the PMF Score at different prices](docs/pmf.gif)
+![Leer el Puntaje PMF a distintos precios](docs/pmf.gif)
 
-**Price sweep.** Try every price in a range and keep the best one by revenue and by profit. Guide: [Pricing](docs/pricing.md).
+**Barrido de precios.** Prueba cada precio de un rango y quédate con el mejor por ingreso y por ganancia. Guía: [Precios](docs/pricing.md).
 
-![A price sweep marking the optimum](docs/sweep.gif)
+![Un barrido de precios que marca el óptimo](docs/sweep.gif)
 
-**Revenue, profit and the optimal price.** A higher unit cost pushes the profit-maximizing price up; the revenue-maximizing one does not move. Guide: [Pricing](docs/pricing.md).
+**Ingreso, ganancia y precio óptimo.** Un costo por unidad más alto empuja hacia arriba el precio que maximiza la ganancia; el que maximiza el ingreso no se mueve. Guía: [Precios](docs/pricing.md).
 
-![Unit cost moves the best price by profit](docs/profit.gif)
+![El costo por unidad mueve el mejor precio por ganancia](docs/profit.gif)
 
-**Fixed costs and break-even.** Will the launch pay for itself? `--fixed-cost` and `--market-size` add break-even units and net profit. Guide: [Pricing](docs/pricing.md).
+**Costos fijos y punto de equilibrio.** ¿El lanzamiento se paga solo? `--fixed-cost` y `--market-size` añaden las unidades de equilibrio y la ganancia neta. Guía: [Precios](docs/pricing.md).
 
-![Break-even units at each price](docs/fixed-cost.gif)
+![Unidades de equilibrio a cada precio](docs/fixed-cost.gif)
 
-**How sure is the answer.** More agents and more runs give a steadier answer; P10, P50 and P90 show the spread. Guide: [Pricing](docs/pricing.md).
+**Qué tan segura es la respuesta.** Más clientes simulados y más corridas dan una respuesta más estable; P10, P50 y P90 muestran la dispersión. Guía: [Precios](docs/pricing.md).
 
-![The spread of the PMF Score with few and many agents](docs/spread.gif)
+![La dispersión del Puntaje PMF con pocos y muchos clientes simulados](docs/spread.gif)
 
-**The input that matters most.** A different willingness-to-pay range gives a different best price. Describe your customers with `--wtp`. Guide: [Calibration](docs/calibration.md).
+**El dato que más importa.** Un rango de disposición a pagar distinto da un mejor precio distinto. Describe a tus clientes con `--wtp`. Guía: [Calibración](docs/calibration.md).
 
-![Three WTP ranges, three different best prices](docs/wtp-range.gif)
+![Tres rangos de WTP, tres mejores precios distintos](docs/wtp-range.gif)
 
-**Which price survives being wrong.** `--wtp-grid` runs the sweep under several WTP ranges and finds the price that holds up in all of them. Guide: [Calibration](docs/calibration.md).
+**Qué precio sobrevive a un error.** `--wtp-grid` corre el barrido con varios rangos de WTP y halla el precio que aguanta en todos. Guía: [Calibración](docs/calibration.md).
 
-![A sensitivity grid across WTP ranges](docs/sensitivity.gif)
+![Una cuadrícula de sensibilidad entre rangos de WTP](docs/sensitivity.gif)
 
-**Calibrate with your own data.** Survey answers become the market (`--wtp-file`), with a smoothing option for small samples. Guide: [Calibration](docs/calibration.md).
+**Calibra con tus propios datos.** Las respuestas de una encuesta se convierten en el mercado (`--wtp-file`), con una opción de suavizado para muestras pequeñas. Guía: [Calibración](docs/calibration.md).
 
-![Forty survey answers become the simulated market](docs/calibrate.gif)
+![Cuarenta respuestas de encuesta se convierten en el mercado simulado](docs/calibrate.gif)
 
-**Check against reality.** `prezzio check` tells you whether the simulation agrees with a real conversion. Guide: [Calibration](docs/calibration.md).
+**Compáralo con la realidad.** `prezzio check` te dice si la simulación coincide con una conversión real. Guía: [Calibración](docs/calibration.md).
 
-![Comparing the simulation with an observed conversion](docs/check.gif)
+![Comparar la simulación con una conversión observada](docs/check.gif)
 
-**Real results correct your assumption.** `prezzio learn` learns one correction to your WTP scale from observed results; x1 means your assumption was right. Guide: [Calibration](docs/calibration.md).
+**Los resultados reales corrigen tu supuesto.** `prezzio learn` aprende una corrección de tu escala de WTP a partir de resultados observados; x1 significa que tu supuesto era correcto. Guía: [Calibración](docs/calibration.md).
 
-![Learning the WTP scale from real results](docs/learn.gif)
+![Aprender la escala de WTP a partir de resultados reales](docs/learn.gif)
 
-**Import a pricing survey.** Gabor-Granger and Van Westendorp surveys: where people stop objecting. Guide: [Calibration](docs/calibration.md).
+**Importa una encuesta de precios.** Encuestas Gabor-Granger y Van Westendorp: dónde la gente deja de objetar. Guía: [Calibración](docs/calibration.md).
 
-![Importing a Van Westendorp survey](docs/survey.gif)
+![Importar una encuesta Van Westendorp](docs/survey.gif)
 
-**Which feature moves the most buyers.** `prezzio impact` ranks the features you could add (or lose) by the buyers they bring. Guide: [The market](docs/market.md).
+**Qué funcionalidad mueve más compradores.** `prezzio impact` ordena las funcionalidades que podrías añadir (o perder) según los compradores que traen. Guía: [El mercado](docs/market.md).
 
-![Ranking features by their impact on buyers](docs/impact.gif)
+![Ordenar funcionalidades por su impacto en los compradores](docs/impact.gif)
 
-**Competition as a switching cost.** Customers who already use an alternative need a reason to move. Guide: [The market](docs/market.md).
+**La competencia como costo de cambio.** Los clientes que ya usan una alternativa necesitan una razón para moverse. Guía: [El mercado](docs/market.md).
 
-![A switching cost and an incumbent share](docs/switching.gif)
+![Un costo de cambio y una cuota de la alternativa](docs/switching.gif)
 
-**A customer is worth more than one payment.** With churn, the simulator reports lifetime value and payback against your acquisition cost. Guide: [Subscriptions](docs/subscriptions.md).
+**Un cliente vale más que un pago.** Con abandono (churn), el simulador informa el valor de vida del cliente y la recuperación frente a tu costo de adquisición. Guía: [Suscripciones](docs/subscriptions.md).
 
-![Lifetime value, churn and payback](docs/ltv.gif)
+![Valor de vida, abandono y recuperación](docs/ltv.gif)
 
-**How many visitors does a price test need.** `prezzio experiment` shows who finds the best price by testing it, and how fast. Guide: [Pricing](docs/pricing.md).
+**Cuántos visitantes necesita una prueba de precio.** `prezzio experiment` muestra quién halla el mejor precio probándolo, y qué tan rápido. Guía: [Precios](docs/pricing.md).
 
-![Simulated price tests and the visitors they need](docs/experiment.gif)
+![Pruebas de precio simuladas y los visitantes que necesitan](docs/experiment.gif)
 
-### The rate of a loan
+### La tasa de un préstamo
 
-![Bars of profit by rate: take-up falls and the risk of booked loans rises as the rate goes up](docs/credit.gif)
+![Barras de ganancia por tasa: la aceptación cae y el riesgo de los préstamos otorgados sube al subir la tasa](docs/credit.gif)
 
-`prezzio-credit` sweeps the annual rate and shows take-up, the risk of the loans actually booked and the profit per applicant. The next animation is a live run of the stress test, with captions in Spanish: [which risk hurts the most](docs/credit-stress-example.md).
+`prezzio-credit` recorre la tasa anual y muestra la aceptación, el riesgo de los préstamos realmente otorgados y la ganancia por solicitante. La siguiente animación es una corrida real de la prueba de estrés, con subtítulos en castellano: [qué riesgo duele más](docs/credit-stress-example.md).
 
-![Live run of prezzio-credit stress: a command, four scenarios, the profit by rate and the rate that holds up](docs/credit-stress.gif)
+![Corrida real de prezzio-credit stress: un comando, cuatro escenarios, la ganancia por tasa y la tasa que aguanta](docs/credit-stress.gif)
 
-## How to use it for a price in five steps
+## Cómo usarlo para un precio en cinco pasos
 
-1. **Rehearse a price.** Say how much you think customers pay: `prezzio 49 --wtp 30,80`.
-2. **Find the best price.** `prezzio sweep 20 100 --cost 20` draws the price curve and marks the optimum by revenue and by profit. → [Pricing](docs/pricing.md)
-3. **Test your assumption.** `prezzio sweep 20 100 --cost 20 --wtp-grid "20,70;30,80;40,100"` shows which price survives if the WTP range is wrong. → [Calibration](docs/calibration.md)
-4. **Bring evidence.** Replace the assumption with survey answers (`--wtp-file`, `prezzio survey`) and compare the model with a real conversion (`prezzio check`), or learn from real results how far your assumption is off (`prezzio learn`). → [Calibration](docs/calibration.md)
-5. **Decide, then verify.** Use the simulator to pick two or three prices, and test those with real customers.
+1. **Ensaya un precio.** Di cuánto crees que pagan tus clientes: `prezzio 49 --wtp 30,80`.
+2. **Halla el mejor precio.** `prezzio sweep 20 100 --cost 20` dibuja la curva de precios y marca el óptimo por ingreso y por ganancia. → [Precios](docs/pricing.md)
+3. **Pon a prueba tu supuesto.** `prezzio sweep 20 100 --cost 20 --wtp-grid "20,70;30,80;40,100"` muestra qué precio sobrevive si el rango de WTP está equivocado. → [Calibración](docs/calibration.md)
+4. **Trae evidencia.** Reemplaza el supuesto por respuestas de una encuesta (`--wtp-file`, `prezzio survey`) y compara el modelo con una conversión real (`prezzio check`), o aprende de los resultados reales cuánto te equivocaste (`prezzio learn`). → [Calibración](docs/calibration.md)
+5. **Decide y luego verifica.** Usa el simulador para elegir dos o tres precios y pruébalos con clientes reales.
 
-When the market is less simple: skewed WTP and segments, a competitor your customers use today, features that matter more or less, or a subscription with churn. → [The market](docs/market.md) · [Subscriptions](docs/subscriptions.md)
+Cuando el mercado es menos simple: WTP sesgada y segmentos, un competidor que tus clientes usan hoy, funcionalidades que importan más o menos, o una suscripción con abandono. → [El mercado](docs/market.md) · [Suscripciones](docs/subscriptions.md)
 
-## Define who you sell to: your ideal customer (ICP)
+## Define a quién le vendes: tu cliente ideal (ICP)
 
-By default the simulator uses a generic market (customers who would pay $30–$80). That says nothing about *your* customers: a $99 product shows 0% there. Describe your **ideal customer profile** with the three persona parameters and simulate only them.
+Por defecto el simulador usa un mercado genérico (clientes que pagarían de $30 a $80). Eso no dice nada de *tus* clientes: un producto de $99 muestra 0% ahí. Describe tu **perfil de cliente ideal** con los tres parámetros de la persona y simula solo a ese cliente.
 
-| Parameter | What it is | What it does in the model |
+| Parámetro | Qué es | Qué hace en el modelo |
 |---|---|---|
-| `wtpRange` | `[min, max]` your ICP would pay | The one that moves the result most. In the CLI: `--wtp 50,150` |
-| `featuresNeeded` | Features this customer needs | They only count if you also declare `featuresOffered`. Agents buy if you cover at least 50% of what they need |
-| `toleranceMultiplier` | Scales the price tolerance of this customer | Changes how many non-buyers fall in "maybe" instead of "no-buy". It does **not** change who buys, so the PMF Score does not move |
+| `wtpRange` | `[mín, máx]` que pagaría tu ICP | El que más mueve el resultado. En la línea de comandos: `--wtp 50,150` |
+| `featuresNeeded` | Funcionalidades que este cliente necesita | Solo cuentan si también declaras `featuresOffered`. Los clientes simulados compran si cubres al menos el 50% de lo que necesitan |
+| `toleranceMultiplier` | Escala la tolerancia al precio de este cliente | Cambia cuántos de los que no compran caen en "quizá" en lugar de "no compra". **No** cambia quién compra, así que el Puntaje PMF no se mueve |
 
 ```js
 const { runMonteCarlo } = require('./src/simulation');
 
 const features = ['Gestión de inventario', 'Optimización de rutas', 'Pedidos a proveedores', 'Reporte de mermas'];
 
-// SaaS for restaurants at $99/month: owners who would pay $50-$150 and need those four features
+// SaaS para restaurantes a $99 al mes: dueños que pagarían de $50 a $150 y necesitan esas cuatro funcionalidades
 const r = runMonteCarlo({
   price: 99, tolerance: 12, runs: 200, seed: 1, numAgents: 30,
   persona: { wtpRange: [50, 150], featuresNeeded: features },
@@ -213,36 +215,36 @@ const r = runMonteCarlo({
 console.log(r.pmfScore); // { mean: 51.75, p10: 40, p50: 50, p90: 63.66 }
 ```
 
-What changes when you describe the customer (all with `seed: 1`, 200 runs of 30 agents; the same snippet reproduces every row):
+Qué cambia cuando describes al cliente (todo con `seed: 1`, 200 corridas de 30 clientes simulados; el mismo fragmento reproduce cada fila):
 
-| Who you simulate, at $99 | PMF Score (mean) |
+| A quién simulas, a $99 | Puntaje PMF (media) |
 |---|---|
-| The default market ($30–$80) | 0% |
-| Your ICP, WTP $50–$150 (price only, no features declared) | 51% |
-| Your ICP, WTP $50–$150, and you cover all 4 features they need | 52% |
-| ...and you cover only 2 of the 4 | 52% (half the features is enough to buy) |
-| ...and you cover only 1 of the 4 | 0% |
+| El mercado por defecto ($30–$80) | 0% |
+| Tu ICP, WTP $50–$150 (solo precio, sin declarar funcionalidades) | 51% |
+| Tu ICP, WTP $50–$150, y cubres las 4 funcionalidades que necesita | 52% |
+| ...y cubres solo 2 de las 4 | 52% (con la mitad de las funcionalidades basta para comprar) |
+| ...y cubres solo 1 de las 4 | 0% |
 
-The same ICP across prices (all four features offered): **$79 → 71%**, **$99 → 52%**, **$129 → 21%**. To find the best price for that customer: `node src/cli.js sweep 60 160 --wtp 50,150 --cost 30`.
+El mismo ICP a distintos precios (con las cuatro funcionalidades): **$79 → 71%**, **$99 → 52%**, **$129 → 21%**. Para hallar el mejor precio para ese cliente: `node src/cli.js sweep 60 160 --wtp 50,150 --cost 30`.
 
-> **It is still your assumption.** The ICP's willingness to pay and needs are what *you* believe about those customers, not data about restaurants. The PMF Score compares scenarios; it is not a probability of success. Check the range against real customers (`prezzio check`, `prezzio learn`). To simulate several groups at once (a price-sensitive one and a premium one), use `segments`: see [The market](docs/market.md).
+> **Sigue siendo tu supuesto.** La disposición a pagar y las necesidades del ICP son lo que *tú* crees de esos clientes, no datos sobre restaurantes. El Puntaje PMF compara escenarios; no es una probabilidad de éxito. Contrasta el rango con clientes reales (`prezzio check`, `prezzio learn`). Para simular varios grupos a la vez (uno sensible al precio y uno premium), usa `segments`: mira [El mercado](docs/market.md).
 
-## How to use it for a loan rate
+## Cómo usarlo para la tasa de un préstamo
 
-The loan path goes from a first sweep to a stress test, a view of the worst years and a fit to your portfolio. Each step answers a different question and every default is an assumption to replace with your own.
+El camino de los préstamos va de un primer barrido a una prueba de estrés, una mirada a los peores años y un ajuste a tu cartera. Cada paso responde una pregunta distinta y cada valor por defecto es un supuesto que debes reemplazar por el tuyo.
 
-1. **Sweep the rate.** `prezzio-credit 15 70` shows take-up, the risk of the booked loans and the profit per applicant at each rate, and marks the best one.
-2. **Put in your economics.** `--funding 9 --lgd 0.7 --term 36 --amount 8000 --opex 100`: cost of funds, loss given default, term, principal and cost per loan.
-3. **Say who your applicants are.** `--rmax 25,70` (rates they would accept), `--pd 5` (median default probability) and `--rho 0.5` (how strongly riskier applicants tolerate higher rates; `0` turns adverse selection off).
-4. **Add the constraints.** `--cap 36` for a legal maximum rate and `--max-pd 8` to reject applicants above a default probability.
-5. **Stress it.** `prezzio-credit stress` runs the same sweep under worse assumptions and finds the rate that holds up (below).
-6. **Look at the bad years.** `prezzio-credit losses` simulates defaults that can move together and shows the spread of the profit, not only the average (below).
-7. **Fit it to your portfolio.** `prezzio-credit calibrate portfolio.csv` estimates the acceptance range, the median default and `rho` from your numbers by rate band, and says what they cannot tell (below).
-8. **Check the assumptions, then verify.** The slope of default against rate moves the optimum the most and a single snapshot of a portfolio cannot measure it. Use the result to choose rates to test with real applicants. → [Credit](docs/credit.md)
+1. **Recorre la tasa.** `prezzio-credit 15 70` muestra la aceptación, el riesgo de los préstamos otorgados y la ganancia por solicitante a cada tasa, y marca la mejor.
+2. **Pon tu economía.** `--funding 9 --lgd 0.7 --term 36 --amount 8000 --opex 100`: costo de fondeo, pérdida en caso de impago, plazo, capital y costo por préstamo.
+3. **Di quiénes son tus solicitantes.** `--rmax 25,70` (tasas que aceptarían), `--pd 5` (probabilidad mediana de impago) y `--rho 0.5` (qué tanto los solicitantes más riesgosos toleran tasas más altas; `0` apaga la selección adversa).
+4. **Añade las restricciones.** `--cap 36` para una tasa máxima legal y `--max-pd 8` para rechazar solicitantes con más de cierta probabilidad de impago.
+5. **Estréssalo.** `prezzio-credit stress` corre el mismo barrido con supuestos peores y halla la tasa que aguanta (abajo).
+6. **Mira los malos años.** `prezzio-credit losses` simula impagos que pueden moverse juntos y muestra la dispersión de la ganancia, no solo el promedio (abajo).
+7. **Ajústalo a tu cartera.** `prezzio-credit calibrate portfolio.csv` estima el rango de aceptación, el impago mediano y `rho` a partir de tus números por tramo de tasa, y dice lo que no pueden decir (abajo).
+8. **Revisa los supuestos y luego verifica.** La pendiente del impago frente a la tasa es lo que más mueve el óptimo y una sola foto de una cartera no la puede medir. Usa el resultado para elegir tasas que probar con solicitantes reales. → [Crédito](docs/credit.md)
 
-### Stress test: which rate holds up
+### Prueba de estrés: qué tasa aguanta
 
-`prezzio-credit stress` runs the same sweep under worse assumptions and shows which rate still earns money in all of them.
+`prezzio-credit stress` corre el mismo barrido con supuestos peores y muestra qué tasa sigue ganando dinero en todos.
 
 ```bash
 node src/credit-cli.js stress 10 35 --step 1 --amount 160000 --term 48 \
@@ -251,132 +253,134 @@ node src/credit-cli.js stress 10 35 --step 1 --amount 160000 --term 48 \
   --scenario "collateral_loses_value:lgd=+0.15" --scenario "all_three:funding=+3,pd=x2,lgd=+0.15"
 ```
 
-With those illustrative assumptions the best rate barely moves (23% to 25%) while the profit falls up to 61%; the rate that best survives the worst case is 25% and the one with the least regret is 24%. No rate holding up is also a valid answer, and the command says so. Full reading, with every number and what it does not do: [Credit stress: which risk hurts the most](docs/credit-stress-example.md). A second case, vehicle loans to businesses: [worked case](docs/credit-b2b-vehicle.md).
+Con esos supuestos ilustrativos la mejor tasa casi no se mueve (de 23% a 25%) mientras la ganancia cae hasta un 61%; la tasa que mejor sobrevive al peor caso es 25% y la de menor arrepentimiento es 24%. Que ninguna tasa aguante también es una respuesta válida, y el comando lo dice. Lectura completa, con cada número y lo que no hace: [Estrés de crédito: qué riesgo duele más](docs/credit-stress-example.md). Un segundo caso, préstamos de vehículos a empresas: [caso resuelto](docs/credit-b2b-vehicle.md).
 
-### Simulated defaults: how wide is the profit
+### Impagos simulados: qué tan ancha es la ganancia
 
-The sweeps return expected values, so a portfolio always earns the average. `prezzio-credit losses` builds many portfolios in which each loan defaults or not, and `--default-corr` sets how much defaults move together through a shared shock.
+Los barridos devuelven valores esperados, así que una cartera siempre gana el promedio. `prezzio-credit losses` arma muchas carteras en las que cada préstamo cae o no en impago, y `--default-corr` fija cuánto se mueven juntos los impagos por un golpe común.
 
 ```bash
 node src/credit-cli.js losses 15 45 --step 5 --seed 1 --default-corr 0.3 --sim-runs 400
 ```
 
-The correlation does not change the expected loss, only its spread. With the illustrative defaults, at a 30% rate the mean profit stays near 585 per applicant while the 5th percentile falls from 556 (independent defaults) to 133 (correlation 0.3), and the best rate in a bad year moves from 35% to 45%. The correlation is an assumption: a snapshot of a portfolio does not measure it. → [Credit](docs/credit.md#simulated-defaults-how-wide-is-the-profit)
+La correlación no cambia la pérdida esperada, solo su dispersión. Con los valores ilustrativos por defecto, a una tasa de 30% la ganancia media se mantiene cerca de 585 por solicitante mientras el percentil 5 cae de 556 (impagos independientes) a 133 (correlación 0.3), y la mejor tasa en un mal año pasa de 35% a 45%. La correlación es un supuesto: una foto de una cartera no la mide. → [Crédito](docs/credit.md#simulated-defaults-how-wide-is-the-profit)
 
-### Calibrate with your portfolio
+### Calibra con tu cartera
 
 ```bash
 node src/credit-cli.js calibrate examples/credit-portfolio-synthetic.csv
 ```
 
-Give one row per rate band you really offered (rate in %, applicants, booked, defaulted within 12 months). It estimates the acceptance range, the median default probability and `rho` with standard errors, tells you if the model reproduces your bands, and prints the command to run with those numbers. Aggregates cannot separate the dispersion of risk, the slope of default against the rate and `rho`, so the first two are assumptions you provide and the output shows how much the estimates move when you change them. The example file is synthetic. → [Credit](docs/credit.md#calibrate-from-your-portfolio)
+Da una fila por cada tramo de tasa que ofreciste de verdad (tasa en %, solicitantes, otorgados, impagos en 12 meses). Estima el rango de aceptación, la probabilidad mediana de impago y `rho` con errores estándar, te dice si el modelo reproduce tus tramos e imprime el comando que debes correr con esos números. Los agregados no pueden separar la dispersión del riesgo, la pendiente del impago frente a la tasa y `rho`, así que las dos primeras son supuestos que tú pones y la salida muestra cuánto se mueven las estimaciones al cambiarlos. El archivo de ejemplo es sintético. → [Crédito](docs/credit.md#calibrate-from-your-portfolio)
 
-How this sits next to a scoring model, and what it does not claim: [next to a scoring model](docs/credit-hybrid.md).
+Cómo encaja junto a un modelo de scoring y lo que no afirma: [junto a un modelo de scoring](docs/credit-hybrid.md).
 
-## Use it from code
+## Úsalo desde código
 
 ```js
 const { quickValidate, sweepPrices } = require('./src/simulation');
 
-quickValidate(49, 15, {}, { unitCost: 20, seed: 8 }).expectedProfit;                 // profit per potential customer
-sweepPrices({ minPrice: 20, maxPrice: 100, step: 10, unitCost: 20 }).best.profit.price; // best price by profit
+quickValidate(49, 15, {}, { unitCost: 20, seed: 8 }).expectedProfit;                 // ganancia por cliente potencial
+sweepPrices({ minPrice: 20, maxPrice: 100, step: 10, unitCost: 20 }).best.profit.price; // mejor precio por ganancia
 ```
 
-The loan engine is in `src/credit.js` (`sweepRates`, `stressRates`, `simulateSweep`) and the calibration in `src/credit-calibrate.js` (`calibrate`). Full guide, with the persona, the options and the result shape: [Library](docs/library.md).
+El motor de préstamos está en `src/credit.js` (`sweepRates`, `stressRates`, `simulateSweep`) y la calibración en `src/credit-calibrate.js` (`calibrate`). Guía completa, con la persona, las opciones y la forma del resultado: [Biblioteca](docs/library.md).
 
-## Use it with AI agents
+## Úsalo con agentes de IA
 
-`prezzio-mcp` is an MCP server over stdio. The agent gets six tools and you ask in plain language:
+`prezzio-mcp` es un servidor MCP por stdio. El agente recibe seis herramientas y tú preguntas en lenguaje natural:
 
-| Tool | What it answers |
+| Herramienta | Qué responde |
 |---|---|
-| `price_sweep` | Which price maximizes revenue, and which maximizes profit |
-| `price_check` | What share of customers buys at one price |
-| `rate_sweep` | Which annual rate of a loan earns the most per applicant |
-| `rate_stress` | Which loan rate still earns money under worse conditions |
-| `rate_losses` | How wide the profit is with simulated defaults that can move together |
-| `rate_calibrate` | Fit the loan model to your portfolio by rate band |
+| `price_sweep` | Qué precio maximiza el ingreso y cuál maximiza la ganancia |
+| `price_check` | Qué parte de los clientes compra a un precio |
+| `rate_sweep` | Qué tasa anual de un préstamo gana más por solicitante |
+| `rate_stress` | Qué tasa de un préstamo sigue ganando dinero con peores condiciones |
+| `rate_losses` | Qué tan ancha es la ganancia con impagos simulados que pueden moverse juntos |
+| `rate_calibrate` | Ajusta el modelo de préstamos a tu cartera por tramo de tasa |
 
-The assumptions are required: without them the tool returns an error that tells the agent to ask you instead of guessing.
+Los supuestos son obligatorios: sin ellos la herramienta devuelve un error que le dice al agente que te pregunte en lugar de adivinar.
 
 ```bash
-claude mcp add prezzio -- node /path/to/prezzio/src/mcp.js
+claude mcp add prezzio -- node /ruta/a/prezzio/src/mcp.js
 ```
 
-Setup for Claude Desktop, Cursor and opencode, and how a terminal agent uses `AGENTS.md`: [AI agents](docs/agents.md).
+Configuración para Claude Desktop, Cursor y opencode, y cómo usa `AGENTS.md` un agente de terminal: [Agentes de IA](docs/agents.md).
 
-## Which command do I use?
+## ¿Qué comando uso?
 
-| I want to know… | Command | Guide |
+| Quiero saber… | Comando | Guía |
 |---|---|---|
-| What share would buy at this price? | `prezzio 49 --wtp 30,80` | [Concepts](docs/concepts.md) |
-| Which price earns the most? | `prezzio sweep 20 100 --cost 20` | [Pricing](docs/pricing.md) |
-| Do I cover my fixed costs? | `prezzio 49 --cost 20 --fixed-cost 5000 --market-size 1000` | [Pricing](docs/pricing.md) |
-| How sure is that answer? | `prezzio 49 --runs 200 --cost 20` (P10 / P50 / P90) | [Pricing](docs/pricing.md) |
-| Which price survives a wrong assumption? | `prezzio sweep … --wtp-grid "…"` | [Calibration](docs/calibration.md) |
-| What do my survey answers say? | `prezzio sweep … --wtp-file answers.csv`, `prezzio survey …` | [Calibration](docs/calibration.md) |
-| Does the model agree with what really happened? | `prezzio check 49 --buyers 31 --total 200` | [Calibration](docs/calibration.md) |
-| How many visitors does a price test need? | `prezzio experiment 30 80 --wtp 30,80 --visitors 2000` | [Pricing](docs/pricing.md) |
-| What do real results say about WTP and the best price? | `prezzio learn 30 100 --observed "49:31/200,59:22/190"` | [Calibration](docs/calibration.md) |
-| Which feature should I build next? | `prezzio impact 40 --features "A,B"` | [The market](docs/market.md) |
-| What if customers use an alternative today? | `prezzio 49 --switching-cost 20 --incumbent-share 0.6` | [The market](docs/market.md) |
-| What is a subscriber worth? | `prezzio 29 --cost 6 --churn 0.05 --cac 80` | [Subscriptions](docs/subscriptions.md) |
-| Which annual rate earns the most on a loan? | `prezzio-credit 15 70 --cap 36` | [Credit](docs/credit.md) |
-| Which loan rate survives worse conditions? | `prezzio-credit stress 15 70` | [Credit](docs/credit.md) |
-| What do I lose if my riskiest applicants tolerate the highest rates? | `prezzio-credit 15 70 --rho 0.8` (vs `--rho 0`) | [Credit](docs/credit.md) |
-| What if I reject risky applicants or have a legal cap? | `prezzio-credit 15 70 --max-pd 8 --cap 36` | [Credit](docs/credit.md) |
-| How wide is the profit if defaults move together? | `prezzio-credit losses 15 45 --default-corr 0.3` | [Credit](docs/credit.md) |
-| Can I fit the model to my portfolio? | `prezzio-credit calibrate portfolio.csv` | [Credit](docs/credit.md) |
-| Use it from Node.js | `quickValidate`, `sweepPrices`, … | [Library](docs/library.md) |
-| Ask in plain language from Claude, Cursor, opencode… | `prezzio-mcp` (MCP server) | [AI agents](docs/agents.md) |
+| ¿Qué parte compraría a este precio? | `prezzio 49 --wtp 30,80` | [Conceptos](docs/concepts.md) |
+| ¿Qué precio gana más? | `prezzio sweep 20 100 --cost 20` | [Precios](docs/pricing.md) |
+| ¿Cubro mis costos fijos? | `prezzio 49 --cost 20 --fixed-cost 5000 --market-size 1000` | [Precios](docs/pricing.md) |
+| ¿Qué tan segura es esa respuesta? | `prezzio 49 --runs 200 --cost 20` (P10 / P50 / P90) | [Precios](docs/pricing.md) |
+| ¿Qué precio sobrevive a un supuesto equivocado? | `prezzio sweep … --wtp-grid "…"` | [Calibración](docs/calibration.md) |
+| ¿Qué dicen las respuestas de mi encuesta? | `prezzio sweep … --wtp-file respuestas.csv`, `prezzio survey …` | [Calibración](docs/calibration.md) |
+| ¿El modelo coincide con lo que pasó de verdad? | `prezzio check 49 --buyers 31 --total 200` | [Calibración](docs/calibration.md) |
+| ¿Cuántos visitantes necesita una prueba de precio? | `prezzio experiment 30 80 --wtp 30,80 --visitors 2000` | [Precios](docs/pricing.md) |
+| ¿Qué dicen los resultados reales sobre el WTP y el mejor precio? | `prezzio learn 30 100 --observed "49:31/200,59:22/190"` | [Calibración](docs/calibration.md) |
+| ¿Qué funcionalidad debo construir después? | `prezzio impact 40 --features "A,B"` | [El mercado](docs/market.md) |
+| ¿Y si los clientes usan hoy una alternativa? | `prezzio 49 --switching-cost 20 --incumbent-share 0.6` | [El mercado](docs/market.md) |
+| ¿Cuánto vale un suscriptor? | `prezzio 29 --cost 6 --churn 0.05 --cac 80` | [Suscripciones](docs/subscriptions.md) |
+| ¿Qué tasa anual gana más en un préstamo? | `prezzio-credit 15 70 --cap 36` | [Crédito](docs/credit.md) |
+| ¿Qué tasa de un préstamo sobrevive a peores condiciones? | `prezzio-credit stress 15 70` | [Crédito](docs/credit.md) |
+| ¿Qué pierdo si mis solicitantes más riesgosos toleran las tasas más altas? | `prezzio-credit 15 70 --rho 0.8` (contra `--rho 0`) | [Crédito](docs/credit.md) |
+| ¿Y si rechazo solicitantes riesgosos o hay un tope legal? | `prezzio-credit 15 70 --max-pd 8 --cap 36` | [Crédito](docs/credit.md) |
+| ¿Qué tan ancha es la ganancia si los impagos se mueven juntos? | `prezzio-credit losses 15 45 --default-corr 0.3` | [Crédito](docs/credit.md) |
+| ¿Puedo ajustar el modelo a mi cartera? | `prezzio-credit calibrate portfolio.csv` | [Crédito](docs/credit.md) |
+| Usarlo desde Node.js | `quickValidate`, `sweepPrices`, … | [Biblioteca](docs/library.md) |
+| Preguntar en lenguaje natural desde Claude, Cursor, opencode… | `prezzio-mcp` (servidor MCP) | [Agentes de IA](docs/agents.md) |
 
-Every option: [Reference](docs/reference.md) or `prezzio --help`. The help is in Spanish on a computer in Spanish, or with `--lang es` (*la ayuda en castellano*); `--lang en` keeps it in English. For each command, what you are assuming and what to verify with real customers: [Assumptions](docs/assumptions.md).
+Todas las opciones: [Referencia](docs/reference.md) o `prezzio --help`. Para cada comando, qué estás suponiendo y qué verificar con clientes reales: [Supuestos](docs/assumptions.md).
 
-## What it does not do
+## Lo que no hace
 
-- It **does not predict sales**: it compares scenarios with each other, and the answer depends on your assumption about willingness to pay.
-- It **does not fit purchase history**; it can be calibrated with surveys and learn one correction to your WTP assumption from real results (`prezzio learn`).
-- It **does not model** competitors that react, seasonality, capacity limits, or churn that changes with price.
-- For loans, `prezzio-credit` is **one period and one product** (no prepayment, refinancing or delinquency stages), its defaults are **illustrative assumptions**, and `prezzio-credit calibrate` fits it only to **aggregates by rate band**, which leave some numbers unidentified. The central bank rate is an input through `--funding`, not something the model explains.
+- **No predice ventas**: compara escenarios entre sí, y la respuesta depende de tu supuesto sobre la disposición a pagar.
+- **No se ajusta a un historial de compras**; se puede calibrar con encuestas y aprender una corrección de tu supuesto de WTP a partir de resultados reales (`prezzio learn`).
+- **No modela** un rival que responde por rondas, con retraso o recuperando a tus clientes (un rival solo reacciona una vez a tu precio, con una regla que tú declaras), un límite de capacidad fuera de las temporadas, ni la decisión entre guardar una cosecha y venderla ya. El abandono sí puede cambiar con el precio (`--churn-slope`), pero las temporadas todavía no se combinan con el abandono.
+- En los préstamos, `prezzio-credit` es **un periodo y un producto** (sin prepago, refinanciación ni etapas de mora), sus impagos son **supuestos ilustrativos**, y `prezzio-credit calibrate` lo ajusta solo a **agregados por tramo de tasa**, que dejan algunos números sin identificar. La tasa del banco central es una entrada mediante `--funding`, no algo que el modelo explique.
 
-More in [Limitations](docs/limitations.md).
+Más en [Límites](docs/limitations.md).
 
-## Project layout
+## Estructura del proyecto
 
 ```
 src/
-  simulation.js     price engine: agents, Monte Carlo, sweeps, experiments, learning
-  credit.js         loan-rate engine: adverse selection, default loss, stress scenarios, simulated defaults
-  credit-calibrate.js  fit of the loan model to a portfolio by rate band
-  stats.js          normal distribution helpers
-  data.js           surveys and WTP files (CSV, Gabor-Granger, Van Westendorp)
-  cli.js            entry of prezzio              cli/  its commands (price, sweep, check, impact, learn, survey, experiment, practice)
-  credit-cli.js     entry of prezzio-credit
-  mcp.js            MCP server (six tools)
-  style.js          terminal colors
-docs/               guides, reference and the animations
-examples/           runnable scripts and sample CSV files
-test/               the test suites (run by npm test)
-tools/              maintainer tooling: gifs, video and anchors (not part of the package)
-site/               landing page
+  simulation.js     motor de precios: agentes, Monte Carlo, barridos, experimentos, aprendizaje
+  credit.js         motor de tasas de préstamo: selección adversa, pérdida por impago, escenarios de estrés, impagos simulados
+  credit-calibrate.js  ajuste del modelo de préstamos a una cartera por tramo de tasa
+  stats.js          utilidades de la distribución normal
+  data.js           encuestas y archivos de WTP (CSV, Gabor-Granger, Van Westendorp)
+  cli.js            entrada de prezzio              cli/  sus comandos (price, sweep, check, impact, learn, survey, experiment, practice)
+  credit-cli.js     entrada de prezzio-credit
+  mcp.js            servidor MCP (seis herramientas)
+  style.js          colores de la terminal
+docs/               guías, referencia y las animaciones
+examples/           scripts ejecutables y archivos CSV de ejemplo
+test/               las pruebas (las corre npm test)
+tools/              herramientas del mantenimiento: gifs, video y anclas (no van en el paquete)
+site/               página de presentación
 ```
 
-## Tests
+## Pruebas
 
 ```bash
 npm test
 ```
 
-The suites run in a row: the price engine, the loan engine, the ideal-customer section of this README, the rules of the model, the MCP server, the terminal style, the practice lessons, the repository structure, and the numbers and commands quoted by the credit pages. Documentation is tested too: every link and image must exist, `docs/reference.md` must contain the current `prezzio --help`, and the figures quoted in the credit pages are recomputed from the engine. More in [Development](docs/development.md).
+Las pruebas corren una tras otra: el motor de precios, el motor de préstamos, la sección del cliente ideal de este README, las reglas del modelo, el servidor MCP, el estilo de la terminal, las lecciones de práctica, la estructura del repositorio, y los números y comandos citados por las páginas de crédito. La documentación también se prueba: cada enlace e imagen debe existir, `docs/reference.md` debe contener la salida actual de `prezzio --help`, y las cifras citadas en las páginas de crédito se recalculan con el motor. Más en [Desarrollo](docs/development.md).
 
-## Documentation
+## Documentación
 
-- [Concepts](docs/concepts.md): how the agents decide and how to read a result
-- [Pricing](docs/pricing.md): sweeps, revenue and profit, fixed costs, spread
-- [Calibration](docs/calibration.md): from assumption to evidence
-- [The market](docs/market.md): segments, competition, features
-- [Subscriptions](docs/subscriptions.md): retention and lifetime value
-- [Credit](docs/credit.md): choose the rate of a loan (adverse selection and default loss)
-- [Library](docs/library.md) · [Reference](docs/reference.md) · [Assumptions](docs/assumptions.md) · [Limitations](docs/limitations.md) · [Development](docs/development.md)
+Las guías de `docs/` están por ahora en inglés; la herramienta, en cambio, habla castellano con `--lang es`.
 
-[Changelog](CHANGELOG.md) · [MIT license](LICENSE) · [Code of conduct](CODE_OF_CONDUCT.md)
+- [Conceptos](docs/concepts.md): cómo deciden los agentes y cómo leer un resultado
+- [Precios](docs/pricing.md): barridos, ingreso y ganancia, costos fijos, dispersión
+- [Calibración](docs/calibration.md): del supuesto a la evidencia
+- [El mercado](docs/market.md): segmentos, competencia, funcionalidades
+- [Suscripciones](docs/subscriptions.md): retención y valor de vida
+- [Crédito](docs/credit.md): elegir la tasa de un préstamo (selección adversa y pérdida por impago)
+- [Biblioteca](docs/library.md) · [Referencia](docs/reference.md) · [Supuestos](docs/assumptions.md) · [Límites](docs/limitations.md) · [Desarrollo](docs/development.md)
+
+[Historial de cambios](CHANGELOG.md) · [Licencia MIT](LICENSE) · [Código de conducta](CODE_OF_CONDUCT.md)

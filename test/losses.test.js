@@ -82,7 +82,7 @@ const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
 assert.strictEqual(money(r3.rows[3].expectedProfitPerApplicant), '585');
 assert.strictEqual(money(r0.rows[3].profitPerApplicant.p5), '556');
 assert.strictEqual(money(r3.rows[3].profitPerApplicant.p5), '133');
-for (const t of ['stays near 585', 'falls from 556', 'to 133', 'moves from 35% to 45%', 'node src/credit-cli.js losses 15 45 --step 5 --seed 1 --default-corr 0.3 --sim-runs 400']) assert.ok(readme.includes(t), `README must contain: ${t}`);
+for (const t of ['se mantiene cerca de 585', 'cae de 556', 'a 133', 'pasa de 35% a 45%', 'node src/credit-cli.js losses 15 45 --step 5 --seed 1 --default-corr 0.3 --sim-runs 400']) assert.ok(readme.includes(t), `README must contain: ${t}`);
 assert.ok(!/[\u2600-\u27bf\u{1F000}-\u{1FFFF}\ufe0f]/u.test(doc), 'no icons in the docs');
 
 console.log('OK (simulated defaults)');

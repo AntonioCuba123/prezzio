@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- **The README is in Spanish.** Same structure, commands and figures; the example outputs are the real ones with `--lang es`. The guides in `docs/` stay in English for now. The line about what the model does not do was brought up to date with `docs/limitations.md` (a rival that reacts, seasons and churn that changes with price exist). The anchor check in `test/test.js` now keeps accented letters, as GitHub does.
+
 ### Added
 - **Results, errors and lessons in Spanish**: with `--lang es` (or `PREZZIO_LANG=es`, or a computer in Spanish) the tables and notes of `prezzio` and `prezzio-credit` sweeps, `impact`, `check`, `learn`, the lifetime lines, the "Tip", the usage errors and the 8 lessons of `prezzio practice` come in Spanish. The commands inside the lessons run with `--lang es` too. `--format json` and `--format csv` are never translated, and the English output is byte for byte the same as before. Money keeps the ` sign and the decimal point. Still in English: `experiment`, `survey`, `seasons`, `prezzio-credit stress|losses|calibrate`, the MCP server and the warnings of the engine. Code in `src/cli/i18n.js`, `es-results.js`, `es-more.js`, `lessons-es.js`; test in `test/castellano.test.js`.
 
