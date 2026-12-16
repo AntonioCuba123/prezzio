@@ -38,6 +38,7 @@ const LINES = [
   [/^\(Base seed (\d+): the result is reproducible\)$/, '(Semilla base $1: el resultado se puede reproducir)'],
   [/^\(Base seed (\d+): the sweep is reproducible\)$/, '(Semilla base $1: el barrido se puede reproducir)'],
   [/^\(Stochastic result: varies between runs; use --seed N to fix it\)$/, '(Resultado aleatorio: cambia entre corridas; usa --seed N para fijarlo)'],
+  [/^ {2}(.{18}) ([\d.]+)% buy$/, '  $1 compra el $2%'],
   [/^By segment:$/, 'Por segmento:'],
   [/^By segment at (\$[\d.]+):$/, 'Por segmento a $1:'],
   [/^(\s+)(.*?)\s+([\d.]+%) of market · ([\d.]+)% buy$/, (m, s, name, share, buy) => `${s}${name.padEnd(18)} ${share.padStart(6)} del mercado · compra el ${buy}%`],
