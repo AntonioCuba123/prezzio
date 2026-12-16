@@ -4,15 +4,17 @@
 const lang = require('./lang');
 const { LINES, SUFFIXES } = require('./es-results');
 const { IMPACT, CHECK, LEARN, TIPS, ERRORS, CREDIT } = require('./es-more');
+const REST = require('./es-rest');
 
-const RULES = [...LINES, ...IMPACT, ...CHECK, ...LEARN, ...TIPS, ...ERRORS, ...CREDIT];
+const RULES = [...LINES, ...IMPACT, ...CHECK, ...LEARN, ...REST.LEARN_REST, ...REST.EXPERIMENT, ...REST.SURVEY, ...REST.SEASONS, ...REST.RIVAL, ...TIPS, ...ERRORS, ...CREDIT, ...REST.CREDIT_MORE];
+const ALL_SUFFIXES = [...SUFFIXES, ...REST.SUFFIXES];
 
 function translateLine(line) {
   let out = line;
   for (const [re, to] of RULES) {
     if (re.test(line)) { out = line.replace(re, to); break; }
   }
-  for (const [re, to] of SUFFIXES) out = out.replace(re, to);
+  for (const [re, to] of ALL_SUFFIXES) out = out.replace(re, to);
   return out;
 }
 
