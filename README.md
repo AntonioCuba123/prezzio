@@ -263,7 +263,7 @@ Los barridos devuelven valores esperados, así que una cartera siempre gana el p
 node src/credit-cli.js losses 15 45 --step 5 --seed 1 --default-corr 0.3 --sim-runs 400
 ```
 
-La correlación no cambia la pérdida esperada, solo su dispersión. Con los valores ilustrativos por defecto, a una tasa de 30% la ganancia media se mantiene cerca de 585 por solicitante mientras el percentil 5 cae de 556 (impagos independientes) a 133 (correlación 0.3), y la mejor tasa en un mal año pasa de 35% a 45%. La correlación es un supuesto: una foto de una cartera no la mide. → [Crédito](docs/credit.md#simulated-defaults-how-wide-is-the-profit)
+La correlación no cambia la pérdida esperada, solo su dispersión. Con los valores ilustrativos por defecto, a una tasa de 30% la ganancia media se mantiene cerca de 585 por solicitante mientras el percentil 5 cae de 556 (impagos independientes) a 133 (correlación 0.3), y la mejor tasa en un mal año pasa de 35% a 45%. La correlación es un supuesto: una foto de una cartera no la mide. → [Crédito](docs/credit.md#impagos-simulados-qué-tan-ancha-es-la-ganancia)
 
 ### Calibra con tu cartera
 
@@ -271,7 +271,7 @@ La correlación no cambia la pérdida esperada, solo su dispersión. Con los val
 node src/credit-cli.js calibrate examples/credit-portfolio-synthetic.csv
 ```
 
-Da una fila por cada tramo de tasa que ofreciste de verdad (tasa en %, solicitantes, otorgados, impagos en 12 meses). Estima el rango de aceptación, la probabilidad mediana de impago y `rho` con errores estándar, te dice si el modelo reproduce tus tramos e imprime el comando que debes correr con esos números. Los agregados no pueden separar la dispersión del riesgo, la pendiente del impago frente a la tasa y `rho`, así que las dos primeras son supuestos que tú pones y la salida muestra cuánto se mueven las estimaciones al cambiarlos. El archivo de ejemplo es sintético. → [Crédito](docs/credit.md#calibrate-from-your-portfolio)
+Da una fila por cada tramo de tasa que ofreciste de verdad (tasa en %, solicitantes, otorgados, impagos en 12 meses). Estima el rango de aceptación, la probabilidad mediana de impago y `rho` con errores estándar, te dice si el modelo reproduce tus tramos e imprime el comando que debes correr con esos números. Los agregados no pueden separar la dispersión del riesgo, la pendiente del impago frente a la tasa y `rho`, así que las dos primeras son supuestos que tú pones y la salida muestra cuánto se mueven las estimaciones al cambiarlos. El archivo de ejemplo es sintético. → [Crédito](docs/credit.md#calibra-con-tu-cartera)
 
 Cómo encaja junto a un modelo de scoring y lo que no afirma: [junto a un modelo de scoring](docs/credit-hybrid.md).
 
@@ -373,7 +373,7 @@ Las pruebas corren una tras otra: el motor de precios, el motor de préstamos, l
 
 ## Documentación
 
-Las guías de `docs/` están por ahora en inglés; la herramienta, en cambio, habla castellano con `--lang es`.
+Las guías de `docs/`, la ayuda y los resultados de la herramienta, y el servidor MCP están en castellano; el inglés se elige con `--lang en` (o `PREZZIO_LANG=en`).
 
 - [Conceptos](docs/concepts.md): cómo deciden los agentes y cómo leer un resultado
 - [Precios](docs/pricing.md): barridos, ingreso y ganancia, costos fijos, dispersión

@@ -1,202 +1,202 @@
-# Pricing: sweeps, costs and break-even
+# Precios: barridos, costos y punto de equilibrio
 
-Find the best price for revenue and for profit, include your costs, and see how much the answer varies.
+Halla el mejor precio por ingreso y por ganancia, incluye tus costos y mira cuánto varía la respuesta.
 
-## What you can do with it
+## Qué puedes hacer con esto
 
-| Case | How | What it tells you |
+| Caso | Cómo | Qué te dice |
 |---|---|---|
-| **Should I raise or lower the price?** | `prezzio sweep MIN MAX --wtp … --cost …` | How buyers, revenue and profit change, and where profit flattens |
-| **Is a discount worth it?** | `prezzio sweep 40 50 --step 10 --cost 20` (normal price vs discounted) | With a $20 cost and WTP $30–$80, going from $50 to $40 raises buyers from 59% to 80%, but profit falls from $17.67 to $16.03 per potential customer |
-| **High-ticket services** | `prezzio sweep 80 320 --step 20 --wtp 100,300 --cost 60` | Revenue peaks at $140 but profit peaks at $180–$200: cost pushes the price up |
-| **Which features to include?** | `prezzio 49 --features "Feature A,Feature B"` and compare adding features | How much the PMF rises with each feature you cover (see [effect of features](market.md#effect-of-features)) |
-| **Different segments** | One run per segment with its own `--wtp` | Which segment tolerates a higher price (`persona.wtpRange` / `persona.featuresNeeded` in code) |
-| **New product for your current customers** | `--wtp` with what they already pay and the features they use | Whether they would buy it at that price |
-| **Talk or teach about pricing** | Show the sweep in a meeting or workshop | A discussion with numbers on screen |
+| **¿Subo o bajo el precio?** | `prezzio sweep MIN MAX --wtp … --cost …` | Cómo cambian los compradores, el ingreso y la ganancia, y dónde se aplana la ganancia |
+| **¿Vale la pena un descuento?** | `prezzio sweep 40 50 --step 10 --cost 20` (precio normal contra precio con descuento) | Con un costo de $20 y un WTP de $30–$80, pasar de $50 a $40 sube los compradores de 59% a 80%, pero la ganancia baja de $17.67 a $16.03 por cliente potencial |
+| **Servicios de ticket alto** | `prezzio sweep 80 320 --step 20 --wtp 100,300 --cost 60` | El ingreso llega a su máximo a $140 pero la ganancia lo hace a $180–$200: el costo empuja el precio hacia arriba |
+| **¿Qué funcionalidades incluir?** | `prezzio 49 --features "Feature A,Feature B"` y compara añadiendo funcionalidades | Cuánto sube el PMF con cada funcionalidad que cubres (mira [el efecto de las funcionalidades](market.md#efecto-de-las-funcionalidades)) |
+| **Segmentos distintos** | Una corrida por segmento con su propio `--wtp` | Qué segmento tolera un precio más alto (`persona.wtpRange` / `persona.featuresNeeded` en código) |
+| **Un producto nuevo para tus clientes actuales** | `--wtp` con lo que ya pagan y las funcionalidades que usan | Si lo comprarían a ese precio |
+| **Hablar o enseñar sobre precios** | Muestra el barrido en una reunión o taller | Una conversación con números en pantalla |
 
-## Revenue, profit and optimal price
+## Ingreso, ganancia y precio óptimo
 
-The result includes `expectedRevenue = price × buyers / agents` (per potential customer, whether they buy or not). If you give your unit cost (`unitCost` / `--cost`), it adds `expectedProfit = (price − cost) × buyers / agents`.
+El resultado incluye `expectedRevenue = price × buyers / agents` (por cliente potencial, compre o no). Si das tu costo por unidad (`unitCost` / `--cost`), añade `expectedProfit = (price − cost) × buyers / agents`.
 
-Maximizing revenue and maximizing profit give **different prices**: the higher the cost, the more it pays to raise the price, because each sale you lose takes away more margin than you save. With the default values (WTP $30–$80), the price that gives the most profit, measured over 200 runs, is:
+Maximizar el ingreso y maximizar la ganancia dan **precios distintos**: cuanto mayor es el costo, más conviene subir el precio, porque cada venta que pierdes te quita más margen del que ahorras. Con los valores por defecto (WTP $30–$80), el precio que da más ganancia, medido en 200 corridas, es:
 
-| Unit cost | Optimal price | Range with ≥98% of max profit | Profit per potential customer |
+| Costo por unidad | Precio óptimo | Rango con ≥98% de la ganancia máxima | Ganancia por cliente potencial |
 |---|---|---|---|
 | $0 | ~$40 | $34–$44 | ~$32 |
 | $10 | ~$44 | $40–$49 | ~$24 |
 | $20 | ~$51 | $47–$54 | ~$18 |
 | $30 | ~$54 | $53–$56 | ~$12.5 |
 
-With a $20 cost, selling at $15 loses $5 per sale even if 100% buy: the CLI warns about it. These optima depend on the WTP range you assume (for this uniform range they equal ≈ `(max WTP + cost) / 2`), so use them to compare scenarios, not as a guaranteed price.
+Con un costo de $20, vender a $15 pierde $5 por venta aunque compre el 100%: la línea de comandos lo advierte. Estos óptimos dependen del rango de WTP que supongas (para este rango uniforme equivalen a ≈ `(WTP máximo + costo) / 2`), así que úsalos para comparar escenarios, no como un precio garantizado.
 
-## Price sweep: `prezzio sweep`
+## Barrido de precios: `prezzio sweep`
 
-![Bars of profit by price with max revenue and max profit marked](sweep.gif)
+![Barras de ganancia por precio con el máximo de ingreso y el máximo de ganancia marcados](sweep.gif)
 
-Instead of trying prices one by one, sweep a range, average several runs per price and mark the optimum:
+En vez de probar los precios uno por uno, recorre un rango, promedia varias corridas por precio y marca el óptimo:
 
 ```bash
-node src/cli.js sweep 20 100 --step 10 --cost 20
+node src/cli.js sweep 20 100 --step 10 --cost 20 --lang es
 ```
 
 ```
-Price sweep $20–$100 · 9 prices · 100 runs × 30 agents · WTP $30–$80 · cost $20.00
+Barrido de precios $20–$100 · 9 precios · 100 repeticiones × 30 clientes simulados · WTP $30–$80 · costo $20.00
 
-   Price     PMF   Revenue    Profit  Bar: profit
+  Precio     PMF   Ingreso  Ganancia  Barra: ganancia
      $20  100.0%    $20.00     $0.00                          
      $30  100.0%    $30.00    $10.00  ██████████████          
-     $40   80.2%    $32.07    $16.03  ██████████████████████   ◀ max revenue
-     $50   58.9%    $29.45    $17.67  ████████████████████████ ◀ max profit
+     $40   80.2%    $32.07    $16.03  ██████████████████████   ◀ máx. ingreso
+     $50   58.9%    $29.45    $17.67  ████████████████████████ ◀ máx. ganancia
      $60   39.2%    $23.54    $15.69  █████████████████████   
      $70   19.2%    $13.44     $9.60  █████████████           
      $80    0.0%     $0.00     $0.00                          
      $90    0.0%     $0.00     $0.00                          
     $100    0.0%     $0.00     $0.00                          
 
-Price that maximizes revenue:  $40  ($32.07 per potential customer)
-Price that maximizes profit:   $50  ($17.67 per potential customer)
-Near-optimal zone (≥98% of max profit): $50–$50
-Spread at $50 (profit per potential customer): P10 $14.00 · P50 $18.00 · P90 $21.00
-  ↳ varies across 100 simulated cohorts of 30 agents; it does not include uncertainty in your WTP assumption.
-(Base seed 1: the sweep is reproducible)
+Precio que maximiza el ingreso:   $40  ($32.07 por cliente potencial)
+Precio que maximiza la ganancia: $50  ($17.67 por cliente potencial)
+Zona casi óptima (≥98% del máximo de ganancia): $50–$50
+Dispersión a $50 (ganancia por cliente potencial): P10 $14.00 · P50 $18.00 · P90 $21.00
+  ↳ varía entre 100 grupos simulados de 30 clientes; no incluye la incertidumbre de tu supuesto de WTP.
+(Semilla base 1: el barrido se puede reproducir)
 ```
 
-- Each price is simulated with **the same seeds** (100 runs by default, `--runs`), so the curve is smooth and comparable, and the result is reproducible (`--seed` changes the base seed).
-- Accepts `--wtp`, `--features`, `--cost` and `--step` (by default the range divided into 20 steps; maximum 500 prices).
-- Without `--cost` it optimizes revenue; with `--cost`, profit (and it also shows the revenue-maximizing price so you can see the difference).
-- It warns if the optimum falls at an **end** of the range (widen it) or if **no price** yields a positive profit.
-- In code: `sweepPrices({ minPrice, maxPrice, step, runs, seed, unitCost, wtpRange, featuresOffered, persona })` returns `{ points, best, plateau }`.
+- Cada precio se simula con **las mismas semillas** (100 corridas por defecto, `--runs`), así que la curva es suave y comparable, y el resultado es reproducible (`--seed` cambia la semilla base).
+- Acepta `--wtp`, `--features`, `--cost` y `--step` (por defecto el rango dividido en 20 pasos; máximo 500 precios).
+- Sin `--cost` optimiza el ingreso; con `--cost`, la ganancia (y además muestra el precio que maximiza el ingreso para que veas la diferencia).
+- Avisa si el óptimo cae en un **extremo** del rango (ensánchalo) o si **ningún precio** da una ganancia positiva.
+- En código: `sweepPrices({ minPrice, maxPrice, step, runs, seed, unitCost, wtpRange, featuresOffered, persona })` devuelve `{ points, best, plateau }`.
 
-## Fixed costs and break-even (`--fixed-cost`, `--market-size`)
+## Costos fijos y punto de equilibrio (`--fixed-cost`, `--market-size`)
 
-Unit cost tells you the margin per sale; a **fixed cost** (launch, rent, development) tells you how many sales you need to recover it:
+El costo por unidad te dice el margen por venta; un **costo fijo** (lanzamiento, alquiler, desarrollo) te dice cuántas ventas necesitas para recuperarlo:
 
-- `--fixed-cost N` adds **break-even units** = `ceil(fixedCost / (price − unitCost))`. If the price does not cover the unit cost, it prints `never`.
-- `--market-size N` (how many potential customers you really have) turns the buyer *share* into *people*: **expected buyers** = `marketSize × buyer share` and **expected net profit** = `expectedBuyers × margin − fixedCost`.
-- Then you can answer "will I recover my investment?": expected buyers vs break-even units. With `--runs`, you also get the **probability of covering the fixed cost** across simulated cohorts.
+- `--fixed-cost N` añade las **unidades de equilibrio** = `ceil(fixedCost / (price − unitCost))`. Si el precio no cubre el costo por unidad, imprime `nunca`.
+- `--market-size N` (cuántos clientes potenciales tienes de verdad) convierte la *parte* de compradores en *personas*: **compradores esperados** = `marketSize × parte de compradores` y **ganancia neta esperada** = `compradores esperados × margen − fixedCost`.
+- Así puedes responder "¿recuperaré mi inversión?": compradores esperados contra unidades de equilibrio. Con `--runs`, además obtienes la **probabilidad de cubrir el costo fijo** entre los grupos simulados.
 
 ```bash
-node src/cli.js 49 --cost 20 --fixed-cost 5000 --market-size 1000 --seed 8
+node src/cli.js 49 --cost 20 --fixed-cost 5000 --market-size 1000 --seed 8 --lang es
 ```
 
 ```
-Expected profit per potential customer: $18.37 (unit margin $29.00)
-Break-even: 173 units (unit margin $29.00, fixed cost $5,000.00)
-Expected buyers: 633 of 1,000 potential customers
-Expected net profit: $13,366.67 → covers the fixed cost
-(Seed 8: the result is reproducible)
+Ganancia esperada por cliente potencial: $18.37 (margen por unidad $29.00)
+Punto de equilibrio: 173 unidades (margen por unidad $29.00, costo fijo $5,000.00)
+Compradores esperados: 633 de 1,000 clientes potenciales
+Ganancia neta esperada: $13,366.67 → cubre el costo fijo
+(Semilla 8: el resultado se puede reproducir)
 ```
 
-In a sweep you get the same columns for every price:
+En un barrido obtienes las mismas columnas para cada precio (`Equilib.` son las unidades de equilibrio y `P(eq.)` la probabilidad de cubrir el costo fijo):
 
 ```bash
-node src/cli.js sweep 30 80 --step 10 --cost 20 --fixed-cost 5000 --market-size 1000
+node src/cli.js sweep 30 80 --step 10 --cost 20 --fixed-cost 5000 --market-size 1000 --lang es
 ```
 
 ```
-Price sweep $30–$80 · 6 prices · 100 runs × 30 agents · WTP $30–$80 · cost $20.00
+Barrido de precios $30–$80 · 6 precios · 100 repeticiones × 30 clientes simulados · WTP $30–$80 · costo $20.00
 
-   Price     PMF   Revenue    Profit  BE units   Net profit  P(BE)  Bar: profit
+  Precio     PMF   Ingreso  Ganancia  Equilib.    Gan. neta P(eq.)  Barra: ganancia
      $30  100.0%    $30.00    $10.00       500    $5,000.00   100%  ██████████████          
-     $40   80.2%    $32.07    $16.03       250   $11,033.33   100%  ██████████████████████   ◀ max revenue
-     $50   58.9%    $29.45    $17.67       167   $12,670.00   100%  ████████████████████████ ◀ max profit
+     $40   80.2%    $32.07    $16.03       250   $11,033.33   100%  ██████████████████████   ◀ máx. ingreso
+     $50   58.9%    $29.45    $17.67       167   $12,670.00   100%  ████████████████████████ ◀ máx. ganancia
      $60   39.2%    $23.54    $15.69       125   $10,693.33   100%  █████████████████████   
      $70   19.2%    $13.44     $9.60       100    $4,600.00    96%  █████████████           
      $80    0.0%     $0.00     $0.00        84   -$5,000.00     0%                          
 
-Price that maximizes revenue:  $40  ($32.07 per potential customer)
-Price that maximizes profit:   $50  ($17.67 per potential customer)
-Near-optimal zone (≥98% of max profit): $50–$50
-At $50: 589 expected buyers of 1,000 → net profit $12,670.00 (covers the fixed cost in 100% of simulated cohorts).
-Spread at $50 (profit per potential customer): P10 $14.00 · P50 $18.00 · P90 $21.00
-  ↳ varies across 100 simulated cohorts of 30 agents; it does not include uncertainty in your WTP assumption.
-(Base seed 1: the sweep is reproducible)
+Precio que maximiza el ingreso:   $40  ($32.07 por cliente potencial)
+Precio que maximiza la ganancia: $50  ($17.67 por cliente potencial)
+Zona casi óptima (≥98% del máximo de ganancia): $50–$50
+A $50: 589 compradores esperados de 1,000 → ganancia neta $12,670.00 (cubre el costo fijo en el 100% de los grupos simulados).
+Dispersión a $50 (ganancia por cliente potencial): P10 $14.00 · P50 $18.00 · P90 $21.00
+  ↳ varía entre 100 grupos simulados de 30 clientes; no incluye la incertidumbre de tu supuesto de WTP.
+(Semilla base 1: el barrido se puede reproducir)
 ```
 
-Things worth knowing:
+Conviene saber:
 
-- **The fixed cost does not change the profit-optimal price** (it shifts every price's profit by the same amount); it changes whether *any* price is worth it, and how many sales you need. The same goes for `--market-size`, which only scales the result.
-- Without `--market-size` the tool can only print the break-even units; it cannot know whether your market is big enough.
-- `--market-size` is **your** number. An optimistic market size is the easiest way to fool yourself: try a pessimistic one too.
-- In code: `fixedCost` and `marketSize` are accepted by `runAbsSimulation`, `quickValidate`, `runMonteCarlo` and `sweepPrices`; `computeEconomics()` is exported.
+- **El costo fijo no cambia el precio que maximiza la ganancia** (desplaza la ganancia de todos los precios en la misma cantidad); cambia si *algún* precio vale la pena, y cuántas ventas necesitas. Lo mismo vale para `--market-size`, que solo escala el resultado.
+- Sin `--market-size` la herramienta solo puede imprimir las unidades de equilibrio; no puede saber si tu mercado es suficientemente grande.
+- `--market-size` es un número **tuyo**. Un tamaño de mercado optimista es la forma más fácil de engañarte: prueba también uno pesimista.
+- En código: `fixedCost` y `marketSize` los aceptan `runAbsSimulation`, `quickValidate`, `runMonteCarlo` y `sweepPrices`; `computeEconomics()` se exporta.
 
-## Spread: P10 / P50 / P90 (`--runs`)
+## Dispersión: P10 / P50 / P90 (`--runs`)
 
-A single run of 30 agents is noisy. With `--runs N` the tool simulates N independent cohorts and reports the **mean** plus the **P10 / P50 / P90** band (pessimistic / median / optimistic):
+Una sola corrida de 30 agentes es ruidosa. Con `--runs N` la herramienta simula N grupos independientes e informa la **media** más la banda **P10 / P50 / P90** (pesimista / mediana / optimista):
 
 ```bash
-node src/cli.js 49 --runs 200 --cost 20 --seed 1
+node src/cli.js 49 --runs 200 --cost 20 --seed 1 --lang es
 ```
 
 ```
-Price: $49
-Runs: 200 × 30 agents
-PMF Score: 61.5% mean (P10 50.0% · P50 61.7% · P90 73.3%)
-Expected revenue per potential customer: $30.14 mean (P10 $24.50 · P50 $30.21 · P90 $35.93)
-Expected profit per potential customer: $17.84 mean (P10 $14.50 · P50 $17.89 · P90 $21.27)
-  ↳ P10–P90 varies across simulated cohorts; it does not include uncertainty in your WTP assumption.
-(Base seed 1: the result is reproducible)
+Precio: $49
+Repeticiones: 200 × 30 clientes simulados
+Puntaje PMF: 61.5% de media (P10 50.0% · P50 61.7% · P90 73.3%)
+Ingreso esperado por cliente potencial: $30.14 de media (P10 $24.50 · P50 $30.22 · P90 $35.93)
+Ganancia esperada por cliente potencial: $17.84 de media (P10 $14.50 · P50 $17.88 · P90 $21.27)
+  ↳ P10–P90 varía entre grupos simulados de clientes; no incluye la incertidumbre de tu supuesto de WTP.
+(Semilla base 1: el resultado se puede reproducir)
 ```
 
-**More agents, steadier results.** `--agents N` sets how many agents each cohort has (default 30). Same price, 200 cohorts, seed 1:
+**Más agentes, resultados más estables.** `--agents N` fija cuántos agentes tiene cada grupo (30 por defecto). Mismo precio, 200 grupos, semilla 1:
 
-| `--agents` | PMF mean | P10 – P90 | Band width |
+| `--agents` | PMF medio | P10 – P90 | Ancho de la banda |
 |---|---|---|---|
 | 30 | 61.5% | 50.0% – 73.3% | 23.3 pts |
 | 100 | 61.9% | 56.0% – 68.0% | 12.0 pts |
 | 1000 | 62.0% | 59.7% – 64.0% | 4.3 pts |
 
-The mean barely moves; the noise shrinks roughly with the square root of the agent count. It only reduces sampling noise: it does not make your WTP assumption any more certain. Accepted range: 1 to 1,000,000 (code: `numAgents`).
+La media casi no se mueve; el ruido se reduce aproximadamente con la raíz cuadrada del número de agentes. Solo reduce el ruido de muestreo: no hace más cierto tu supuesto de WTP. Rango aceptado: de 1 a 1,000,000 (código: `numAgents`).
 
-- **What the band means:** how much the outcome varies *between simulated cohorts* of agents (sampling noise). It does **not** include uncertainty in your assumptions (the WTP range): for that, repeat with different `--wtp` values, as in the cafe example.
-- In `prezzio sweep` the table shows the band at the optimal price, and `--format json|csv` include P10/P50/P90 for every price.
-- In code: `runMonteCarlo({ price, runs, seed, unitCost, ... })` returns `{ pmfScore, expectedRevenue, expectedProfit }`, each with `{ mean, p10, p50, p90 }`; every `sweepPrices` point has a `range` with the same bands.
+- **Qué significa la banda:** cuánto varía el resultado *entre grupos simulados* de agentes (ruido de muestreo). **No** incluye la incertidumbre de tus supuestos (el rango de WTP): para eso, repite con distintos valores de `--wtp`, como en el ejemplo de la cafetería.
+- En `prezzio sweep` la tabla muestra la banda al precio óptimo, y `--format json|csv` incluyen P10/P50/P90 para cada precio.
+- En código: `runMonteCarlo({ price, runs, seed, unitCost, ... })` devuelve `{ pmfScore, expectedRevenue, expectedProfit }`, cada uno con `{ mean, p10, p50, p90 }`; cada punto de `sweepPrices` tiene un `range` con las mismas bandas.
 
-## How long does it take to find the price by testing it? (`prezzio experiment`)
+## ¿Cuánto tarda en hallarse el precio probándolo? (`prezzio experiment`)
 
-![Three ways of searching for the price: the chance of recommending a near-best price grows with the visitors, fastest for the bandit](experiment.gif)
+![Tres formas de buscar el precio: la probabilidad de recomendar un precio casi óptimo crece con los visitantes, más rápido con el bandido](experiment.gif)
 
-Everything above assumes you can simulate the market. In real life you find out by **charging different prices to real visitors, one at a time**, and every visitor who sees a bad price is revenue lost. `prezzio experiment` simulates that: the same visitors go through three ways of searching for the price, and it measures what each costs and how fast it finds the right one.
+Todo lo anterior supone que puedes simular el mercado. En la vida real lo descubres **cobrando precios distintos a visitantes reales, uno a uno**, y cada visitante que ve un mal precio es ingreso perdido. `prezzio experiment` simula eso: los mismos visitantes pasan por tres formas de buscar el precio, y mide lo que cuesta cada una y qué tan rápido halla el correcto.
 
 ```bash
-node src/cli.js experiment 30 80 --wtp 30,80 --seed 1 --visitors 2000 --runs 30
+node src/cli.js experiment 30 80 --wtp 30,80 --seed 1 --visitors 2000 --runs 30 --lang es
 ```
 
 ```
-Price experiment: 2,000 visitors see one price each, 6 candidate prices ($30.00–$80.00), 30 simulated experiments
-Truth (20,000 simulated customers): best price $40 → $31.99 revenue per visitor. Within 2% of the best: $40.
+Experimento de precios: 2,000 visitantes ven un precio cada uno, 6 precios candidatos ($30.00–$80.00), 30 experimentos simulados
+La verdad (20,000 clientes simulados): mejor precio $40 → $31.99 de ingreso por visitante. A menos del 2% del mejor: $40.
   $30: $30.00 · $40: $31.99 ◀ · $50: $29.81 · $60: $23.77 · $70: $13.97 · $80: $0.00
-  Strategy        Value/visitor  Of the best  Lost/visitor  At a near-best price  Found it by the end
+  Método           Valor/visit.    Del mejor  Pérd./visit.      Cerca del óptimo    Lo halló al final
   thompson               $30.78        96.2%         $1.21                   73%  100%
   epsilon-greedy         $30.16        94.3%         $1.83                   60%  70%
   ab-test                $28.76        89.9%         $3.23                   49%  60%
-Chance of recommending a near-best price after N visitors:
-  visitors            25   100   300   750 1,500 2,000
+Probabilidad de recomendar un precio casi óptimo tras N visitantes:
+  visitas             25   100   300   750 1,500 2,000
   thompson           20%   50%   63%   87%   97%  100%
   epsilon-greedy     40%   57%   53%   67%   77%   70%
   ab-test            23%   43%   67%   60%   60%   60%
-Visitors needed for 90% confidence: thompson 1,000 · epsilon-greedy not reached · ab-test not reached
-Cost of experimenting: thompson loses $1.21 per visitor (3.8%) against always charging the best price.
-This measures how costly and slow it is to find the price by testing, in the market you assumed: the real market may be easier or harder.
+Visitantes necesarios para un 90% de confianza: thompson 1,000 · epsilon-greedy no se alcanza · ab-test no se alcanza
+Costo de experimentar: thompson pierde $1.21 por visitante (3.8%) frente a cobrar siempre el mejor precio.
+Esto mide cuánto cuesta y cuánto tarda hallar el precio probando, en el mercado que supusiste: el mercado real puede ser más fácil o más difícil.
 ```
 
-The three strategies:
-- **thompson**: a bandit. It keeps trying the prices that might still be the best, and less and less the ones that look bad.
-- **epsilon-greedy**: charges the best price so far, except `--epsilon` (10%) of the time, when it picks a random one.
-- **ab-test**: the classic test. The first `--test-share` (25%) of the visitors are split equally among all prices; then everyone gets the winner.
+Los tres métodos:
+- **thompson**: un bandido. Sigue probando los precios que aún podrían ser los mejores, y cada vez menos los que parecen malos.
+- **epsilon-greedy**: cobra el mejor precio hasta el momento, salvo `--epsilon` (10%) de las veces, cuando elige uno al azar.
+- **ab-test**: la prueba clásica. El primer `--test-share` (25%) de los visitantes se reparte por igual entre todos los precios; luego todos reciben el ganador.
 
-How to read it:
-- **Truth**: the expected revenue (profit with `--cost`) per visitor of each candidate price, measured on 20,000 simulated customers that no experiment sees. The best price and the ones within 2% of it come from here.
-- **Of the best / Lost per visitor**: what the strategy earned on average per visitor against always charging the best price: the **cost of experimenting**.
-- **Found it by the end**: how often the strategy's final recommendation is a price within 2% of the best.
-- **Chance after N visitors**: how that probability grows with the number of visitors, and the visitors needed to reach 90%. If a row says `not reached`, the prices are too close to tell apart with that many visitors, or you need more.
+Cómo leerlo:
+- **La verdad**: el ingreso esperado (la ganancia con `--cost`) por visitante de cada precio candidato, medido sobre 20,000 clientes simulados que ningún experimento ve. De aquí salen el mejor precio y los que están a menos del 2% de él.
+- **Del mejor / Pérdida por visitante**: lo que el método ganó en promedio por visitante frente a cobrar siempre el mejor precio: el **costo de experimentar**.
+- **Lo halló al final**: con qué frecuencia la recomendación final del método es un precio a menos del 2% del mejor.
+- **Probabilidad tras N visitantes**: cómo crece esa probabilidad con el número de visitantes, y los visitantes necesarios para llegar al 90%. Si una fila dice `no se alcanza`, los precios están demasiado cerca para distinguirlos con tantos visitantes, o necesitas más.
 
-- Options: `--visitors N` (10 to 100000, default 2000), `--runs N` (simulated experiments, default 30), `--strategies a,b`, `--epsilon E`, `--test-share S`, `--step N` to set the candidate prices (default: 6 between min and max, at most 50), `--cost C` to score by profit, `--format json|csv`, and in `--config`: `visitors`, `strategies`, `epsilon`, `testShare`. In code: `runPriceExperiment({ prices, visitors, runs, ... })`.
-- It uses the market you assume (`--wtp`, `--distribution`, `--segments`...), so it measures **how costly and slow it is to find the price in that market**, not what the real market is. Pair it with `prezzio learn`: once you have real results, learn from them; before that, this tells you how many visitors a price test needs.
-- A price test also has things the simulation leaves out: customers who see two prices and compare them, weekday effects, and the time visitors take to arrive.
+- Opciones: `--visitors N` (de 10 a 100000, por defecto 2000), `--runs N` (experimentos simulados, por defecto 30), `--strategies a,b`, `--epsilon E`, `--test-share S`, `--step N` para fijar los precios candidatos (por defecto: 6 entre el mínimo y el máximo, como máximo 50), `--cost C` para puntuar por ganancia, `--format json|csv`, y en `--config`: `visitors`, `strategies`, `epsilon`, `testShare`. En código: `runPriceExperiment({ prices, visitors, runs, ... })`.
+- Usa el mercado que supones (`--wtp`, `--distribution`, `--segments`...), así que mide **cuánto cuesta y cuánto tarda hallar el precio en ese mercado**, no cómo es el mercado real. Combínalo con `prezzio learn`: cuando tengas resultados reales, aprende de ellos; antes de eso, esto te dice cuántos visitantes necesita una prueba de precio.
+- Una prueba de precio también tiene cosas que la simulación deja fuera: clientes que ven dos precios y los comparan, efectos de los días de la semana y el tiempo que tardan en llegar los visitantes.
 
-## Output formats (`--format`)
+## Formatos de salida (`--format`)
 
-After most commands a one-line **tip** goes to stderr (never stdout or the data): it says which assumption to verify with real customers (the built-in WTP range, your own range, or survey answers). Set `ABS_NO_TIPS=1`, or pass `-q` (`--quiet`) for one run, to silence it. Warnings and errors are never hidden.
+Después de la mayoría de los comandos, un **consejo** de una línea va a stderr (nunca a stdout ni a los datos): dice qué supuesto verificar con clientes reales (el rango de WTP incorporado, tu propio rango o las respuestas de una encuesta). Define `ABS_NO_TIPS=1`, o pasa `-q` (`--quiet`) en una corrida, para silenciarlo. Las advertencias y los errores nunca se ocultan.
 
-`--format table` (default), `json` or `csv`. In `json`/`csv` mode stdout contains only data (notes and warnings go to stderr), so you can pipe it: `node src/cli.js sweep 20 100 --cost 20 --format csv > sweep.csv`.
+`--format table` (por defecto), `json` o `csv`. En modo `json`/`csv`, stdout contiene solo datos (las notas y advertencias van a stderr), así que puedes encadenarlo: `node src/cli.js sweep 20 100 --cost 20 --format csv > sweep.csv`.

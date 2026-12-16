@@ -1,122 +1,122 @@
-# Credit: a worked case, vehicle loans to businesses
+# Crédito: un caso resuelto, préstamos de vehículos a empresas
 
-Three exercises on one synthetic case: a lender that finances vehicles for companies. They show what the credit simulator can answer today, and where it stops.
+Tres ejercicios sobre un caso sintético: un prestamista que financia vehículos a empresas. Muestran lo que el simulador de crédito puede responder hoy y dónde se detiene.
 
-> **Scenario tool, not a credit model, and not legal advice.** Everything below is an illustrative assumption: the applicants, the risk, the loss on default and the rates they would accept are not measured. Nothing here is a regulatory limit, and this page does not give legal rules (the last section says what the official sources cover and what was read): rules, legal caps and provisioning depend on the type of lender and operation, and need the official text and a legal review. If a legal maximum rate applies to your operation, verify it and pass it with `--cap`.
+> **Herramienta de escenarios, no un modelo de crédito ni asesoría legal.** Todo lo de abajo es un supuesto ilustrativo: los solicitantes, el riesgo, la pérdida en caso de impago y las tasas que aceptarían no están medidos. Nada de esto es un límite regulatorio, y esta página no da reglas legales (la última sección dice qué cubren las fuentes oficiales y qué se leyó): las reglas, los topes legales y las provisiones dependen del tipo de prestamista y de operación, y necesitan el texto oficial y una revisión legal. Si a tu operación le aplica una tasa máxima legal, verifícala y pásala con `--cap`.
 
-## The case
+## El caso
 
-| Assumption | Value | Where it comes from |
+| Supuesto | Valor | De dónde sale |
 |---|---|---|
-| Loan | 160,000 (vehicle 200,000, 20% down) over 48 months | illustrative |
-| Cost of funds | 8% a year | `--funding 8` |
-| Median default probability | 4% **over 12 months** (the engine converts it to the 48-month term) | `--pd 4` |
-| Loss given default | 35% of the outstanding balance | `--lgd 0.35`: a number **you** choose, it is not derived from the loan-to-value |
-| Cost per loan granted | 2,500 | `--opex 2500` |
-| Highest rate each applicant would accept | between 12% and 35% | `--rmax 12,35`: an assumption, not data |
-| Adverse selection | 0.5 (0 = none, 1 = risky applicants tolerate much higher rates) | `--rho 0.5` |
+| Préstamo | 160,000 (vehículo de 200,000, 20% de cuota inicial) a 48 meses | ilustrativo |
+| Costo de fondeo | 8% al año | `--funding 8` |
+| Probabilidad mediana de impago | 4% **a 12 meses** (el motor la convierte al plazo de 48 meses) | `--pd 4` |
+| Pérdida en caso de impago | 35% del saldo pendiente | `--lgd 0.35`: un número que **tú** eliges, no se deriva de la relación préstamo-valor |
+| Costo por préstamo otorgado | 2,500 | `--opex 2500` |
+| La tasa más alta que cada solicitante aceptaría | entre 12% y 35% | `--rmax 12,35`: un supuesto, no un dato |
+| Selección adversa | 0.5 (0 = ninguna, 1 = los solicitantes riesgosos toleran tasas mucho más altas) | `--rho 0.5` |
 
-Profit is the expected profit over the life of the loan, per applicant (those who do not take the loan count as zero), **not discounted**. "Profit / amount" divides it by the amount lent, so loans of different size can be compared.
+La ganancia es la ganancia esperada durante la vida del préstamo, por solicitante (quienes no toman el préstamo cuentan como cero), **sin descontar**. "Ganancia / monto" la divide por el monto prestado, para poder comparar préstamos de distinto tamaño.
 
-## Exercise 1: the rate and adverse selection
+## Ejercicio 1: la tasa y la selección adversa
 
 ```bash
 node src/credit-cli.js 10 35 --step 1 --amount 160000 --term 48 --funding 8 --pd 4 --lgd 0.35 --opex 2500 --rmax 12,35 --rho 0.5 --seed 42
 ```
 
-Repeat with `--rho 0` and `--rho 0.8`:
+Repite con `--rho 0` y `--rho 0.8`:
 
-| Scenario | Best rate | Approved | Take-up | PD of booked | Profit per applicant | Profit / amount |
+| Escenario | Mejor tasa | Aprobados | Aceptación | PD de lo otorgado | Ganancia por solicitante | Ganancia / monto |
 |---|---|---|---|---|---|---|
-| `--rho 0` (no adverse selection) | 23% | 100.0% | 52.5% | 5.0% | 22,931 | 14.3% |
+| `--rho 0` (sin selección adversa) | 23% | 100.0% | 52.5% | 5.0% | 22,931 | 14.3% |
 | `--rho 0.5` (base) | 23% | 100.0% | 52.5% | 6.4% | 21,440 | 13.4% |
-| `--rho 0.8` (strong) | 22% | 100.0% | 56.5% | 6.8% | 20,582 | 12.9% |
+| `--rho 0.8` (fuerte) | 22% | 100.0% | 56.5% | 6.8% | 20,582 | 12.9% |
 
-- The best rate barely moves with `--rho` (23% to 22%), but how much you **earn** does: 22,931 without adverse selection against 20,582 with strong adverse selection. Adverse selection changes your profit more than your price.
-- **18% against 22%** (base case):
+- La mejor tasa casi no se mueve con `--rho` (de 23% a 22%), pero cuánto **ganas** sí: 22,931 sin selección adversa contra 20,582 con selección adversa fuerte. La selección adversa cambia tu ganancia más que tu precio.
+- **18% contra 22%** (caso base):
 
-| Rate | Take-up | PD of booked | Profit per applicant |
+| Tasa | Aceptación | PD de lo otorgado | Ganancia por solicitante |
 |---|---|---|---|
 | 18% | 74.1% | 5.2% | 18,537 |
 | 22% | 56.6% | 6.2% | 21,357 |
 
-  Charging 22% loses a quarter of the borrowers who would accept 18% (take-up 56.6% against 74.1%), but the ones who stay pay enough to earn more per applicant. The loan book is also riskier (6.2% against 5.2%).
+  Cobrar 22% pierde a una cuarta parte de los prestatarios que aceptarían 18% (aceptación de 56.6% contra 74.1%), pero los que se quedan pagan lo suficiente para ganar más por solicitante. La cartera también es más riesgosa (6.2% contra 5.2%).
 
-## Exercise 2: loan size and loss on default
+## Ejercicio 2: tamaño del préstamo y pérdida en caso de impago
 
 ```bash
 node src/credit-cli.js 10 35 --step 1 --amount 180000 --term 48 --funding 8 --pd 4 --lgd 0.45 --opex 2500 --rmax 12,35 --rho 0.5 --seed 42
 ```
 
-Repeat with `--amount 160000 --lgd 0.35` and `--amount 140000 --lgd 0.25`:
+Repite con `--amount 160000 --lgd 0.35` y `--amount 140000 --lgd 0.25`:
 
-| Scenario | Best rate | Approved | Take-up | PD of booked | Profit per applicant | Profit / amount |
+| Escenario | Mejor tasa | Aprobados | Aceptación | PD de lo otorgado | Ganancia por solicitante | Ganancia / monto |
 |---|---|---|---|---|---|---|
-| 180,000 and LGD 0.45 | 23% | 100.0% | 52.5% | 6.4% | 22,997 | 12.8% |
-| 160,000 and LGD 0.35 (base) | 23% | 100.0% | 52.5% | 6.4% | 21,440 | 13.4% |
-| 140,000 and LGD 0.25 | 23% | 100.0% | 52.5% | 6.4% | 19,596 | 14.0% |
+| 180,000 y LGD 0.45 | 23% | 100.0% | 52.5% | 6.4% | 22,997 | 12.8% |
+| 160,000 y LGD 0.35 (base) | 23% | 100.0% | 52.5% | 6.4% | 21,440 | 13.4% |
+| 140,000 y LGD 0.25 | 23% | 100.0% | 52.5% | 6.4% | 19,596 | 14.0% |
 
-- Compare **profit / amount**, not the absolute profit: the absolute figure rises with the loan size and says nothing about which loan is better.
-- The best rate is the same in the three cases, because the applicants' acceptance does not depend on the amount or on the LGD in this model.
-- **The LGD is an input.** A bigger down payment does not lower it by itself: you choose a smaller LGD, and the table shows what that choice is worth (14.0% against 12.8%). The engine does not model the value of the vehicle, its depreciation or the cost of recovering it.
+- Compara la **ganancia / monto**, no la ganancia absoluta: la cifra absoluta sube con el tamaño del préstamo y no dice cuál préstamo es mejor.
+- La mejor tasa es la misma en los tres casos, porque en este modelo la aceptación de los solicitantes no depende del monto ni de la LGD.
+- **La LGD es una entrada.** Una cuota inicial mayor no la baja por sí sola: tú eliges una LGD menor, y la tabla muestra cuánto vale esa elección (14.0% contra 12.8%). El motor no modela el valor del vehículo, su depreciación ni el costo de recuperarlo.
 
-## Exercise 3: stress
+## Ejercicio 3: estrés
 
-| | Funding | PD | LGD | Rho |
+| | Fondeo | PD | LGD | Rho |
 |---|---|---|---|---|
 | Base | 8% | 4% | 0.35 | 0.5 |
-| Adverse | 11% | 8% | 0.50 | 0.7 |
-| Severe | 14% | 15% | 0.65 | 0.9 |
+| Adverso | 11% | 8% | 0.50 | 0.7 |
+| Severo | 14% | 15% | 0.65 | 0.9 |
 
 ```bash
 node src/credit-cli.js 10 35 --step 1 --amount 160000 --term 48 --funding 14 --pd 15 --lgd 0.65 --opex 2500 --rmax 12,35 --rho 0.9 --seed 42
 ```
 
-The three scenarios in one command, with the rate that holds up across them (the `adverse` and `severe` presets are exactly these shifts):
+Los tres escenarios en un solo comando, con la tasa que aguanta en todos (los presets `adverse` y `severe` son exactamente estos desplazamientos):
 
 ```bash
 node src/credit-cli.js stress 10 35 --step 1 --amount 160000 --term 48 --funding 8 --pd 4 --lgd 0.35 --opex 2500 --rmax 12,35 --rho 0.5 --seed 42
 ```
 
-A defensive response to the severe case: a smaller loan, a lower assumed loss (a better guarantee) and a cap on the risk you accept: `--amount 140000 --lgd 0.55 --max-pd 8`.
+Una respuesta defensiva al caso severo: un préstamo menor, una pérdida supuesta más baja (una mejor garantía) y un tope al riesgo que aceptas: `--amount 140000 --lgd 0.55 --max-pd 8`.
 
-| Scenario | Best rate | Approved | Take-up | PD of booked | Profit per applicant | Profit / amount |
+| Escenario | Mejor tasa | Aprobados | Aceptación | PD de lo otorgado | Ganancia por solicitante | Ganancia / monto |
 |---|---|---|---|---|---|---|
 | Base | 23% | 100.0% | 52.5% | 6.4% | 21,440 | 13.4% |
-| Adverse: funding 11, PD 8, LGD 0.50, rho 0.7 | 25% | 100.0% | 43.7% | 15.4% | 6,932 | 4.3% |
-| Severe: funding 14, PD 15, LGD 0.65, rho 0.9 | none is profitable | | | | |
-| Defensive (severe, amount 140,000, LGD 0.55, `--max-pd 8`) | 20% | 21.6% | 1.6% | 5.9% | 84 | 0.1% |
+| Adverso: fondeo 11, PD 8, LGD 0.50, rho 0.7 | 25% | 100.0% | 43.7% | 15.4% | 6,932 | 4.3% |
+| Severo: fondeo 14, PD 15, LGD 0.65, rho 0.9 | ninguna es rentable | | | | |
+| Defensivo (severo, monto 140,000, LGD 0.55, `--max-pd 8`) | 20% | 21.6% | 1.6% | 5.9% | 84 | 0.1% |
 
-- In the severe case **no rate in the range is profitable**: the simulator says so (`WARNING`, and `profitable: false` in the json). Read it as "there is no viable region with these assumptions", not as "the best rate is 35%".
-- The defensive response only gets to break-even: it approves 21.6% of applicants, 1.6% end up booked, and the profit is 84 per applicant. It is a result about **not lending**, not about pricing.
-- The stress is parametric. It changes funding, risk, loss and adverse selection together; it does not model fuel prices, the customers' revenue, or the correlation between defaults in a portfolio.
+- En el caso severo **ninguna tasa del rango es rentable**: el simulador lo dice (`WARNING`, y `profitable: false` en el json). Léelo como "con estos supuestos no existe una región viable", no como "la mejor tasa es 35%".
+- La respuesta defensiva solo llega al equilibrio: aprueba al 21.6% de los solicitantes, el 1.6% termina otorgado y la ganancia es de 84 por solicitante. Es un resultado sobre **no prestar**, no sobre fijar precios.
+- El estrés es paramétrico. Cambia a la vez el fondeo, el riesgo, la pérdida y la selección adversa; no modela el precio del combustible, los ingresos de los clientes ni la correlación entre impagos en una cartera.
 
-## Where to check the rules (reviewed on 2026-12-11, not legal advice)
+## Dónde revisar las normas (revisado el 2026-12-11, no es asesoría legal)
 
-This page does not summarize regulation as a whole. The sources below were read on the sites of the issuing bodies, and the table says **what was read and what was not**: some were read in full, others only in part, and one only through its official listing. Rules are amended; confirm the current text for your type of lender and operation with a legal review.
+Esta página no resume la regulación en su conjunto. Las fuentes de abajo se leyeron en los sitios de los organismos que las emiten, y la tabla dice **lo que se leyó y lo que no**: algunas se leyeron completas, otras solo en parte, y una solo a través de su listado oficial. Las normas se modifican; confirma el texto vigente para tu tipo de prestamista y de operación con una revisión legal.
 
-| Source | What was read | What it says (scope, not limits) | Not read |
+| Fuente | Lo que se leyó | Lo que dice (alcance, no límites) | No leído |
 |---|---|---|---|
-| SBS, Resolution 3780-2011 | The original text, in a copy from the SBS site that already carries a later note on one chapter | [Regulation on credit risk management](https://intranet2.sbs.gob.pe/dv_int_cn/774/v3.0/Adjuntos/3780-2011.r.pdf), dated 31 March 2011. Its scope lists the financial-system companies, the state development banks and funds, and some cooperatives and benefit funds. Lending companies registered only for money-laundering prevention do not appear in that list | Amendments after that copy: use the consolidated version on the SBS site |
-| SBS, Resolution 00053-2023 | The full text | [Regulation on model risk management](https://intranet2.sbs.gob.pe/dv_int_cn/2240/v1.0/Adjuntos/0053-2023.R.pdf), dated 6 January 2023. It applies to the companies in its scope that use models to manage risk. It defines a model broadly: a quantitative method that turns assumptions and data into estimates used to decide. It has staged compliance dates | Later amendments |
-| SBS, Resolution 00650-2024 | The opening of the text on El Peruano: considerations, scope and definitions | [Registry norm](https://busquedas.elperuano.pe/dispositivo/NL/2264383-1), dated 22 February 2024. It covers exchange houses and lending or pawn companies, and its title says they are supervised for money-laundering and terrorism-financing prevention | The rest of the text (registration requirements, cancellation) |
-| Law 31143 | The full text on El Peruano | [Law](https://busquedas.elperuano.pe/dispositivo/NL/1936151-1), published 18 March 2021. It makes the BCRP maximum rates apply **exclusively** to consumer credit, low-amount consumer credit, and credit for small and micro businesses | Later amendments |
-| BCRP, maximum compensatory rate | The BCRP [page with the rates in force](https://www.bcrp.gob.pe/sistema-financiero/tasas-maximas-de-interes-compensatorio.html), checked on 10 December 2026 | The BCRP publishes it for soles and for dollars and recalculates it every six months. No figure is copied here | Circular 0008-2021-BCRP itself: the PDF could not be read |
-| SUNARP, Resolution 013-2025-SUNARP/SN | The [resolution page](https://www.gob.pe/institucion/sunarp/normas-legales/6400970-013-2025-sunarp-sn) and the [collection of rules](https://www.gob.pe/institucion/sunarp/colecciones/66905-marco-normativo-del-sistema-informativo-de-garantias-mobiliarias-sigm) | Approves, on 22 January 2025, the directive on access to the movable-collateral information system (SIGM). The collection lists a separate resolution that starts the system on 2 March 2025, and others after it | The text of the directive |
+| SBS, Resolución 3780-2011 | El texto original, en una copia del sitio de la SBS que ya lleva una nota posterior sobre un capítulo | [Reglamento de gestión del riesgo de crédito](https://intranet2.sbs.gob.pe/dv_int_cn/774/v3.0/Adjuntos/3780-2011.r.pdf), del 31 de marzo de 2011. Su alcance enumera las empresas del sistema financiero, los bancos y fondos estatales de desarrollo, y algunas cooperativas y fondos de beneficios. Las empresas de préstamos inscritas solo para la prevención del lavado de activos no figuran en esa lista | Las modificaciones posteriores a esa copia: usa la versión consolidada del sitio de la SBS |
+| SBS, Resolución 00053-2023 | El texto completo | [Reglamento de gestión del riesgo de modelo](https://intranet2.sbs.gob.pe/dv_int_cn/2240/v1.0/Adjuntos/0053-2023.R.pdf), del 6 de enero de 2023. Se aplica a las empresas de su alcance que usan modelos para gestionar el riesgo. Define un modelo en sentido amplio: un método cuantitativo que convierte supuestos y datos en estimaciones usadas para decidir. Tiene fechas de cumplimiento escalonadas | Las modificaciones posteriores |
+| SBS, Resolución 00650-2024 | El inicio del texto en El Peruano: considerandos, alcance y definiciones | [Norma de registro](https://busquedas.elperuano.pe/dispositivo/NL/2264383-1), del 22 de febrero de 2024. Cubre a las casas de cambio y a las empresas de préstamos o de empeño, y su título dice que se supervisan por la prevención del lavado de activos y del financiamiento del terrorismo | El resto del texto (requisitos de inscripción, cancelación) |
+| Ley 31143 | El texto completo en El Peruano | [Ley](https://busquedas.elperuano.pe/dispositivo/NL/1936151-1), publicada el 18 de marzo de 2021. Hace que las tasas máximas del BCRP se apliquen **exclusivamente** al crédito de consumo, al crédito de consumo de monto bajo y al crédito a la pequeña y microempresa | Las modificaciones posteriores |
+| BCRP, tasa máxima de interés compensatorio | La [página del BCRP con las tasas vigentes](https://www.bcrp.gob.pe/sistema-financiero/tasas-maximas-de-interes-compensatorio.html), consultada el 10 de diciembre de 2026 | El BCRP la publica para soles y para dólares y la recalcula cada seis meses. Aquí no se copia ninguna cifra | La propia Circular 0008-2021-BCRP: no se pudo leer el PDF |
+| SUNARP, Resolución 013-2025-SUNARP/SN | La [página de la resolución](https://www.gob.pe/institucion/sunarp/normas-legales/6400970-013-2025-sunarp-sn) y la [colección de normas](https://www.gob.pe/institucion/sunarp/colecciones/66905-marco-normativo-del-sistema-informativo-de-garantias-mobiliarias-sigm) | Aprueba, el 22 de enero de 2025, la directiva de acceso al sistema de información de garantías mobiliarias (SIGM). La colección enumera una resolución aparte que pone en marcha el sistema el 2 de marzo de 2025, y otras posteriores | El texto de la directiva |
 
-What this means for the case, to confirm with legal advice:
+Qué significa esto para el caso, a confirmar con asesoría legal:
 
-- **The maximum rate may not apply to your borrowers.** According to the law, it covers consumer credit and credit for small and micro businesses. A vehicle loan to a medium or large company is outside those categories, unless the borrower falls in one of them. Do not pass `--cap` just because the option exists: pass it only if the cap applies to the operation.
-- **Which regime your lender is in decides which rules apply.** The credit-risk regulation lists the supervised financial companies; a lending company registered only for money-laundering prevention is under a different norm.
-- **A simulator used to manage risk can be a "model".** If a supervised company used a tool like this one to take risk decisions, the broad definition in the model-risk regulation may apply to it, with its validation and monitoring duties. This page does not say it does: ask your compliance team.
+- **La tasa máxima puede no aplicar a tus prestatarios.** Según la ley, cubre el crédito de consumo y el crédito a la pequeña y microempresa. Un préstamo de vehículos a una empresa mediana o grande queda fuera de esas categorías, salvo que el prestatario caiga en una de ellas. No pases `--cap` solo porque la opción exista: pásala únicamente si el tope aplica a la operación.
+- **El régimen en que está tu prestamista decide qué reglas aplican.** El reglamento de riesgo de crédito enumera las empresas financieras supervisadas; una empresa de préstamos inscrita solo para la prevención del lavado de activos está bajo otra norma.
+- **Un simulador usado para gestionar el riesgo puede ser un "modelo".** Si una empresa supervisada usara una herramienta como esta para tomar decisiones de riesgo, la definición amplia del reglamento de riesgo de modelo podría alcanzarla, con sus deberes de validación y seguimiento. Esta página no dice que así sea: pregunta a tu equipo de cumplimiento.
 
-No limit or figure from these sources is copied here: they change, and they must come from the current official text.
+Aquí no se copia ningún límite ni cifra de estas fuentes: cambian, y deben salir del texto oficial vigente.
 
-## What it does not model
+## Lo que no modela
 
-- The collateral: its value, depreciation, the loan-to-value and the cost of recovery. The LGD is typed in.
-- Concentration by company, group or sector, and defaults that move together.
-- The cost of capital and any risk-adjusted return measure.
-- Discounting: the sums are not discounted.
-- Accounting provisions, expected-credit-loss measures and regulation of any kind.
-- Anything measured: calibrating the acceptance, the risk and the loss with the lender's own portfolio is the next step before any of this informs a decision. See [Credit](credit.md) for the assumptions the engine makes.
+- La garantía: su valor, su depreciación, la relación préstamo-valor y el costo de recuperarla. La LGD se digita.
+- La concentración por empresa, grupo o sector, y los impagos que se mueven juntos.
+- El costo del capital y cualquier medida de rendimiento ajustada por riesgo.
+- El descuento: las sumas no se descuentan.
+- Las provisiones contables, las medidas de pérdida crediticia esperada y la regulación de cualquier tipo.
+- Cualquier cosa medida: calibrar la aceptación, el riesgo y la pérdida con la cartera propia del prestamista es el siguiente paso antes de que algo de esto informe una decisión. Mira [Crédito](credit.md) para los supuestos que hace el motor.

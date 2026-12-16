@@ -1,5 +1,5 @@
 {
-  "_comment": "Illustrative and made up: a cooperative that sells avocados by the kilo to supermarkets, wholesalers and processors. Prices and costs are per kilo; marketSize counts buyers of one tonne a month and supply the tonnes you have per month of each season, so the profit per month is in thousands (price per kilo x tonnes).",
+  "_comment": "Ilustrativo e inventado: una cooperativa que vende paltas por kilo a supermercados, mayoristas y procesadores. Los precios y los costos son por kilo; marketSize cuenta compradores de una tonelada al mes y supply las toneladas que tienes al mes en cada temporada, así que la ganancia mensual sale en miles (precio por kilo x toneladas).",
   "marketSize": 200,
   "sweep": { "min": 3, "max": 14, "step": 0.5 },
   "seed": 3,

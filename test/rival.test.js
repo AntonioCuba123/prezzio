@@ -57,9 +57,9 @@ assert.strictEqual(g.metric, 'lifetimeProfit');
 assert.deepStrictEqual(g.scenarios.map(s => [s.name, s.bestPrice]), [['ignore', 34], ['cuts', 34], ['follow:0.5', 49], ['match', 59]]);
 assert.strictEqual(g.robust.maximin.price, 34);
 assert.throws(() => sensitivitySweep({ ...market, minPrice: 19, maxPrice: 39, scenarios: [{}], metric: 'lifetime' }), /needs churn/);
-const table = cli(['--config', 'examples/software-rival.json']).stdout;
+const table = cli(['--config', 'examples/software-rival.json', '--lang', 'es']).stdout;
 const guide = require('fs').readFileSync(path.join(root, 'docs', 'market.md'), 'utf8');
-for (const line of ['Price that holds up whichever way the rival reacts:', '  Best worst case: $34 (lifetime profit is at least $193.57 in every scenario)', '  follow:0.5  $49  ($224.63) · near-optimal $44–$49']) {
+for (const line of ['Precio que aguanta reaccione como reaccione el rival:', '  Mejor peor caso:       $34 (la ganancia en toda la vida del cliente es al menos $193.57 en todos los escenarios)', '  follow:0.5  $49  ($224.63) · casi óptimo $44–$49']) {
   assert.ok(table.includes(line), `the example prints: ${line}`);
   assert.ok(guide.includes(line), `docs/market.md shows: ${line}`);
 }

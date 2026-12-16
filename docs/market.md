@@ -1,21 +1,21 @@
-# The market: segments, competition and features
+# El mercado: segmentos, competencia y funcionalidades
 
-Make the market less simple: skewed willingness to pay, segments, a competitor you must beat, seasons, and features that matter more or less.
+Haz el mercado menos simple: disposición a pagar sesgada, segmentos, un competidor al que debes ganarle, temporadas y funcionalidades que importan más o menos.
 
-## Realistic markets: lognormal and segments (`--distribution`, `--config`)
+## Mercados realistas: lognormal y segmentos (`--distribution`, `--config`)
 
-![Uniform, lognormal and segmented WTP distributions](markets.gif)
+![Distribuciones de WTP uniforme, lognormal y por segmentos](markets.gif)
 
-A uniform WTP says every price in the range is equally common. Real markets are lumpier: most customers pay around a typical price, and a few pay much more. Two options make the simulated market look more like yours:
+Un WTP uniforme dice que todos los precios del rango son igual de comunes. Los mercados reales son más irregulares: la mayoría de los clientes paga cerca de un precio típico y unos pocos pagan mucho más. Dos opciones hacen que el mercado simulado se parezca más al tuyo:
 
-- **`--distribution lognormal`**: right-skewed WTP. `--wtp MIN,MAX` is then read as the **5th and 95th percentiles** (so 90% of customers fall inside the range and a few sit far above it). Needs `MIN > 0`.
-- **Segments** (`--distribution segmented`, defined in a `--config` JSON file): groups with their own size and WTP range, for example *price-sensitive*, *standard* and *premium*. Each segment can also set its own `toleranceMultiplier`, `featuresNeeded` and `distribution`. Shares are normalized, so they do not have to add up to 1.
+- **`--distribution lognormal`**: WTP con sesgo a la derecha. `--wtp MIN,MAX` se lee entonces como los **percentiles 5 y 95** (así el 90% de los clientes cae dentro del rango y unos pocos quedan muy por encima). Exige `MIN > 0`.
+- **Segmentos** (`--distribution segmented`, definidos en un archivo JSON de `--config`): grupos con su propio tamaño y rango de WTP, por ejemplo *sensibles al precio*, *estándar* y *premium*. Cada segmento puede fijar además su propio `toleranceMultiplier`, `featuresNeeded` y `distribution`. Las proporciones se normalizan, así que no tienen que sumar 1.
 
-`examples/market.json` (made-up numbers; replace them with what you know):
+`examples/market.json` (números inventados; reemplázalos por lo que sepas):
 
 ```json
 {
-  "_comment": "Example market with three customer segments. The numbers are made up: replace them with what you know about your customers.",
+  "_comment": "Mercado de ejemplo con tres segmentos de clientes. Los números son inventados: cámbialos por lo que sabes de tus clientes.",
   "cost": 20,
   "fixedCost": 5000,
   "marketSize": 1000,
@@ -29,253 +29,254 @@ A uniform WTP says every price in the range is equally common. Real markets are 
 ```
 
 ```bash
-node src/cli.js 49 --config examples/market.json --seed 1
+node src/cli.js 49 --config examples/market.json --seed 1 --lang es
 ```
 
 ```
-Price: $49
-Simulated WTP: segmented (3 segments)
-PMF Score: 30%
-Buy: 9 of 30 agents (maybe: 10, no-buy: 11)
-Quality Score: 63.51%
-By segment:
-  price-sensitive       50% of market · 0.0% buy
-  standard              35% of market · 36.4% buy
-  premium               15% of market · 100.0% buy
-Expected revenue per potential customer: $14.70
-Expected profit per potential customer: $8.70 (unit margin $29.00)
-Break-even: 173 units (unit margin $29.00, fixed cost $5,000.00)
+Precio: $49
+WTP simulado (cuánto pagarían): por segmentos (3 segmentos)
+Puntaje PMF (quién compra): 30%
+Compran: 9 de 30 clientes simulados (quizá: 10, no compran: 11)
+Puntaje de calidad: 63.51%
+Por segmento:
+  price-sensitive       50% del mercado · compra el 0.0%
+  standard              35% del mercado · compra el 36.4%
+  premium               15% del mercado · compra el 100.0%
+Ingreso esperado por cliente potencial: $14.70
+Ganancia esperada por cliente potencial: $8.70 (margen por unidad $29.00)
+Punto de equilibrio: 173 unidades (margen por unidad $29.00, costo fijo $5,000.00)
 ```
 
-- **`--config FILE.json`** accepts the same options as the flags (`price`, `tolerance`, `sweep: {min, max, step}`, `features`, `wtp`, `cost`, `fixedCost`, `marketSize`, `seed`, `runs`, `format`, `distribution`, ...). **Flags override the file**, and keys starting with `_` are ignored (use them for notes). Unknown keys are rejected so typos do not pass silently.
-- Single-price and sweep modes print a **per-segment breakdown**, which is often the real insight: here the premium segment keeps buying at any price while the price-sensitive one never does, so the demand curve has a plateau instead of falling smoothly.
-- In code: `wtpDistribution: 'lognormal' | 'segmented'` and `segments: [...]` work in `runAbsSimulation`, `quickValidate`, `runMonteCarlo` and `sweepPrices`; results include `segmentBreakdown`, and sweep points include `segments`.
-- Default stays `uniform`, so existing results do not change. These distributions are still **your assumptions**: sensitivity analysis applies here too.
+- **`--config ARCHIVO.json`** acepta las mismas opciones que las banderas (`price`, `tolerance`, `sweep: {min, max, step}`, `features`, `wtp`, `cost`, `fixedCost`, `marketSize`, `seed`, `runs`, `format`, `distribution`, ...). **Las banderas mandan sobre el archivo**, y las claves que empiezan con `_` se ignoran (úsalas para notas). Las claves desconocidas se rechazan para que los errores de tipeo no pasen en silencio.
+- Los modos de un precio y de barrido imprimen un **desglose por segmento**, que suele ser la verdadera revelación: aquí el segmento premium sigue comprando a cualquier precio mientras el sensible al precio nunca compra, así que la curva de demanda tiene una meseta en lugar de caer suavemente.
+- En código: `wtpDistribution: 'lognormal' | 'segmented'` y `segments: [...]` funcionan en `runAbsSimulation`, `quickValidate`, `runMonteCarlo` y `sweepPrices`; los resultados incluyen `segmentBreakdown`, y los puntos del barrido incluyen `segments`.
+- Lo predeterminado sigue siendo `uniform`, así que los resultados existentes no cambian. Estas distribuciones siguen siendo **supuestos tuyos**: el análisis de sensibilidad también se aplica aquí.
 
-## Competition as a switching cost (`--switching-cost`)
+## La competencia como costo de cambio (`--switching-cost`)
 
-Few customers start from zero: many already use an alternative (a competitor, a spreadsheet, an old habit). To move to you they pay your price **plus** the cost of switching (time, migration, retraining), and they stop paying for the alternative. Three options describe that:
+Pocos clientes parten de cero: muchos ya usan una alternativa (un competidor, una hoja de cálculo, un viejo hábito). Para pasarse a ti pagan tu precio **más** el costo de cambiar (tiempo, migración, reentrenamiento), y dejan de pagar la alternativa. Tres opciones lo describen:
 
-- `--switching-cost N`: what it costs a customer to move to yours (in the same units as the price).
-- `--incumbent-share S`: the fraction (0 to 1) who use an alternative today; the rest decide on price alone. Default 1 once `--switching-cost` is set.
-- `--incumbent-price N`: what they stop paying for the alternative; it lowers the price they face (a price below it can even attract them).
+- `--switching-cost N`: lo que le cuesta a un cliente pasarse al tuyo (en las mismas unidades que el precio).
+- `--incumbent-share S`: la fracción (de 0 a 1) que hoy usa una alternativa; el resto decide solo por el precio. Por defecto vale 1 en cuanto defines `--switching-cost`.
+- `--incumbent-price N`: lo que dejan de pagar por la alternativa; baja el precio que enfrentan (un precio por debajo de ese incluso puede atraerlos).
 
-Without them:
+Sin ellas:
 
 ```bash
-node src/cli.js 49 --seed 1 --agents 1000
+node src/cli.js 49 --seed 1 --agents 1000 --lang es
 ```
 
 ```
-Price: $49
-PMF Score: 62.2%
-Buy: 622 of 1000 agents (maybe: 353, no-buy: 25)
+Precio: $49
+Puntaje PMF (quién compra): 62.2%
+Compran: 622 de 1000 clientes simulados (quizá: 353, no compran: 25)
 ```
 
-With 60% of the customers on an alternative and a $20 cost to move:
+Con el 60% de los clientes en una alternativa y un costo de $20 para cambiarse:
 
 ```bash
-node src/cli.js 49 --seed 1 --agents 1000 --switching-cost 20 --incumbent-share 0.6
+node src/cli.js 49 --seed 1 --agents 1000 --switching-cost 20 --incumbent-share 0.6 --lang es
 ```
 
 ```
-Price: $49
-PMF Score: 37.3%
-Buy: 373 of 1000 agents (maybe: 441, no-buy: 186)
-Quality Score: 77.46%
-Alternative: 60% of customers use one today; switching costs $20.00 → they face an effective price of $69.00 (the rest face $49.00)
-  Using an alternative: 22.6% buy · others: 61.5% buy
-Expected revenue per potential customer: $18.28
+Precio: $49
+Puntaje PMF (quién compra): 37.3%
+Compran: 373 de 1000 clientes simulados (quizá: 441, no compran: 186)
+Puntaje de calidad: 77.46%
+Alternativa: el 60% de los clientes usa una hoy; cambiarse cuesta $20.00 → enfrentan un precio efectivo de $69.00 (el resto enfrenta $49.00)
+  Usan una alternativa: compra el 22.6% · los demás: compra el 61.5%
+Ingreso esperado por cliente potencial: $18.28
 ```
 
-Those who use an alternative face an effective price of $69, so only 22.6% of them buy, against 61.5% of the others. Across a sweep, the best price falls from $48 to $42 and the profit per potential customer from $21.1 to $14.0 (`prezzio sweep 20 80 --step 2 --cost 15 --agents 100` with and without the flags).
+Quienes usan una alternativa enfrentan un precio efectivo de $69, así que solo compra el 22.6% de ellos, contra el 61.5% de los demás. En un barrido, el mejor precio baja de $48 a $42 y la ganancia por cliente potencial de $21.1 a $14.0 (`prezzio sweep 20 80 --step 2 --cost 15 --agents 100` con y sin las banderas).
 
-- It works in every command (price, `--runs`, `sweep`, `--wtp-grid`, `check`) and in `--config` (`switchingCost`, `incumbentShare`, `incumbentPrice`). The result carries an `incumbentBreakdown` with both groups.
-- The WTP draws are the same with or without these options, and the same people are on an alternative at every cost for a given seed, so comparing costs is clean.
-- A scenario in `sensitivitySweep` can override them, which answers "what if switching is easier than I think?".
-- In code: `runAbsSimulation({ price, switchingCost, incumbentShare, incumbentPrice, ... })`.
-- On its own it is a **cost to move**: the alternative's price stays put whatever you charge. To let it react, see the next section. It does not model features of the alternative or customers who compare several options. If you can measure how many customers leave an alternative at a given price, `prezzio check` tells you whether the model agrees.
+- Funciona en todos los comandos (precio, `--runs`, `sweep`, `--wtp-grid`, `check`) y en `--config` (`switchingCost`, `incumbentShare`, `incumbentPrice`). El resultado trae un `incumbentBreakdown` con los dos grupos.
+- Los sorteos de WTP son los mismos con o sin estas opciones, y para una semilla dada las mismas personas están en una alternativa a cualquier costo, así que comparar costos es limpio.
+- Un escenario de `sensitivitySweep` puede sobrescribirlas, lo que responde "¿y si cambiarse es más fácil de lo que creo?".
+- En código: `runAbsSimulation({ price, switchingCost, incumbentShare, incumbentPrice, ... })`.
+- Por sí sola es un **costo de moverse**: el precio de la alternativa se queda quieto cobres lo que cobres. Para que reaccione, mira la sección siguiente. No modela las funcionalidades de la alternativa ni a los clientes que comparan varias opciones. Si puedes medir cuántos clientes dejan una alternativa a un precio dado, `prezzio check` te dice si el modelo coincide.
 
-### A rival that reacts (`--rival-reaction`, `--current-price`)
+### Un rival que reacciona (`--rival-reaction`, `--current-price`)
 
-The alternative's price (`--incumbent-price`) can move with yours, by a rule you declare. You move first and the rival answers once; the sweep then asks "which price is best if they answer like this?". The answer depends on the rule more than on anything else, so the main output is the price that holds up across several rules.
+El precio de la alternativa (`--incumbent-price`) puede moverse con el tuyo, según una regla que tú declaras. Tú te mueves primero y el rival responde una vez; el barrido pregunta entonces "¿qué precio es mejor si responden así?". La respuesta depende de la regla más que de cualquier otra cosa, así que el resultado principal es el precio que aguanta con varias reglas.
 
-- `--current-price N`: your price today, from which the rival measures your change. Giving it turns the reaction on with the default rule, `cuts`.
-- `--rival-reaction RULE`: `ignore` (the rival keeps its price), `cuts` or `cuts:K` (it follows K times your cuts and ignores your increases; K is 1 by default), `follow:K` (it follows K times any change, up or down), `match` (`follow:1`). Several rules separated by `;` run the robustness grid in `prezzio sweep`.
-- `--rival-floor N`: the rival never goes below this price (its cost). Default 0.
-- All three need `--incumbent-price`, the rival's price today. In `--config`: `rivalReaction`, `currentPrice`, `rivalFloor`.
+- `--current-price N`: tu precio de hoy, desde el que el rival mide tu cambio. Darlo activa la reacción con la regla por defecto, `cuts`.
+- `--rival-reaction REGLA`: `ignore` (el rival mantiene su precio), `cuts` o `cuts:K` (sigue K veces tus bajas e ignora tus subidas; K vale 1 por defecto), `follow:K` (sigue K veces cualquier cambio, hacia arriba o hacia abajo), `match` (`follow:1`). Varias reglas separadas por `;` corren la cuadrícula de robustez en `prezzio sweep`.
+- `--rival-floor N`: el rival nunca baja de este precio (su costo). Por defecto 0.
+- Las tres necesitan `--incumbent-price`, el precio de hoy del rival. En `--config`: `rivalReaction`, `currentPrice`, `rivalFloor`.
 
-`examples/software-rival.json` is a made-up SaaS that charges $29 against a rival at $19 used by 70% of prospects, with churn, so the grid compares lifetime profit per potential customer:
+`examples/software-rival.json` es un SaaS inventado que cobra $29 frente a un rival de $19 usado por el 70% de los prospectos, con abandono, así que la cuadrícula compara la ganancia de vida por cliente potencial:
 
 ```bash
-prezzio --config examples/software-rival.json
+prezzio --config examples/software-rival.json --lang es
 ```
 
 ```
-Best lifetime profit price in each scenario (per potential customer):
-  ignore      $34  ($193.57) · near-optimal $34–$39
-  cuts        $34  ($193.57) · near-optimal $34–$39
-  follow:0.5  $49  ($224.63) · near-optimal $44–$49
+Mejor precio por ganancia en toda la vida del cliente en cada escenario (por cliente potencial):
+  ignore      $34  ($193.57) · casi óptimo $34–$39
+  cuts        $34  ($193.57) · casi óptimo $34–$39
+  follow:0.5  $49  ($224.63) · casi óptimo $44–$49
   match       $59  ($341.24)
 
-Price that holds up whichever way the rival reacts:
-  Best worst case: $34 (lifetime profit is at least $193.57 in every scenario)
-  Least regret:    $49 (never more than $46.44 below the best price of any scenario)
+Precio que aguanta reaccione como reaccione el rival:
+  Mejor peor caso:       $34 (la ganancia en toda la vida del cliente es al menos $193.57 en todos los escenarios)
+  Menor arrepentimiento: $49 (nunca más de $46.44 por debajo del mejor precio de cualquier escenario)
 ```
 
-How to read it:
+Cómo leerlo:
 
-- With `cuts` the best price is the same as with `ignore`, but cutting costs more: at $24 the rival drops to $14 and lifetime profit is $133.52 instead of $144.01.
-- With `follow` or `match` raising looks free, because the gap between you and the rival never changes, and the best price runs to the top of the range. Real rivals rarely follow every increase; treat `match` as a ceiling, not a forecast. A single `follow` or `match` sweep warns when this happens.
-- With one rule (`--rival-reaction cuts`), the sweep prints the rival's price at each of yours in a `Rival` column (`rivalPrice` in JSON, `rival_price` in CSV).
-- Only the customers who use the rival see its price move; the rest decide on your price alone. The rival answers at once (no delay in months), and your customers do not go back to it when it cuts. There are no rounds to an equilibrium: that would need the rival's own demand and costs.
-- In code: `runAbsSimulation({ price, incumbentPrice, currentPrice, rivalReaction: 'cuts', ... })`; the grid is `sensitivitySweep` with one scenario per rule and `metric: 'lifetime'` when there is churn.
+- Con `cuts` el mejor precio es el mismo que con `ignore`, pero bajar cuesta más: a $24 el rival baja a $14 y la ganancia de vida es de $133.52 en lugar de $144.01.
+- Con `follow` o `match`, subir parece gratis, porque la distancia entre tú y el rival nunca cambia, y el mejor precio corre hasta el tope del rango. Los rivales reales rara vez siguen cada subida; toma `match` como un techo, no como un pronóstico. Un barrido con una sola regla `follow` o `match` avisa cuando ocurre esto.
+- Con una sola regla (`--rival-reaction cuts`), el barrido imprime el precio del rival a cada precio tuyo en una columna `Rival` (`rivalPrice` en JSON, `rival_price` en CSV).
+- Solo los clientes que usan al rival ven que su precio se mueve; el resto decide solo con tu precio. El rival responde de inmediato (sin retraso en meses), y tus clientes no vuelven a él cuando baja. No hay rondas hasta un equilibrio: eso exigiría la demanda y los costos propios del rival.
+- En código: `runAbsSimulation({ price, incumbentPrice, currentPrice, rivalReaction: 'cuts', ... })`; la cuadrícula es `sensitivitySweep` con un escenario por regla y `metric: 'lifetime'` cuando hay abandono.
 
-## Seasons (`"seasons"` in `--config`)
+## Temporadas (`"seasons"` en `--config`)
 
-A season changes the best price only if it changes **who buys or how much they would pay**, or **how much you can sell**. More customers alone do not move it: the share who buy at each price stays the same, so the best price does too. Declare the seasons in the `--config` file (a list does not fit in a flag) and run a sweep:
+Una temporada cambia el mejor precio solo si cambia **quién compra o cuánto pagaría**, o **cuánto puedes vender**. Más clientes por sí solos no lo mueven: la parte que compra a cada precio se mantiene, así que el mejor precio también. Declara las temporadas en el archivo de `--config` (una lista no cabe en una bandera) y corre un barrido:
 
 ```bash
-prezzio --config examples/hotel-seasons.json
+prezzio --config examples/hotel-seasons.json --lang es
 ```
 
 ```
-Seasonal price sweep $120–$400 · 29 prices · 200 runs × 30 agents · segmented WTP (3 segments) · cost $100.00
-3 seasons · 12 months
+Barrido de precios por temporada $120–$400 · 29 precios · 200 repeticiones × 30 clientes simulados · WTP por segmentos (3 segmentos) · costo $100.00
+3 temporadas · 12 meses
 
-  Season   Months  Demand     Price     Buy  profit / cust.
+  Temporada Meses Demanda    Precio  Compra  gan. / cliente
   high          3    x1.6      $200   75.4%          $75.42
   mid           5      x1      $160   67.9%          $40.75
   low           4    x0.5      $150   39.1%          $19.57
 
-Best single price for the whole year: $190  (profit $555.93 over the year, per potential customer of a month of demand 1)
-Charging the best price in each season: $604.88 over the year, per potential customer of a month of demand 1 (+8.8%)
+Mejor precio único para todo el año: $190  (ganancia $555.93 en el año, por cliente potencial de un mes de demanda 1)
+Cobrando el mejor precio en cada temporada: $604.88 en el año, por cliente potencial de un mes de demanda 1 (+8.8%)
 ```
 
-Each season takes:
+Cada temporada recibe:
 
-- `months` (required): how long it lasts; it weighs the season in the year.
-- `demand` (default 1): multiplies the potential customers of a month.
-- `wtpScale` (default 1): multiplies what every customer would pay (the shape of your WTP assumption is kept).
-- `segmentShares`: a different mix, by segment name, for example `{ "premium": 0.4 }`.
-- `cost`: the unit cost of that season (inputs, freight). Give it to every season or set a base `cost`.
-- `supply`: what you can sell in one month of that season (a harvest, rooms, seats). Needs `marketSize`: buyers above the supply are not served, and the price is searched with the cap on.
-- `incumbentPrice`: what the alternative costs that season (the wholesale price of the month, a rival's high-season rate). It replaces `incumbentPrice` for that season; see [competition](#competition-as-a-switching-cost---switching-cost).
+- `months` (obligatorio): cuánto dura; pondera la temporada en el año.
+- `demand` (por defecto 1): multiplica los clientes potenciales de un mes.
+- `wtpScale` (por defecto 1): multiplica lo que pagaría cada cliente (se conserva la forma de tu supuesto de WTP).
+- `segmentShares`: una mezcla distinta, por nombre de segmento, por ejemplo `{ "premium": 0.4 }`.
+- `cost`: el costo por unidad de esa temporada (insumos, flete). Dalo en todas las temporadas o fija un `cost` base.
+- `supply`: lo que puedes vender en un mes de esa temporada (una cosecha, habitaciones, asientos). Exige `marketSize`: los compradores por encima de la oferta no se atienden, y el precio se busca con el tope activo.
+- `incumbentPrice`: lo que cuesta la alternativa esa temporada (el precio mayorista del mes, la tarifa de temporada alta de un rival). Reemplaza a `incumbentPrice` para esa temporada; mira [la competencia](#la-competencia-como-costo-de-cambio---switching-cost).
 
-### Harvests and supply that runs out
+### Cosechas y oferta que se agota
 
-In agriculture the season comes from supply: the harvest sets how much you have. Without the cap, a scarce season gets a price that is too low and counts on selling what you do not have. `examples/agro-seasons.json` is a made-up avocado cooperative (prices per kilo, buyers and supply in tonnes, so profits are in thousands):
+En la agricultura la temporada viene de la oferta: la cosecha fija cuánto tienes. Sin el tope, una temporada escasa recibe un precio demasiado bajo y cuenta con vender lo que no tienes. `examples/agro-seasons.json` es una cooperativa de paltas inventada (precios por kilo, compradores y oferta en toneladas, así que las ganancias van en miles):
 
 ```
-  Season     Months  Demand     Price     Buy  profit / month    Sold / supply
+  Temporada   Meses Demanda    Precio  Compra      gan. / mes   Vend. / oferta
   harvest         4      x1        $4   67.8%         $203.31        136 / 180
-  transition      3      x1        $6   61.6%         $360.00        120 / 120 sells out
-  off-season      5      x1     $10.5   26.6%         $325.00          50 / 50 sells out
+  transition      3      x1        $6   61.6%         $360.00        120 / 120 se agota
+  off-season      5      x1     $10.5   26.6%         $325.00          50 / 50 se agota
 
-Best single price for the whole year: $6  (profit $1,951.84 over the year)
-Charging the best price in each season: $3,518.24 over the year (+80.3%)
+Mejor precio único para todo el año: $6  (ganancia $1,951.84 en el año)
+Cobrando el mejor precio en cada temporada: $3,518.24 en el año (+80.3%)
 ```
 
-Remove the `supply` of the off-season and its best price drops to $8, with more tonnes sold than were harvested.
+Quita la `supply` de la temporada baja y su mejor precio cae a $8, con más toneladas vendidas que cosechadas.
 
-- Every season runs the same prices and the same seeds, so the seasons are compared on the same simulated customers.
-- With `marketSize` the values are money per month of the season; without it, profit (or revenue) per potential customer times `demand`. With `--fixed-cost` and `marketSize` the fixed cost is read as yearly.
-- `--format json` returns every season (`best`, `atAnnualPrice`), the `table` of values per price, `annual`, `seasonal` and `seasonalGain`; `--format csv` one row per price.
-- Not yet: seasons with `--churn` (in a subscription a season changes when customers arrive, not what they pay each month), with `--wtp-grid`, or in the MCP server. Deciding whether to store a harvest or sell it now is not modeled either.
-- In code: `require('prezzio/src/seasons').seasonalSweep({ ...sweepOptions, seasons })`.
+- Cada temporada corre los mismos precios y las mismas semillas, así que las temporadas se comparan sobre los mismos clientes simulados.
+- Con `marketSize` los valores son dinero por mes de la temporada; sin él, ganancia (o ingreso) por cliente potencial por `demand`. Con `--fixed-cost` y `marketSize`, el costo fijo se lee como anual.
+- `--format json` devuelve cada temporada (`best`, `atAnnualPrice`), la `table` de valores por precio, `annual`, `seasonal` y `seasonalGain`; `--format csv` una fila por precio.
+- Todavía no: temporadas con `--churn` (en una suscripción una temporada cambia cuándo llegan los clientes, no lo que pagan cada mes), con `--wtp-grid`, ni en el servidor MCP. Tampoco se modela decidir si guardar una cosecha o venderla ya.
+- En código: `require('prezzio/src/seasons').seasonalSweep({ ...sweepOptions, seasons })`.
 
-## Effect of features
+## Efecto de las funcionalidades
 
-Average PMF at **$49** (WTP $30–$80, 300 runs) depending on the features you offer, with 50% minimum coverage:
+PMF promedio a **$49** (WTP $30–$80, 300 corridas) según las funcionalidades que ofreces, con 50% de cobertura mínima:
 
-| Features offered | Average PMF |
+| Funcionalidades ofrecidas | PMF promedio |
 |---|---|
-| Only A | ~9% |
+| Solo A | ~9% |
 | A, B | ~33% |
 | A, B, C | ~54% |
 | A–D | ~62% |
-| A–E, or declaring no features | ~62% (ceiling: price only) |
+| A–E, o sin declarar funcionalidades | ~62% (techo: solo el precio) |
 
-Since the result is random, **run it several times**, use `--seed` or raise `numAgents` before drawing conclusions. These numbers depend on the default WTP range ($30–$80): if you sell something more expensive or cheaper, adjust it with `--wtp MIN,MAX` (CLI) or `persona.wtpRange` / `wtpRange` (code). An invalid range (`min >= max`, negative) throws `RangeError`.
+Como el resultado es aleatorio, **córrelo varias veces**, usa `--seed` o sube `numAgents` antes de sacar conclusiones. Estos números dependen del rango de WTP por defecto ($30–$80): si vendes algo más caro o más barato, ajústalo con `--wtp MIN,MAX` (línea de comandos) o `persona.wtpRange` / `wtpRange` (código). Un rango inválido (`min >= max`, negativo) lanza `RangeError`.
 
-## Weighted features and must-haves (`--feature-weights`, `--must-have`)
+## Funcionalidades con peso e indispensables (`--feature-weights`, `--must-have`)
 
-By default every feature an agent needs counts the same. Real customers do not: one feature decides the purchase and another is nice to have. Two options (both need `--features`) describe that:
+Por defecto cada funcionalidad que necesita un agente cuenta igual. Los clientes reales no son así: una funcionalidad decide la compra y otra es un extra. Dos opciones (las dos exigen `--features`) lo describen:
 
-- `--feature-weights "Feature A=3,Feature B=1"`: how much each feature matters (default 1; 0 means irrelevant). The coverage an agent sees is weighted: if they need A (3) and B (1) and you offer only A, their coverage is 3/4, not 1/2.
-- `--must-have "Feature D"`: a **deal-breaker**. An agent who needs a must-have you do not offer never buys, whatever the price.
-
-```bash
-node src/cli.js 40 --seed 1 --agents 2000 --features "Feature A,Feature B,Feature C"
-```
-
-```
-Price: $40
-Features: Feature A, Feature B, Feature C
-PMF Score: 70.2%
-Buy: 1404 of 2000 agents (maybe: 542, no-buy: 54)
-```
-
-If most customers will not look at you without D:
+- `--feature-weights "Feature A=3,Feature B=1"`: cuánto importa cada funcionalidad (por defecto 1; 0 significa irrelevante). La cobertura que ve un agente es ponderada: si necesita A (3) y B (1) y tú ofreces solo A, su cobertura es 3/4, no 1/2.
+- `--must-have "Feature D"`: un **indispensable**. Un agente que necesita un indispensable que no ofreces nunca compra, sea cual sea el precio.
 
 ```bash
-node src/cli.js 40 --seed 1 --agents 2000 --features "Feature A,Feature B,Feature C" --must-have "Feature D"
+node src/cli.js 40 --seed 1 --agents 2000 --features "Feature A,Feature B,Feature C" --lang es
 ```
 
 ```
-Price: $40
-Features: Feature A, Feature B, Feature C
-PMF Score: 32.85%
-Buy: 657 of 2000 agents (maybe: 167, no-buy: 1176)
-Quality Score: 66.92%
-Must-have: Feature D (NOT offered)
+Precio: $40
+Funcionalidades: Feature A, Feature B, Feature C
+Puntaje PMF (quién compra): 70.2%
+Compran: 1404 de 2000 clientes simulados (quizá: 542, no compran: 54)
 ```
 
-- The result lists the must-haves (offered or not) and how many agents are lost to them (`featureBreakdown` in the json). Offering D removes the deal-breakers.
-- Weights also feed the Quality Score. Without the options, results are identical to before.
-- Names must be features that exist in the market (the five built-in ones, your persona's or segments' `featuresNeeded`, or the ones you offer); a typo is an error, not a silent zero.
-- It works in every command (price, `--runs`, `sweep`, `--wtp-grid`, `check`) and in `--config` (`"featureWeights": { "Feature A": 3 }`, `"mustHave": ["Feature A"]`). In code: `runAbsSimulation({ featuresOffered, featureWeights, mustHave, ... })`.
-- **Two optional decision rules** (both off by default; without them nothing changes):
-  - `--wtp-by-coverage` (`coverageScalesWtp: true`): the product is worth `WTP x coverage` to each customer, so covering half of what they need makes it worth half. Without it, coverage only has to reach the minimum (50%) and then price decides. It needs `--features`. In the example above (WTP $40-$120, four features needed, price $80): 4 of 4 covered gives 50.4%, 3 of 4 gives 16.4% and 2 of 4 gives 0%; without the flag, 2, 3 and 4 of 4 all give 50.4%.
-  - `--tolerance-pct N` (`tolerancePct: N`): the "maybe" band as a percentage over each customer's WTP, instead of the dollar `[tolerance]`. At price $130 over a WTP of $40-$120, `--tolerance-pct 30` marks as "maybe" the customers who would pay at least $100 (about a quarter of the market). It does not change who buys, only who falls in "maybe" and who in "no-buy".
-- Weights and deal-breakers are **your assumption** about what customers value. If you can ask them (which feature would make you not buy?), put that in; otherwise it is another thing to verify.
-
-## Which feature to build next (`prezzio impact`)
-
-`prezzio impact <price> --features "A,B,C"` takes the features you offer today and measures what **adding each missing one** or **removing each one you have** would do to the share of buyers, so you can rank the roadmap. Every variant runs on the same simulated customers as the baseline (same seeds), so the differences are paired and the 95% interval is narrow.
+Si la mayoría de los clientes ni te mira sin D:
 
 ```bash
-node src/cli.js impact 40 --features "Feature A,Feature B,Feature C" --wtp 30,80 --seed 3
+node src/cli.js 40 --seed 1 --agents 2000 --features "Feature A,Feature B,Feature C" --must-have "Feature D" --lang es
 ```
 
 ```
-Feature impact at $40 (30 runs of 1,000 agents on the same customers)
-Baseline: Feature A, Feature B, Feature C → PMF 68.8%
-  Feature    Change  Buyers (pts)  95% interval       Revenue/customer
-  Feature A  remove         -26.7  -27.2 to -26.2     -$10.67
-  Feature B  remove         -26.6  -27.1 to -26.0     -$10.63
-  Feature C  remove         -26.4  -26.9 to -25.9     -$10.57
-  Feature D  add            +11.1  +10.8 to +11.4     +$4.43
-  Feature E  add            +11.1  +10.8 to +11.4     +$4.43
-Biggest gain: add Feature D (+11.1 points of buyers, PMF 79.8%).
-Each feature is changed alone, on the same simulated customers; the effects of several changes do not simply add up.
+Precio: $40
+Funcionalidades: Feature A, Feature B, Feature C
+Puntaje PMF (quién compra): 32.85%
+Compran: 657 de 2000 clientes simulados (quizá: 167, no compran: 1176)
+Puntaje de calidad: 66.92%
+Indispensables: Feature D (NO lo ofreces)
+  1176 de 2000 clientes simulados (58.8%) necesitan un indispensable que no ofreces: nunca compran
 ```
 
-The candidates are the five built-in features plus your persona's and segments' `featuresNeeded`. It honors `--feature-weights` and `--must-have`: if customers care more about D, or cannot live without it, it moves to the top:
+- El resultado lista los indispensables (ofrecidos o no) y cuántos agentes se pierden por ellos (`featureBreakdown` en el json). Ofrecer D elimina los casos de rechazo.
+- Los pesos también alimentan el Puntaje de calidad. Sin las opciones, los resultados son idénticos a los de antes.
+- Los nombres deben ser funcionalidades que existan en el mercado (las cinco incorporadas, las `featuresNeeded` de tu persona o de tus segmentos, o las que ofreces); un error de tipeo es un error, no un cero silencioso.
+- Funciona en todos los comandos (precio, `--runs`, `sweep`, `--wtp-grid`, `check`) y en `--config` (`"featureWeights": { "Feature A": 3 }`, `"mustHave": ["Feature A"]`). En código: `runAbsSimulation({ featuresOffered, featureWeights, mustHave, ... })`.
+- **Dos reglas de decisión opcionales** (las dos apagadas por defecto; sin ellas nada cambia):
+  - `--wtp-by-coverage` (`coverageScalesWtp: true`): el producto vale `WTP x cobertura` para cada cliente, así que cubrir la mitad de lo que necesita lo hace valer la mitad. Sin ella, la cobertura solo debe alcanzar el mínimo (50%) y luego decide el precio. Exige `--features`. En el ejemplo de arriba (WTP $40-$120, cuatro funcionalidades necesarias, precio $80): cubrir 4 de 4 da 50.4%, 3 de 4 da 16.4% y 2 de 4 da 0%; sin la bandera, 2, 3 y 4 de 4 dan todos 50.4%.
+  - `--tolerance-pct N` (`tolerancePct: N`): la banda de "quizá" como porcentaje sobre el WTP de cada cliente, en lugar de la `[tolerance]` en dólares. A precio $130 con un WTP de $40-$120, `--tolerance-pct 30` marca como "quizá" a los clientes que pagarían al menos $100 (cerca de una cuarta parte del mercado). No cambia quién compra, solo quién cae en "quizá" y quién en "no compra".
+- Los pesos y los indispensables son **tu supuesto** sobre lo que valoran los clientes. Si puedes preguntarles (¿qué funcionalidad haría que no compraras?), ponlo; si no, es otra cosa más que verificar.
+
+## Qué funcionalidad construir después (`prezzio impact`)
+
+`prezzio impact <precio> --features "A,B,C"` toma las funcionalidades que ofreces hoy y mide qué le haría a la parte de compradores **añadir cada una de las que faltan** o **quitar cada una de las que tienes**, para que ordenes la hoja de ruta. Cada variante corre sobre los mismos clientes simulados que la base (mismas semillas), así que las diferencias son pareadas y el intervalo de 95% es estrecho.
+
+```bash
+node src/cli.js impact 40 --features "Feature A,Feature B,Feature C" --wtp 30,80 --seed 3 --lang es
+```
 
 ```
-Feature impact at $40 (30 runs of 1,000 agents on the same customers)
-Baseline: Feature A, Feature B, Feature C → PMF 37.2%
-  Feature    Change  Buyers (pts)  95% interval       Revenue/customer
-  Feature D  add            +42.6  +42.0 to +43.2     +$17.05
-  Feature E  add            +16.1  +15.7 to +16.4     +$6.43
-  Feature B  remove         -13.4  -13.7 to -13.1     -$5.36
-  Feature A  remove         -13.2  -13.6 to -12.8     -$5.28
-  Feature C  remove         -13.2  -13.5 to -12.9     -$5.27
-Biggest gain: add Feature D (+42.6 points of buyers, PMF 79.8%).
+Impacto de funcionalidades a $40 (30 repeticiones de 1,000 clientes simulados sobre los mismos clientes)
+Punto de partida: Feature A, Feature B, Feature C → PMF 68.8%
+  Función    Cambio  Compr. (pts)  intervalo 95%      Ingreso/cliente
+  Feature A  quitar         -26.7  -27.2 a -26.2     -$10.67
+  Feature B  quitar         -26.6  -27.1 a -26.0     -$10.63
+  Feature C  quitar         -26.4  -26.9 a -25.9     -$10.57
+  Feature D  añadir         +11.1  +10.8 a +11.4     +$4.43
+  Feature E  añadir         +11.1  +10.8 a +11.4     +$4.43
+Mayor ganancia: añade Feature D (+11.1 puntos de compradores, PMF 79.8%).
+Cada funcionalidad se cambia sola, sobre los mismos clientes simulados; los efectos de varios cambios no se suman sin más.
 ```
 
-- `--runs N` (default 30) and `--agents N` (default 1000) set the precision; `--format json|csv` for scripts. A change inside the noise is marked `≈ 0`.
-- Each feature is changed **alone**: adding two does not add up their individual effects.
-- The ranking uses the weights and must-haves **you** assumed. If you can ask real customers which feature would make them not buy, put that in before trusting the order.
-- In code: `featureImpact({ price, featuresOffered, ... })`.
+Los candidatos son las cinco funcionalidades incorporadas más las `featuresNeeded` de tu persona y de tus segmentos. Respeta `--feature-weights` y `--must-have`: si a los clientes les importa más D, o no pueden vivir sin ella, sube al primer lugar (aquí con `--feature-weights "Feature D=3"`):
+
+```
+Impacto de funcionalidades a $40 (30 repeticiones de 1,000 clientes simulados sobre los mismos clientes)
+Punto de partida: Feature A, Feature B, Feature C → PMF 37.2%
+  Función    Cambio  Compr. (pts)  intervalo 95%      Ingreso/cliente
+  Feature D  añadir         +42.6  +42.0 a +43.2     +$17.05
+  Feature E  añadir         +16.1  +15.7 a +16.4     +$6.43
+  Feature B  quitar         -13.4  -13.7 a -13.1     -$5.36
+  Feature A  quitar         -13.2  -13.6 a -12.8     -$5.28
+  Feature C  quitar         -13.2  -13.5 a -12.9     -$5.27
+Mayor ganancia: añade Feature D (+42.6 puntos de compradores, PMF 79.8%).
+```
+
+- `--runs N` (por defecto 30) y `--agents N` (por defecto 1000) fijan la precisión; `--format json|csv` para scripts. Un cambio dentro del ruido se marca `≈ 0`.
+- Cada funcionalidad se cambia **sola**: añadir dos no suma sus efectos individuales.
+- El orden usa los pesos y los indispensables que **tú** supusiste. Si puedes preguntar a clientes reales qué funcionalidad haría que no compraran, ponlo antes de fiarte del orden.
+- En código: `featureImpact({ price, featuresOffered, ... })`.

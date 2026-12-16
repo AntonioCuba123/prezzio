@@ -48,15 +48,15 @@ CORRIDA Y RESULTADOS
   --format table|json|csv            formato del resultado (por defecto: table)
   --json                             igual que --format json
   -q, --quiet                        oculta las líneas "Tip:" (los errores y avisos se siguen mostrando)
-  --lang es|en                       idioma de esta ayuda (por defecto, el de tu sistema; también PREZZIO_LANG=es)
+  --lang es|en                       idioma de la ayuda, los resultados, los errores y las lecciones (por defecto, el de tu sistema; también PREZZIO_LANG=es)
 
   --no-color                         texto simple, sin verde (también: NO_COLOR=1; ya sale simple al guardarlo en un archivo o con --format json/csv)
   --version                          muestra la versión y termina
 
 LO QUE INCLUYE TU PRODUCTO
-  --features "Función A,Función B"   lo que ofreces (si no lo pones, solo se evalúa el precio)
-  --feature-weights "Función A=3,Función B=1"   cuánto le importa cada una al cliente (por defecto 1 cada una); cuenta en cuánto de lo que busca le cubres
-  --must-have "Función A,Función B"   imprescindibles: quien necesita una que no ofreces no compra nunca (requiere --features)
+  --features "Feature A,Feature B"   lo que ofreces (si no lo pones, solo se evalúa el precio)
+  --feature-weights "Feature A=3,Feature B=1"   cuánto le importa cada una al cliente (por defecto 1 cada una); cuenta en cuánto de lo que busca le cubres
+  --must-have "Feature A,Feature B"   imprescindibles: quien necesita una que no ofreces no compra nunca (requiere --features)
   --tolerance-pct N                  margen de duda, en % sobre lo que pagaría cada cliente (15 = duda hasta un 15% más caro); reemplaza [tolerancia]
   --wtp-by-coverage                  tu producto vale según cuánto de lo que necesita le cubres: cubrir la mitad vale la mitad (requiere --features)
 
@@ -78,8 +78,8 @@ PARA UN SOLO COMANDO
 
 MÁS EJEMPLOS
   prezzio 49 20
-  prezzio 49 --features "Función A,Función B" --seed 42
-  prezzio 49 --features "Función A,Función B" --must-have "Función A" --feature-weights "Función B=3"   # pesa cuánto importa cada funcionalidad
+  prezzio 49 --features "Feature A,Feature B" --seed 42
+  prezzio 49 --features "Feature A,Feature B" --must-have "Feature A" --feature-weights "Feature B=3"   # pesa cuánto importa cada funcionalidad
   prezzio sweep 5 15 --wtp-file encuesta.csv --cost 3   # usa respuestas reales de una encuesta en vez de un rango supuesto
   prezzio 49 --runs 200 --cost 20 --seed 1            # P10/P50/P90 sobre 200 grupos de clientes simulados
   prezzio 49 --cost 20 --fixed-cost 5000 --market-size 1000   # unidades para no perder y ganancia neta
@@ -91,13 +91,13 @@ MÁS EJEMPLOS
   prezzio 49 --switching-cost 20 --incumbent-share 0.6   # el 60% usa otra opción y cambiarse le cuesta S/ 20
   prezzio learn 30 100 --wtp 30,80 --observed "49:184/200,69:116/200" --cost 10   # ¿qué dicen tus ventas reales de la demanda y del mejor precio?
   prezzio experiment 30 80 --wtp 30,80 --visitors 2000   # compara tres formas de probar precios con visitas reales
-  prezzio impact 40 --features "Función A,Función B" --wtp 30,80   # ordena cada funcionalidad por los compradores que suma o quita
+  prezzio impact 40 --features "Feature A,Feature B" --wtp 30,80   # ordena cada funcionalidad por los compradores que suma o quita
   prezzio sweep 20 100 --config market.json           # segmentos (sensibles al precio, estándar, premium) desde un archivo
   prezzio --config examples/hotel-seasons.json        # el mejor precio de cada temporada y el mejor precio único del año
   prezzio --config examples/software-rival.json       # el precio que aguanta, reaccione como reaccione el rival
 
 DOCUMENTACIÓN
-  Guías y referencia (en inglés)  https://github.com/AntonioCuba123/prezzio#readme
+  Guías y referencia              https://github.com/AntonioCuba123/prezzio#readme
   Reportar un problema            https://github.com/AntonioCuba123/prezzio/issues`;
 
 const CONCISE = `Uso: prezzio <precio> | prezzio <comando> [opciones]
@@ -106,13 +106,13 @@ PRUEBA
   prezzio 49 --wtp 30,80            # ¿quién compra a S/ 49 si tus clientes pagarían entre S/ 30 y S/ 80?
   prezzio sweep 20 100 --cost 20    # ¿qué precio te deja más ganancia?
   prezzio-credit 15 70              # ¿qué tasa anual de un préstamo te deja más ganancia?
-  prezzio practice                  # 8 lecciones guiadas (en inglés) con comandos reales
+  prezzio practice                  # 8 lecciones guiadas con comandos reales
 
 Cuánto pagan tus clientes y tus costos son supuestos tuyos: cámbialos por los de tu negocio.
 
 Comandos: {commands}
 Todas las opciones: prezzio --help      Un comando: prezzio help sweep
-Guías (en inglés): {docs}`;
+Guías: {docs}`;
 
 const LABELS = { commands: 'COMANDOS', examples: 'EJEMPLOS', more: 'MÁS EJEMPLOS', docs: 'DOCUMENTACIÓN', usage: 'Uso:', options: 'OPCIONES DE ESTE COMANDO', every: 'Todas las opciones: prezzio --help' };
 

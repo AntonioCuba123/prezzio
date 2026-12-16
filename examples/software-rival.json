@@ -1,5 +1,5 @@
 {
-  "_comment": "Illustrative and made up: a billing and inventory SaaS for small shops that charges $29 a month, against a rival at $19 that 70% of prospects use today. rivalReaction lists the reactions to compare; give one rule to see a single sweep with the rival's price.",
+  "_comment": "Ilustrativo e inventado: un SaaS de facturación e inventario para tiendas pequeñas que cobra $29 al mes, frente a un rival a $19 que usa hoy el 70% de los interesados. rivalReaction lista las reacciones a comparar; da una sola regla para ver un barrido con el precio del rival.",
   "sweep": { "min": 19, "max": 59, "step": 5 },
   "runs": 200,
   "seed": 7,

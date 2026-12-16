@@ -1,22 +1,22 @@
-# Limitations
+# Límites
 
-Where the model stops. Read this before deciding anything with it.
+Dónde se detiene el modelo. Léelo antes de decidir algo con él.
 
-![Three limits: no sales data, no competition or capacity, relative results](limits.gif)
+![Tres límites: sin datos de ventas, sin competencia ni capacidad, resultados relativos](limits.gif)
 
-## What the simulator does not do
+## Lo que el simulador no hace
 
-- **It does not fit sales history**: it can be calibrated with survey answers (`--wtp-file`, `--survey`) and compared with a real conversion (`prezzio check`), but it does not learn from purchase history or experiments.
-- **It does not model** a rival that answers in rounds, with a delay, or by winning your customers back (a rival can react to your price once, by a rule you declare: see [the market](market.md#a-rival-that-reacts---rival-reaction---current-price)), a capacity limit outside the seasons (`supply` exists only per season: see [seasons](market.md#seasons-seasons-in---config)), or the choice between storing a harvest and selling it now. Churn can change with price (`--churn-slope`, see [subscriptions](subscriptions.md)), but seasons do not combine with churn yet.
-- **It is relative**: it compares scenarios with each other; it does not predict absolute sales.
+- **No se ajusta a un historial de ventas**: se puede calibrar con respuestas de encuesta (`--wtp-file`, `--survey`) y compararlo con una conversión real (`prezzio check`), pero no aprende de un historial de compras ni de experimentos.
+- **No modela** un rival que responde por rondas, con retraso o recuperando a tus clientes (un rival puede reaccionar una vez a tu precio, con una regla que tú declaras: mira [el mercado](market.md#un-rival-que-reacciona---rival-reaction---current-price)), un límite de capacidad fuera de las temporadas (`supply` existe solo por temporada: mira [temporadas](market.md#temporadas-seasons-en---config)), ni la decisión entre guardar una cosecha y venderla ya. El abandono puede cambiar con el precio (`--churn-slope`, mira [suscripciones](subscriptions.md)), pero las temporadas todavía no se combinan con el abandono.
+- **Es relativo**: compara escenarios entre sí; no predice ventas absolutas.
 
-## Credit (`prezzio-credit`)
+## Crédito (`prezzio-credit`)
 
-The credit simulator is one period and one product, and every default (tolerated rate, risk, loss given default) is an assumption, not data. `prezzio-credit calibrate` fits it only to aggregates by rate band, which leave some numbers unidentified, and nothing here has been validated against outcomes. Details: [Credit](credit.md#what-it-does-not-do).
+El simulador de crédito es de un periodo y un producto, y cada valor por defecto (tasa tolerada, riesgo, pérdida en caso de impago) es un supuesto, no un dato. `prezzio-credit calibrate` lo ajusta solo a agregados por tramo de tasa, que dejan algunos números sin identificar, y nada de esto se ha validado contra resultados reales. Detalles: [Crédito](credit.md#lo-que-no-hace).
 
-## Model limitations
+## Límites del modelo
 
-- Agents are synthetic and independent; WTP follows the distribution you choose (uniform by default, lognormal, segments, or your survey answers).
-- Tolerance grows with the agent's WTP (those who pay more are more flexible).
-- Agents need features from the `Feature A` … `Feature E` catalog (or those in your `persona`); there are no real feature semantics.
-- It is a tool for exploring scenarios, not a substitute for talking to customers.
+- Los agentes son sintéticos e independientes; el WTP sigue la distribución que elijas (uniforme por defecto, lognormal, segmentos o las respuestas de tu encuesta).
+- La tolerancia crece con el WTP del agente (quienes pagan más son más flexibles).
+- Los agentes necesitan funcionalidades del catálogo `Feature A` … `Feature E` (o las de tu `persona`); no hay una semántica real de funcionalidades.
+- Es una herramienta para explorar escenarios, no un sustituto de hablar con los clientes.

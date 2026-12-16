@@ -30,14 +30,14 @@ const CHECK = [
 ];
 
 const LEARN = [
-  x(/^Learning the WTP scale from (\d+) observations?: (.*)$/, 'Aprendiendo la escala de WTP con $1 observaciones: $2'),
-  x(/^Prior:\s+WTP (.*) \(95% range (.*); --prior-sd (.*)\)$/, 'A priori:    WTP $1 (rango al 95% de $2; --prior-sd $3)'),
+  x(/^Learning the WTP scale from (\d+) observations?: (.*)$/, (m, n, rest) => `Aprendiendo la escala de WTP con ${n} ${n === '1' ? 'observación' : 'observaciones'}: ${rest}`),
+  x(/^Prior:\s+WTP (.*) \(95% range (.*); --prior-sd (.*)\)$/, 'A priori:     WTP $1 (rango al 95% de $2; --prior-sd $3)'),
   x(/^Posterior: WTP (.*) \(95% credible interval (.*)\)$/, 'A posteriori: WTP $1 (intervalo creíble al 95% de $2)'),
   x(/^\s+your WTP range (.*) becomes about (.*) \(95%: (.*)\)$/, (m, a, b, c) => `  tu rango de WTP ${a} pasa a ser cerca de ${b} (95%: ${c.replace(' to ', ' a ')})`),
   x(/^Fit \(what the model, after learning, says about each real result\):$/, 'Ajuste (lo que dice el modelo, ya aprendido, de cada resultado real):'),
   [/^(\s+\$[\d.]+): observed (.*) · model (.*)  (✘ does not fit|✔ consistent)$/, (m, p, o, md, v) => `${p}: observado ${o} · modelo ${md}  ${v.startsWith('✘') ? '✘ no encaja' : '✔ coherente'}`],
   x(/^Prediction \((.*) per potential customer, 95% credible interval\):$/, (m, k) => `Predicción (${{ profit: 'ganancia', revenue: 'ingreso' }[k] || k} por cliente potencial, intervalo creíble al 95%):`),
-  x(/^Best tested price by expected (.*): (.*) \(it is the best one in (\d+)% of the posterior\)\. Only the tested prices are known\.$/, (m, k, p, n) => `Mejor precio probado por ${{ profit: 'ganancia', revenue: 'ingreso' }[k] || k} esperado: ${p} (es el mejor en el ${n}% de la distribución a posteriori). Solo se conocen los precios probados.`),
+  x(/^Best tested price by expected (.*): (.*) \(it is the best one in (\d+)% of the posterior\)\. Only the tested prices are known\.$/, (m, k, p, n) => `Mejor precio probado según la ${{ profit: 'ganancia', revenue: 'ingreso' }[k] || k} esperada: ${p} (es el mejor en el ${n}% de la distribución a posteriori). Solo se conocen los precios probados.`),
   x(/^Add a price range to predict other prices: prezzio learn MIN MAX --observed "\.\.\."$/, 'Añade un rango de precios para predecir otros precios: prezzio learn MÍN MÁX --observed "..."'),
   x(/^This learns one number \(how far WTP is from your assumption\) and keeps the rest of your market as written\.$/, 'Esto aprende un solo número (qué tan lejos está el WTP de tu supuesto) y deja el resto de tu mercado como lo escribiste.')
 ];
@@ -65,7 +65,7 @@ const ERRORS = [
   x(/^<max> must be greater than <min>$/, '<máx> debe ser mayor que <mín>'),
   x(/^(\S+) needs a value$/, '$1 necesita un valor'),
   x(/^(\S+) must be a number$/, '$1 debe ser un número'),
-  x(/^(\S+) must be (an integer |a number )(greater than or equal to|greater than) (.*)$/, (m, o, k, g, v) => `${o} debe ser ${k === 'an integer ' ? 'un número entero' : 'un número'} ${g === 'greater than' ? 'mayor que' : 'mayor o igual que'} ${v}`.replace(/^(\S+) /, '$1')),
+  x(/^(\S+) must be (an integer |a number )(greater than or equal to|greater than) (.*)$/, (m, o, k, g, v) => `${o} debe ser ${k === 'an integer ' ? 'un número entero' : 'un número'} ${g === 'greater than' ? 'mayor que' : 'mayor o igual que'} ${v}`),
   x(/^Missing value for --lang$/, 'Falta el valor de --lang'),
   x(/^--lang must be es or en \(got "(.*)"\)$/, '--lang debe ser es o en (recibí "$1")'),
   x(/^practice: the lesson must be a number from 1 to (\d+) \(see prezzio practice\)$/, 'practice: la lección debe ser un número de 1 a $1 (mira prezzio practice)'),

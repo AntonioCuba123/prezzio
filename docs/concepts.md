@@ -1,66 +1,66 @@
-# Concepts: agents, decisions and results
+# Conceptos: agentes, decisiones y resultados
 
-How the synthetic customers decide, what a result contains and how to read the PMF Score.
+Cómo deciden los clientes sintéticos, qué contiene un resultado y cómo leer el Puntaje PMF.
 
-## Meet the agents
+## Conoce a los agentes
 
-The simulation creates **synthetic customers**. Each one has a **willingness to pay (WTP)**, a few **features they need** and a **tolerance** for paying a little more than they would like. When you propose a price (and, optionally, features), every agent decides:
+La simulación crea **clientes sintéticos**. Cada uno tiene una **disposición a pagar (WTP)**, algunas **funcionalidades que necesita** y una **tolerancia** a pagar un poco más de lo que quisiera. Cuando propones un precio (y, opcionalmente, funcionalidades), cada agente decide:
 
-- 🟢 **Buy**: your price is at or below their WTP, and you cover enough of the features they need.
-- 🟡 **Maybe**: slightly over their budget, or missing some features, but close.
-- 🔴 **No-buy**: too expensive, or too many features missing.
+- **Compra** (verde): tu precio es igual o menor que su WTP y cubres suficientes funcionalidades de las que necesita.
+- **Quizá** (ámbar): está un poco por encima de su presupuesto, o le faltan algunas funcionalidades, pero está cerca.
+- **No compra** (rojo): es demasiado caro, o le faltan demasiadas funcionalidades.
 
-The share of agents who buy is the **PMF Score**. Multiply by the price and you get **revenue**; subtract your costs and you get **profit**. Move the price and watch the market react: that is the animation at the top of the [README](../README.md) (999 agents, one real run of the engine, each one evaluated at every price; the three cards follow individual agents). A single group of agents is noisy, which is why the tool averages many groups and shows you the spread (P10/P50/P90).
+La parte de los agentes que compra es el **Puntaje PMF**. Multiplícalo por el precio y obtienes el **ingreso**; resta tus costos y obtienes la **ganancia**. Mueve el precio y mira cómo reacciona el mercado: esa es la animación del inicio del [README](../README.md) (999 agentes, una corrida real del motor, cada uno evaluado a cada precio; las tres tarjetas siguen a agentes individuales). Un solo grupo de agentes es ruidoso, por eso la herramienta promedia muchos grupos y te muestra la dispersión (P10/P50/P90).
 
-## How it works
+## Cómo funciona
 
-![Flow from assumptions to the best price, and a table of agents deciding](how-it-works.gif)
+![Flujo de los supuestos al mejor precio, y una tabla de agentes decidiendo](how-it-works.gif)
 
-Each agent has a WTP, a list of features they need and a tolerance. They compare these with your proposal:
+Cada agente tiene un WTP, una lista de funcionalidades que necesita y una tolerancia. Los compara con tu propuesta:
 
-- **Price**: the agent can afford it if `price ≤ WTP`. A price below their WTP never discourages buying. **Overpay** is `max(0, price − WTP)`.
-- **Feature coverage** = fraction of the features the agent needs that you offer (0–1).
-- **Decision**:
-  - `buy`: can afford the price **and** coverage is ≥ `minFeatureCoverage` (0.5 by default; without `featuresOffered` it is not evaluated).
-  - `maybe`: does not fully qualify but is close: overpay ≤ 2× their tolerance **and** coverage ≥ half of the required one.
-  - `no-buy`: price far above their WTP, or too many features missing.
+- **Precio**: el agente puede pagarlo si `price ≤ WTP`. Un precio por debajo de su WTP nunca le quita ganas de comprar. El **sobrepago** es `max(0, price − WTP)`.
+- **Cobertura de funcionalidades** = fracción de las funcionalidades que el agente necesita y que tú ofreces (0–1).
+- **Decisión**:
+  - `buy`: puede pagar el precio **y** la cobertura es ≥ `minFeatureCoverage` (0.5 por defecto; sin `featuresOffered` no se evalúa).
+  - `maybe`: no cumple del todo pero está cerca: sobrepago ≤ 2× su tolerancia **y** cobertura ≥ la mitad de la exigida.
+  - `no-buy`: el precio está muy por encima de su WTP, o faltan demasiadas funcionalidades.
 
-## Reproducible results
+## Resultados reproducibles
 
-Without `seed`, each run uses `Math.random()` and the result changes. With `seed` (an integer) a seeded generator is used: the same seed gives exactly the same result, useful for comparing scenarios or documenting a case.
+Sin `seed`, cada corrida usa `Math.random()` y el resultado cambia. Con `seed` (un entero) se usa un generador con semilla: la misma semilla da exactamente el mismo resultado, útil para comparar escenarios o documentar un caso.
 
 ---
 
-## What it returns
+## Qué devuelve
 
-| Field | Meaning |
+| Campo | Significado |
 |---|---|
-| `pmfScore` | % of agents who buy (0–100) |
-| `qualityScore` | **0–100**: how close your proposal is to what the customer expects. Averages the price fit (`1 − \|WTP − price\| / max(WTP, price)`) and, if you declared features, the coverage. 100 = price equal to WTP and everything covered. A very low price also reduces it: you leave money on the table |
-| `targetingEfficiency` | buyers / total, on a **0–1** scale |
-| `avgPriceDeviation`, `avgFeaturesDeviation` | average deviations (in dollars and in number of features; informational) |
-| `buyCount`, `maybeCount`, `noBuyCount`, `totalAgents` | counts |
-| `agentDetails` | detail of the first 10 agents |
+| `pmfScore` | % de agentes que compra (0–100) |
+| `qualityScore` | **0–100**: qué tan cerca está tu propuesta de lo que el cliente espera. Promedia el ajuste del precio (`1 − \|WTP − price\| / max(WTP, price)`) y, si declaraste funcionalidades, la cobertura. 100 = precio igual al WTP y todo cubierto. Un precio muy bajo también lo reduce: dejas dinero sobre la mesa |
+| `targetingEfficiency` | compradores / total, en escala **0–1** |
+| `avgPriceDeviation`, `avgFeaturesDeviation` | desviaciones promedio (en dólares y en número de funcionalidades; informativas) |
+| `buyCount`, `maybeCount`, `noBuyCount`, `totalAgents` | conteos |
+| `agentDetails` | detalle de los primeros 10 agentes |
 
-## How to read the PMF Score
+## Cómo leer el Puntaje PMF
 
-The PMF Score is the **% of agents who can afford your price** (and are not left without features). It falls as the price rises, so a high PMF at a very low price does **not** mean a good business: also compare the **expected revenue** (`price × PMF`).
+El Puntaje PMF es el **% de agentes que puede pagar tu precio** (y no se queda sin funcionalidades). Cae al subir el precio, así que un PMF alto a un precio muy bajo **no** significa un buen negocio: compara también el **ingreso esperado** (`price × PMF`).
 
-Rough reference at your target price:
+Referencia aproximada a tu precio objetivo:
 
-- **≥ 60%**: most of your segment can afford it
-- **40–59%**: middle zone; try another price
-- **< 40%**: few can afford it; review price or segment
+- **≥ 60%**: la mayor parte de tu segmento puede pagarlo
+- **40–59%**: zona intermedia; prueba otro precio
+- **< 40%**: pocos pueden pagarlo; revisa el precio o el segmento
 
-With the default values (`quickValidate`, WTP $30–$80, tolerance 15), the average PMF measured over 300 runs is:
+Con los valores por defecto (`quickValidate`, WTP $30–$80, tolerancia 15), el PMF promedio medido en 300 corridas es:
 
-| Price | Average PMF | Observed range | Expected revenue per agent |
+| Precio | PMF promedio | Rango observado | Ingreso esperado por agente |
 |---|---|---|---|
-| $5 – $29 | 100% | 100% | = price |
+| $5 – $29 | 100% | 100% | = el precio |
 | $44 | ~72% | 53–93% | ~$32 |
 | $49 | ~62% | 40–90% | ~$30 |
 | $50 | ~60% | 33–80% | ~$30 |
 | $79 | ~2% | 0–10% | ~$2 |
 | $99 | 0% | 0% | $0 |
 
-With these defaults the expected revenue per agent peaks (and is almost flat) between **$38 and $44** (≈ $32), even though at $30 everyone buys. This is an effect of the model (uniform WTP from $30 to $80), not a market prediction.
+Con estos valores por defecto, el ingreso esperado por agente llega a su máximo (y es casi plano) entre **$38 y $44** (≈ $32), aunque a $30 todos compran. Es un efecto del modelo (WTP uniforme de $30 a $80), no una predicción de mercado.

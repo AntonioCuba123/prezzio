@@ -5,14 +5,20 @@ const lang = require('./lang');
 const { LINES, SUFFIXES } = require('./es-results');
 const { IMPACT, CHECK, LEARN, TIPS, ERRORS, CREDIT } = require('./es-more');
 const REST = require('./es-rest');
+const { ERRORS_MORE } = require('./es-errors');
 
-const RULES = [...LINES, ...IMPACT, ...CHECK, ...LEARN, ...REST.LEARN_REST, ...REST.EXPERIMENT, ...REST.SURVEY, ...REST.SEASONS, ...REST.RIVAL, ...TIPS, ...ERRORS, ...CREDIT, ...REST.CREDIT_MORE];
+const RULES = [...LINES, ...IMPACT, ...CHECK, ...LEARN, ...REST.LEARN_REST, ...REST.EXPERIMENT, ...REST.SURVEY, ...REST.SEASONS, ...REST.RIVAL, ...TIPS, ...ERRORS, ...ERRORS_MORE, ...CREDIT, ...REST.CREDIT_MORE];
 const ALL_SUFFIXES = [...SUFFIXES, ...REST.SUFFIXES];
 
 function translateLine(line) {
   let out = line;
   for (const [re, to] of RULES) {
     if (re.test(line)) { out = line.replace(re, to); break; }
+  }
+  if (out === line) {
+    // "archivo.csv: mensaje": traduce el mensaje y deja el prefijo
+    const m = /^([^\s:][^:\s]*): (.+)$/.exec(line);
+    if (m) { const rest = translateLine(m[2]); if (rest !== m[2]) out = `${m[1]}: ${rest}`; }
   }
   for (const [re, to] of ALL_SUFFIXES) out = out.replace(re, to);
   return out;

@@ -76,11 +76,12 @@ const notSweep = spawnSync('node', [path.join(root, 'src', 'cli.js'), '49', '--c
 assert.notStrictEqual(notSweep.status, 0);
 assert.ok(notSweep.stderr.toString().includes('works with prezzio sweep'));
 
-// 9. The numbers in docs/market.md are the ones the examples print
+// 9. The numbers in docs/market.md (in Spanish, as the guide is) are the ones the examples print with --lang es
 const guide = require('fs').readFileSync(path.join(root, 'docs', 'market.md'), 'utf8');
-for (const line of ['Best single price for the whole year: $190', '(+8.8%)', 'off-season      5      x1     $10.5   26.6%         $325.00          50 / 50 sells out', 'Best single price for the whole year: $6', '(+80.3%)']) {
+const printedEs = cli(['--config', 'examples/hotel-seasons.json', '--runs', '200', '--seed', '1', '--lang', 'es']) + cli(['--config', 'examples/agro-seasons.json', '--lang', 'es']);
+for (const line of ['Mejor precio único para todo el año: $190', '(+8.8%)', 'off-season      5      x1     $10.5   26.6%         $325.00          50 / 50 se agota', 'Mejor precio único para todo el año: $6', '(+80.3%)']) {
   assert.ok(guide.includes(line), `docs/market.md shows: ${line}`);
-  assert.ok((table + cli(['--config', 'examples/agro-seasons.json'])).includes(line), `the examples print: ${line}`);
+  assert.ok(printedEs.includes(line), `the examples print: ${line}`);
 }
 
 console.log('OK (seasons)');

@@ -1,45 +1,45 @@
-# Credit: how it fits next to a scoring model
+# Crédito: cómo encaja junto a un modelo de scoring
 
-`prezzio-credit` and a credit scoring model answer different questions. This page says which one each answers, where they meet, and what this tool does not claim. It does not claim to be better than a scoring model, and it does not predict who will default.
+`prezzio-credit` y un modelo de scoring de crédito responden preguntas distintas. Esta página dice cuál responde cada uno, dónde se encuentran y qué no afirma esta herramienta. No pretende ser mejor que un modelo de scoring, y no predice quién caerá en impago.
 
-## What each one is for
+## Para qué sirve cada uno
 
-| | Scoring model (statistical, on loan-level history) | `prezzio-credit` (portfolio scenarios) |
+| | Modelo de scoring (estadístico, sobre historial por préstamo) | `prezzio-credit` (escenarios de cartera) |
 |---|---|---|
-| Question | How likely is **this applicant** to default? | Which **rate** should I offer, and what happens to the profit if conditions worsen? |
-| Unit | The applicant | The portfolio and its rate |
-| Input | Loan-level history with observed outcomes | Assumptions you state, optionally fitted to aggregates by rate band |
-| Output | A score or a probability per applicant | Take-up, risk of the loans booked and profit per applicant, per rate and per scenario |
-| Validated by | Out-of-time performance (discrimination, calibration) | It is not validated against outcomes; it compares scenarios |
+| Pregunta | ¿Qué tan probable es que **este solicitante** caiga en impago? | ¿Qué **tasa** debo ofrecer, y qué pasa con la ganancia si las condiciones empeoran? |
+| Unidad | El solicitante | La cartera y su tasa |
+| Entrada | Historial por préstamo con resultados observados | Supuestos que tú declaras, opcionalmente ajustados a agregados por tramo de tasa |
+| Salida | Un puntaje o una probabilidad por solicitante | Aceptación, riesgo de los préstamos otorgados y ganancia por solicitante, por tasa y por escenario |
+| Se valida con | Desempeño fuera de tiempo (discriminación, calibración) | No se valida contra resultados reales; compara escenarios |
 
-## What this tool does
+## Lo que hace esta herramienta
 
-- **Chooses between rates** under stated assumptions: `prezzio-credit` sweeps the rate and shows take-up, the risk of the loans actually booked and the profit.
-- **Stress-tests the answer**: `stress` runs the same sweep under worse funding, default or loss given default, and says which rate holds up. See [which risk hurts the most](credit-stress-example.md).
-- **Shows the spread of the outcome**, not only the average: `losses` simulates defaults, optionally moving together, and reports a bad year as well as the mean. See [credit](credit.md).
-- **Fits to aggregates** by rate band with `calibrate`, and says which numbers the aggregates cannot identify.
+- **Elige entre tasas** bajo supuestos declarados: `prezzio-credit` recorre la tasa y muestra la aceptación, el riesgo de los préstamos realmente otorgados y la ganancia.
+- **Somete la respuesta a un estrés**: `stress` corre el mismo barrido con peor fondeo, impago o pérdida en caso de impago, y dice qué tasa aguanta. Mira [qué riesgo duele más](credit-stress-example.md).
+- **Muestra la dispersión del resultado**, no solo el promedio: `losses` simula impagos, que opcionalmente se mueven juntos, e informa un mal año además de la media. Mira [crédito](credit.md).
+- **Se ajusta a agregados** por tramo de tasa con `calibrate`, y dice qué números los agregados no pueden identificar.
 
-## What this tool does not do
+## Lo que esta herramienta no hace
 
-- **It does not score applicants.** It has no per-applicant model and its synthetic applicants are not your customers. Do not use its output to approve or reject a person.
-- **It does not predict.** The effect of a rate on take-up and default is an assumption, or a fit to the bands you give it. A fit that reproduces your bands says the model can describe them, not that it forecasts the next ones.
-- **It has no out-of-time validation.** Nothing here has been checked against outcomes that happened after the data used to fit it.
-- **One product, one period.** No prepayment, no delinquency stages, no path through time.
+- **No puntúa solicitantes.** No tiene un modelo por solicitante y sus solicitantes sintéticos no son tus clientes. No uses su salida para aprobar o rechazar a una persona.
+- **No predice.** El efecto de una tasa sobre la aceptación y el impago es un supuesto, o un ajuste a los tramos que le das. Un ajuste que reproduce tus tramos dice que el modelo puede describirlos, no que pronostique los siguientes.
+- **No tiene validación fuera de tiempo.** Nada de esto se ha contrastado con resultados ocurridos después de los datos usados para ajustarlo.
+- **Un producto, un periodo.** Sin prepago, sin etapas de mora, sin trayectoria en el tiempo.
 
-## How they can work together
+## Cómo pueden trabajar juntos
 
-A scoring model and this tool do not compete for the same job, so they can be used in sequence. These are suggestions for how to combine them; none of them has been tested here.
+Un modelo de scoring y esta herramienta no compiten por el mismo trabajo, así que se pueden usar en secuencia. Son sugerencias de cómo combinarlos; ninguna se ha probado aquí.
 
-1. **The score decides who, the rate scenarios decide at what price.** Take the score bands your model produces, and run the rate sweep per band with that band's observed default and take-up as the assumptions. The sweep then shows how each band's best rate moves under stress.
-2. **Use the score's own error as a stress.** If the score underestimates default in a bad year, run `stress` with the default probability multiplied (`--scenario "worse-scores:pd=x1.5"`) and see which rates still earn money.
-3. **Ask what the score cutoff costs.** The tool can show how profit changes when you reject applicants above a default probability (`--max-pd`). It does not say whether the score ranks well.
+1. **El puntaje decide a quién, los escenarios de tasa deciden a qué precio.** Toma los tramos de puntaje que produce tu modelo y corre el barrido de tasas por tramo, con el impago y la aceptación observados de ese tramo como supuestos. El barrido muestra entonces cómo se mueve la mejor tasa de cada tramo bajo estrés.
+2. **Usa el propio error del puntaje como estrés.** Si el puntaje subestima el impago en un mal año, corre `stress` con la probabilidad de impago multiplicada (`--scenario "worse-scores:pd=x1.5"`) y mira qué tasas siguen ganando dinero.
+3. **Pregunta cuánto cuesta el punto de corte del puntaje.** La herramienta puede mostrar cómo cambia la ganancia al rechazar a los solicitantes por encima de cierta probabilidad de impago (`--max-pd`). No dice si el puntaje ordena bien.
 
-## What would be needed to go further
+## Qué haría falta para ir más lejos
 
-The step from a scenario tool to a model that could be compared with a scoring model needs data this repository does not have:
+Pasar de una herramienta de escenarios a un modelo que se pueda comparar con un modelo de scoring exige datos que este repositorio no tiene:
 
-- Loan-level history with outcomes, to calibrate and to validate out of time.
-- Applicant attributes, to model per-applicant risk and behavior.
-- A comparison on the same held-out loans, against the scoring model, with agreed metrics decided before looking at the result.
+- Historial por préstamo con resultados, para calibrar y para validar fuera de tiempo.
+- Atributos de los solicitantes, para modelar el riesgo y el comportamiento por solicitante.
+- Una comparación sobre los mismos préstamos reservados, contra el modelo de scoring, con métricas acordadas antes de mirar el resultado.
 
-Until then, treat the output as a way to see how much an answer depends on its assumptions, as the other pages do. See [limitations](limitations.md).
+Hasta entonces, toma la salida como una forma de ver cuánto depende una respuesta de sus supuestos, como hacen las otras páginas. Mira los [límites](limitations.md).

@@ -46,7 +46,7 @@ assert.ok(loss('all_three') > Math.max(...['funding_up', 'default_x2', 'collater
 const sumAlone = ['funding_up', 'default_x2', 'collateral_loses_value'].reduce((a, n) => a + loss(n), 0);
 assert.strictEqual(Math.round(sumAlone * 100), 59, 'the three alone add up to 59%');
 assert.ok(loss('all_three') > sumAlone, 'together costs a little more than the sum: the risks reinforce each other');
-mustHave('add up to 59% and the three together cost 61%');
+mustHave('suman 59% y los tres juntos cuestan 61%');
 assert.strictEqual(r.scenarios.find(s => s.name === 'all_three').sweep.profitable, true, 'it still earns money in all_three');
 assert.strictEqual(r.robust.holdsUp, true);
 assert.strictEqual(Math.round(r.robust.maximin.rate * 100), 25, 'best worst case');
@@ -68,10 +68,10 @@ assert.strictEqual(severe.scenarios[1].sweep.profitable, false);
 
 // The page keeps its promises: no icons, honest limits, links that exist
 assert.ok(!/[\u2600-\u27bf\u{1F000}-\u{1FFFF}\ufe0f]/u.test(doc), 'no icons in the docs');
-mustHave('Scenario tool, not a credit model, and not legal advice');
-mustHave('Not every stress test has an answer');
-mustHave('The shocks are independent');
+mustHave('Herramienta de escenarios, no un modelo de crédito ni asesoría legal');
+mustHave('No toda prueba de estrés tiene respuesta');
+mustHave('Los golpes son independientes');
 assert.ok(doc.includes('(credit-b2b-vehicle.md)') && fs.existsSync(path.join(__dirname, '..', 'docs', 'credit-b2b-vehicle.md')));
-assert.ok(fs.readFileSync(path.join(__dirname, '..', 'docs', 'credit-b2b-vehicle.md'), 'utf8').includes('## What it does not model'), 'the anchor of the link exists');
+assert.ok(fs.readFileSync(path.join(__dirname, '..', 'docs', 'credit-b2b-vehicle.md'), 'utf8').includes('## Lo que no modela'), 'the anchor of the link exists');
 
 console.log('OK (credit stress example)');
