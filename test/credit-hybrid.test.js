@@ -9,12 +9,12 @@ const root = path.join(__dirname, '..');
 const page = fs.readFileSync(path.join(root, 'docs', 'credit-hybrid.md'), 'utf8');
 
 // It says what it does not do
-for (const t of ['does not claim to be better than a scoring model', 'does not predict who will default', 'It does not score applicants', 'It does not predict', 'no out-of-time validation']) {
+for (const t of ['No pretende ser mejor que un modelo de scoring', 'no predice quién caerá en impago', 'No puntúa solicitantes', 'No predice', 'No tiene validación fuera de tiempo']) {
   assert.ok(page.toLowerCase().includes(t.toLowerCase()), `must say: ${t}`);
 }
 // It does not claim the opposite
-// (the page may say it does NOT claim to be better; it must not say it is)
-for (const bad of [/outperform/i, /more accurate than/i, /beats? (the )?scor/i, /replaces? (the )?scor/i, /superior/i, /\b(is|are) better than/i]) {
+// (la pagina puede decir que NO pretende ser mejor; no debe decir que lo es)
+for (const bad of [/supera a/i, /más preciso que/i, /vence al/i, /reemplaza al? (modelo|scoring)/i, /superior/i, /\bes mejor que/i]) {
   assert.ok(!bad.test(page), `must not match ${bad}`);
 }
 assert.ok(!/[\u2600-\u27bf\u{1F000}-\u{1FFFF}\ufe0f]/u.test(page), 'no icons in the docs');

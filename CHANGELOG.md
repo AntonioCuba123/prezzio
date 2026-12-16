@@ -3,7 +3,17 @@
 ## Unreleased
 
 ### Changed
-- **The README is in Spanish.** Same structure, commands and figures; the example outputs are the real ones with `--lang es`. The guides in `docs/` stay in English for now. The line about what the model does not do was brought up to date with `docs/limitations.md` (a rival that reacts, seasons and churn that changes with price exist). The anchor check in `test/test.js` now keeps accented letters, as GitHub does.
+- **The guides in `docs/` are in Spanish.** All of them, including `docs/reference.md` (it now holds the Spanish `prezzio --help`, and the check in `test/test.js` compares against `--lang es`). The numbers, commands and example outputs are the real ones, generated with `--lang es`; the tests that pin them (`calibrate`, `losses`, `rival`, `seasons`, `credit-b2b`, `credit-hybrid`, `credit-stress-example`) were updated. The `_comment` of the files in `examples/` is in Spanish too.
+- **The MCP server speaks Spanish with `PREZZIO_LANG=es`** (or a computer in Spanish): tool and parameter descriptions, the server instructions, warnings, caveats and errors. Tool names, parameters and JSON keys do not change, and the English output is byte-identical. The texts live in `src/mcp-es.js`; `test/mcp-es.test.js` checks that every description has its Spanish pair.
+- **Usage and validation errors in Spanish** in both commands (`src/cli/es-errors.js`): about 250 messages of the options, the config file, the CSV readers and the engines, including the ones that came out in English before (`--wtp must be MIN,MAX`, `check needs --buyers`, `Cannot read config`...). A message with a file prefix (`file.csv: ...`) keeps the prefix and translates the rest.
+
+### Fixed
+- In Spanish, the errors `--agents`, `--cost` and similar came out as `--agentsdebe ser un número...` (a missing space); now `--agents debe ser un número entero mayor que 0`.
+- In Spanish, `prezzio-credit stress` printed in English the line of a scenario with no profitable rate, the "Other assumptions changed by a scenario" list when the scenario name had spaces, and the config read error.
+- The examples of the Spanish help used `Función A` as feature names, which the command then could not match with its own default WTP range (0% of buyers); they use `Feature A` like the English help.
+
+### Changed
+- **The README is in Spanish.** Same structure, commands and figures; the example outputs are the real ones with `--lang es`. The line about what the model does not do was brought up to date with `docs/limitations.md` (a rival that reacts, seasons and churn that changes with price exist). The anchor check in `test/test.js` now keeps accented letters, as GitHub does.
 
 ### Added
 - **Results, errors and lessons in Spanish**: with `--lang es` (or `PREZZIO_LANG=es`, or a computer in Spanish) the tables and notes of `prezzio` and `prezzio-credit` sweeps, `impact`, `check`, `learn`, the lifetime lines, the "Tip", the usage errors and the 8 lessons of `prezzio practice` come in Spanish. The commands inside the lessons run with `--lang es` too. `--format json` and `--format csv` are never translated, and the English output is byte for byte the same as before. Money keeps the ` sign and the decimal point. Also in Spanish: `experiment`, `survey`, `learn`, the seasons, the rival lines and `prezzio-credit stress` (with scenarios and with `--sample`), `losses` and `calibrate`. Still in English: the MCP server and the warnings the engine itself raises. Code in `src/cli/i18n.js`, `es-results.js`, `es-more.js`, `lessons-es.js`; test in `test/castellano.test.js`.

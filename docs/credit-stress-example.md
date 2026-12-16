@@ -1,14 +1,14 @@
-# Credit stress: which risk hurts the most
+# Estrés de crédito: qué riesgo duele más
 
-A worked example of `prezzio-credit stress`: the same loan rate sweep under worse conditions, one risk at a time and then all together. It uses the case of [vehicle loans to businesses](credit-b2b-vehicle.md), so the assumptions are the ones of that page.
+Un ejemplo resuelto de `prezzio-credit stress`: el mismo barrido de tasas de un préstamo con peores condiciones, un riesgo a la vez y luego todos juntos. Usa el caso de [préstamos de vehículos a empresas](credit-b2b-vehicle.md), así que los supuestos son los de esa página.
 
-> **Scenario tool, not a credit model, and not legal advice.** Every number below comes from illustrative assumptions, not from a portfolio. Use the page to learn how to read a stress test, and replace the assumptions with your own before drawing any conclusion.
+> **Herramienta de escenarios, no un modelo de crédito ni asesoría legal.** Cada número de abajo sale de supuestos ilustrativos, no de una cartera. Usa la página para aprender a leer una prueba de estrés y reemplaza los supuestos por los tuyos antes de sacar cualquier conclusión.
 
-## The question
+## La pregunta
 
-Which rate still earns money if funding gets more expensive, if borrowers default more, or if the collateral recovers less? And which of those three risks costs the most?
+¿Qué tasa sigue ganando dinero si el fondeo se encarece, si los prestatarios caen más en impago o si la garantía recupera menos? ¿Y cuál de esos tres riesgos cuesta más?
 
-## Run it
+## Córrelo
 
 ```bash
 node src/credit-cli.js stress 10 35 --step 1 --amount 160000 --term 48 \
@@ -17,13 +17,13 @@ node src/credit-cli.js stress 10 35 --step 1 --amount 160000 --term 48 \
   --scenario "collateral_loses_value:lgd=+0.15" --scenario "all_three:funding=+3,pd=x2,lgd=+0.15"
 ```
 
-Each scenario shifts your base assumptions: `+3` adds three points, `x2` multiplies by two, `+0.15` adds fifteen points of loss given default. The first three shift one thing each, to see which one hurts. The last shifts the three together. Adverse selection (`--rho`) is not shifted here.
+Cada escenario desplaza tus supuestos base: `+3` suma tres puntos, `x2` multiplica por dos, `+0.15` suma quince puntos de pérdida en caso de impago. Los tres primeros desplazan una sola cosa, para ver cuál duele. El último desplaza las tres juntas. La selección adversa (`--rho`) no se desplaza aquí.
 
-## Which risk hurts the most
+## Qué riesgo duele más
 
-Profit per applicant at the best rate of each scenario:
+Ganancia por solicitante a la mejor tasa de cada escenario:
 
-| Scenario | Funding | Default prob. | LGD | Best rate | Take-up | Profit per applicant | Against base |
+| Escenario | Fondeo | Prob. de impago | LGD | Mejor tasa | Aceptación | Ganancia por solicitante | Frente a la base |
 |---|---|---|---|---|---|---|---|
 | `base` | 8.0% | 4.0% | 0.35 | 23% | 52.5% | 21,440 | n/a |
 | `funding_up` | 11.0% | 4.0% | 0.35 | 24% | 48.1% | 16,210 | -24% |
@@ -31,15 +31,15 @@ Profit per applicant at the best rate of each scenario:
 | `collateral_loses_value` | 8.0% | 4.0% | 0.50 | 23% | 52.5% | 19,725 | -8% |
 | `all_three` | 11.0% | 8.0% | 0.50 | 25% | 43.8% | 8,278 | -61% |
 
-- **The best rate barely moves, the profit does.** The best rate goes from 23% to 25%, while the profit falls up to 61%. The risk is in the level of profit, not in the rate you would pick.
-- **With these shifts, doubling defaults costs more than losing recovery.** Defaults x2 cost 27% of the profit. A collateral that recovers 15 points less costs 8%. The ranking depends on how big each shift is, and you choose that: pick shifts that are equally likely, not equally round.
-- **The three together cost a little more than the sum of the three alone.** The single losses add up to 59% and the three together cost 61%: the risks reinforce each other. The lender still earns money in `all_three`. The `severe` preset of the [vehicle case](credit-b2b-vehicle.md) is harsher: it shifts the three more and adverse selection as well, and no rate is profitable there.
+- **La mejor tasa casi no se mueve; la ganancia sí.** La mejor tasa pasa de 23% a 25%, mientras la ganancia cae hasta un 61%. El riesgo está en el nivel de la ganancia, no en la tasa que elegirías.
+- **Con estos desplazamientos, duplicar los impagos cuesta más que perder recuperación.** Impagos x2 cuestan el 27% de la ganancia. Una garantía que recupera 15 puntos menos cuesta el 8%. El orden depende de qué tan grande sea cada desplazamiento, y eso lo eliges tú: escoge desplazamientos igual de probables, no igual de redondos.
+- **Los tres juntos cuestan un poco más que la suma de cada uno.** Las pérdidas sueltas suman 59% y los tres juntos cuestan 61%: los riesgos se refuerzan entre sí. El prestamista sigue ganando dinero en `all_three`. El preset `severe` del [caso de vehículos](credit-b2b-vehicle.md) es más duro: desplaza las tres cosas más y también la selección adversa, y ninguna tasa es rentable allí.
 
-## Which rate holds up
+## Qué tasa aguanta
 
-Profit per applicant of some rates in every scenario. `Worst` is the lowest of the row. `Regret` is the most that the rate falls below the best rate of any scenario:
+Ganancia por solicitante de algunas tasas en cada escenario. `Peor` es el valor más bajo de la fila. `Arrepentimiento` es lo máximo que la tasa queda por debajo de la mejor tasa de cualquier escenario:
 
-| Rate | `base` | `funding_up` | `default_x2` | `collateral_loses_value` | `all_three` | Worst | Regret |
+| Tasa | `base` | `funding_up` | `default_x2` | `collateral_loses_value` | `all_three` | Peor | Arrepentimiento |
 |---|---|---|---|---|---|---|---|
 | 15% | 13,459 | 4,678 | 8,054 | 11,450 | -3,949 | -3,949 | 12,227 |
 | 17% | 17,122 | 9,161 | 11,488 | 15,144 | 377 | 377 | 7,901 |
@@ -50,17 +50,17 @@ Profit per applicant of some rates in every scenario. `Worst` is the lowest of t
 | 28% | 17,034 | 13,896 | 12,432 | 15,779 | 7,389 | 7,389 | 4,406 |
 | 32% | 8,507 | 7,190 | 5,880 | 7,829 | 3,567 | 3,567 | 12,933 |
 
-- **The best worst case is 25%.** At that rate the profit is at least 8,278 per applicant in every scenario. In the base case it earns 20,607, about 4% less than the best rate (23%), and it places fewer loans.
-- **The least regret is 24%.** It is never more than 276 below the best rate of any scenario.
-- **Low rates lose money.** In `all_three`, every rate up to 16% loses money and 17% barely breaks even.
-- **Not every stress test has an answer.** If no rate earns money in all the scenarios, the command says so, and the least-regret rate is not a recommendation to lend.
+- **El mejor peor caso es 25%.** A esa tasa la ganancia es de al menos 8,278 por solicitante en todos los escenarios. En el caso base gana 20,607, cerca de un 4% menos que la mejor tasa (23%), y otorga menos préstamos.
+- **El menor arrepentimiento es 24%.** Nunca queda más de 276 por debajo de la mejor tasa de ningún escenario.
+- **Las tasas bajas pierden dinero.** En `all_three`, toda tasa hasta 16% pierde dinero y 17% apenas llega al equilibrio.
+- **No toda prueba de estrés tiene respuesta.** Si ninguna tasa gana dinero en todos los escenarios, el comando lo dice, y la tasa de menor arrepentimiento no es una recomendación de prestar.
 
-## Use it with your own numbers
+## Úsalo con tus números
 
-Replace `--amount`, `--funding`, `--pd`, `--lgd`, `--opex`, `--rmax` and `--rho` with yours, and write the scenarios you fear in `--scenario`. Units: `--funding` and `--pd` are percent, `--lgd` is a fraction from 0 to 1, and in a scenario `funding=+3` and `pd=+2` are percentage points. Use `--seed` so everyone on the team sees the same numbers, and `--config` to keep the assumptions in a file that can be reviewed.
+Reemplaza `--amount`, `--funding`, `--pd`, `--lgd`, `--opex`, `--rmax` y `--rho` por los tuyos, y escribe en `--scenario` los escenarios que temes. Unidades: `--funding` y `--pd` son porcentaje, `--lgd` es una fracción de 0 a 1, y en un escenario `funding=+3` y `pd=+2` son puntos porcentuales. Usa `--seed` para que todo el equipo vea los mismos números, y `--config` para guardar los supuestos en un archivo que se pueda revisar.
 
-## What it does not do
+## Lo que no hace
 
-- **It does not predict defaults or losses.** It shows how much the answer moves when the assumptions move.
-- **The shocks are independent.** A sector crisis that hits funding, defaults and collateral for the same cause is not modeled; `all_three` only applies the three at once.
-- **The default probability is over 12 months** and profit is over the life of the loan, not discounted, as in the [vehicle case](credit-b2b-vehicle.md#what-it-does-not-model).
+- **No predice impagos ni pérdidas.** Muestra cuánto se mueve la respuesta cuando se mueven los supuestos.
+- **Los golpes son independientes.** Una crisis sectorial que pega al fondeo, a los impagos y a la garantía por la misma causa no se modela; `all_three` solo aplica los tres a la vez.
+- **La probabilidad de impago es a 12 meses** y la ganancia es sobre la vida del préstamo, sin descontar, como en el [caso de vehículos](credit-b2b-vehicle.md#lo-que-no-modela).

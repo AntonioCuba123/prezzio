@@ -1,5 +1,5 @@
 {
-  "_comment": "The demo hotel of hotel.json through a year with three seasons. Every number is made up: months say how long each season lasts, demand how many guests look for a room, wtpScale how much more or less they would pay.",
+  "_comment": "El hotel de demostración de hotel.json a lo largo de un año con tres temporadas. Todos los números son inventados: months dice cuánto dura cada temporada, demand cuántos huéspedes buscan una habitación y wtpScale cuánto más o menos pagarían.",
   "cost": 100,
   "runs": 200,
   "sweep": { "min": 120, "max": 400, "step": 10 },

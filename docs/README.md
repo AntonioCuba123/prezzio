@@ -1,21 +1,21 @@
-# Documentation
+# Documentación
 
-Start with the [main README](../README.md): the five-step flow and the table "Which command do I use?".
+Empieza por el [README principal](../README.md): el flujo de cinco pasos y la tabla "¿Qué comando uso?".
 
-| Guide | What it covers |
+| Guía | Qué cubre |
 |---|---|
-| [Concepts](concepts.md) | How the synthetic customers decide, what a result contains, how to read the PMF Score |
-| [Pricing](pricing.md) | Price sweeps, revenue and profit, fixed costs and break-even, spread, output formats |
-| [Calibration](calibration.md) | The WTP assumption, sensitivity grid, survey answers, Gabor-Granger and Van Westendorp, checking against a real conversion, learning from real results (Bayesian), a full pass with segments, shelf prices as anchors |
-| [The market](market.md) | Skewed WTP and segments, competition as a switching cost, seasons and harvest supply, features, weights and must-haves, feature impact |
-| [Subscriptions](subscriptions.md) | Churn, lifetime value, CAC and payback |
-| [AI agents](agents.md) | Use it in plain language from Claude, Cursor, opencode and similar: MCP server and instructions for terminal agents |
-| [Credit](credit.md) | Choosing the rate of a loan: adverse selection, default loss, legal cap, credit policy |
-| [Credit: next to a scoring model](credit-hybrid.md) | What `prezzio-credit` is for, what it is not (it does not score applicants or predict), and how it can sit next to a scoring model |
-| [Credit stress: which risk hurts the most](credit-stress-example.md) | A worked example of `prezzio-credit stress`: one risk at a time, then all together, and the rate that holds up |
-| [Credit: vehicle loans to businesses](credit-b2b-vehicle.md) | A worked case with three exercises (rate, loan size and loss, stress) and what the simulator does not model |
-| [Library](library.md) | Using it from Node.js |
-| [Reference](reference.md) | Every command and option |
-| [Assumptions](assumptions.md) | What you assume with each command, and what to verify with real customers |
-| [Limitations](limitations.md) | Where the model stops |
-| [Development](development.md) | Examples and tests |
+| [Conceptos](concepts.md) | Cómo deciden los clientes sintéticos, qué contiene un resultado, cómo leer el Puntaje PMF |
+| [Precios](pricing.md) | Barridos de precios, ingreso y ganancia, costos fijos y punto de equilibrio, dispersión, formatos de salida |
+| [Calibración](calibration.md) | El supuesto de WTP, la cuadrícula de sensibilidad, respuestas de encuesta, Gabor-Granger y Van Westendorp, compararlo con una conversión real, aprender de resultados reales (bayesiano), una pasada completa con segmentos, precios de góndola como anclas |
+| [El mercado](market.md) | WTP sesgada y segmentos, la competencia como costo de cambio, temporadas y oferta de cosecha, funcionalidades, pesos e indispensables, impacto de funcionalidades |
+| [Suscripciones](subscriptions.md) | Abandono, valor de vida, CAC y recuperación |
+| [Agentes de IA](agents.md) | Úsalo en lenguaje natural desde Claude, Cursor, opencode y similares: servidor MCP e instrucciones para agentes de terminal |
+| [Crédito](credit.md) | Elegir la tasa de un préstamo: selección adversa, pérdida por impago, tope legal, política de crédito |
+| [Crédito: junto a un modelo de scoring](credit-hybrid.md) | Para qué sirve `prezzio-credit`, para qué no (no puntúa solicitantes ni predice) y cómo puede convivir con un modelo de scoring |
+| [Estrés de crédito: qué riesgo duele más](credit-stress-example.md) | Un ejemplo resuelto de `prezzio-credit stress`: un riesgo a la vez, luego todos juntos, y la tasa que aguanta |
+| [Crédito: préstamos de vehículos a empresas](credit-b2b-vehicle.md) | Un caso resuelto con tres ejercicios (tasa, tamaño del préstamo y pérdida, estrés) y lo que el simulador no modela |
+| [Biblioteca](library.md) | Usarlo desde Node.js |
+| [Referencia](reference.md) | Cada comando y cada opción |
+| [Supuestos](assumptions.md) | Qué supones con cada comando y qué verificar con clientes reales |
+| [Límites](limitations.md) | Dónde se detiene el modelo |
+| [Desarrollo](development.md) | Ejemplos y pruebas |

@@ -1,3 +1,4 @@
+process.env.PREZZIO_LANG = 'en'; // the WARNING check below reads the English text, even on a computer in Spanish
 // docs/credit-b2b-vehicle.md quotes these numbers and commands: this test keeps them honest.
 const assert = require('assert');
 const fs = require('fs');
@@ -16,15 +17,15 @@ const mustHave = text => assert.ok(doc.includes(text), `the page must contain: $
 // Every scenario: the row of the table the page shows
 const row = (label, s) => {
   const d = get(s), o = d.optimalByProfit;
-  if (!d.profitable) return `| ${label} | none is profitable | | | | |`;
+  if (!d.profitable) return `| ${label} | ninguna es rentable | | | | |`;
   return `| ${label} | ${Math.round(o.rate * 100)}% | ${pct1(o.approvalRate)} | ${pct1(o.takeUp)} | ${pct1(o.avgPd)} | ${money(o.profitPerApplicant)} | ${pct1(o.profitPerApplicant / s.amount)} |`;
 };
 const rows = [
-  ['`--rho 0` (no adverse selection)', S({ rho: 0 })], ['`--rho 0.5` (base)', S({})], ['`--rho 0.8` (strong)', S({ rho: 0.8 })],
-  ['180,000 and LGD 0.45', S({ amount: 180000, lgd: 0.45 })], ['140,000 and LGD 0.25', S({ amount: 140000, lgd: 0.25 })],
-  ['Adverse: funding 11, PD 8, LGD 0.50, rho 0.7', S({ funding: 11, pd: 8, lgd: 0.5, rho: 0.7 })],
-  ['Severe: funding 14, PD 15, LGD 0.65, rho 0.9', S({ funding: 14, pd: 15, lgd: 0.65, rho: 0.9 })],
-  ['Defensive (severe, amount 140,000, LGD 0.55, `--max-pd 8`)', S({ amount: 140000, funding: 14, pd: 15, lgd: 0.55, rho: 0.9, maxPd: 8 })]
+  ['`--rho 0` (sin selección adversa)', S({ rho: 0 })], ['`--rho 0.5` (base)', S({})], ['`--rho 0.8` (fuerte)', S({ rho: 0.8 })],
+  ['180,000 y LGD 0.45', S({ amount: 180000, lgd: 0.45 })], ['140,000 y LGD 0.25', S({ amount: 140000, lgd: 0.25 })],
+  ['Adverso: fondeo 11, PD 8, LGD 0.50, rho 0.7', S({ funding: 11, pd: 8, lgd: 0.5, rho: 0.7 })],
+  ['Severo: fondeo 14, PD 15, LGD 0.65, rho 0.9', S({ funding: 14, pd: 15, lgd: 0.65, rho: 0.9 })],
+  ['Defensivo (severo, monto 140,000, LGD 0.55, `--max-pd 8`)', S({ amount: 140000, funding: 14, pd: 15, lgd: 0.55, rho: 0.9, maxPd: 8 })]
 ];
 for (const [label, s] of rows) mustHave(row(label, s));
 
@@ -55,14 +56,14 @@ assert.strictEqual(new Set([S({}), S({ amount: 180000, lgd: 0.45 }), S({ amount:
 assert.ok(get(S({ rho: 0 })).optimalByProfit.profitPerApplicant > get(S({ rho: 0.8 })).optimalByProfit.profitPerApplicant, 'adverse selection lowers the profit');
 
 // The page names regulation only in the last section (pointers), and copies no figure from it
-const outside = doc.replace(/## Where to check the rules[\s\S]*?(?=\n## )/, '');
+const outside = doc.replace(/## Dónde revisar las normas[\s\S]*?(?=\n## )/, '');
 assert.ok(!/\b(art\.|artículo|res\.|resoluci[oó]n|circular \d|ley \d|d\. ?leg|resolution \d|law \d)/i.test(outside), 'no quoted regulation outside the pointers');
-const section = doc.match(/## Where to check the rules[\s\S]*?(?=\n## )/)[0];
-assert.ok(section.includes('what was read and what was not') && section.includes('Not read'), 'the page says what was read and what was not');
-assert.ok(section.includes('legal review') && section.includes('not legal advice'), 'legal review, not legal advice');
+const section = doc.match(/## Dónde revisar las normas[\s\S]*?(?=\n## )/)[0];
+assert.ok(section.includes('lo que se leyó y lo que no') && section.includes('No leído'), 'the page says what was read and what was not');
+assert.ok(section.includes('revisión legal') && section.includes('no es asesoría legal'), 'legal review, not legal advice');
 assert.ok(!/\d+[.,]\d+ ?%/.test(section), 'no rate or limit copied from the sources');
 const links = section.match(/\]\(https:\/\/[^)]+\)/g) || [];
 assert.ok(links.length >= 7, 'the sources are linked');
 assert.ok(links.every(l => /^\]\(https:\/\/(www\.sbs\.gob\.pe|intranet2\.sbs\.gob\.pe|www\.bcrp\.gob\.pe|www\.gob\.pe|busquedas\.elperuano\.pe)\//.test(l)), 'all links go to official domains');
-assert.ok(doc.includes('not legal advice') && doc.includes('`--cap`'));
+assert.ok(doc.includes('no es asesoría legal') && doc.includes('`--cap`'));
 console.log('OK (credit b2b vehicle)');

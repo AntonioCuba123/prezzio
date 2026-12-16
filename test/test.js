@@ -1131,8 +1131,8 @@ assert.deepStrictEqual(Object.keys(computeEconomics({ price: 10, marketSize: 100
       }
     }
   }
-  const help = spawnSync(process.execPath, [pathd.join(root, 'src', 'cli.js'), '--help'], { encoding: 'utf8' }).stdout.trim();
-  assert.ok(fsd.readFileSync(pathd.join(root, 'docs', 'reference.md'), 'utf8').includes(help), 'docs/reference.md must contain the current output of prezzio --help (regenerate it when you change the options)');
+  const help = spawnSync(process.execPath, [pathd.join(root, 'src', 'cli.js'), '--help', '--lang', 'es'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(fsd.readFileSync(pathd.join(root, 'docs', 'reference.md'), 'utf8').includes(help), 'docs/reference.md must contain the current output of prezzio --help --lang es (regenerate it when you change the options)');
   assert.ok(fsd.readFileSync(pathd.join(root, 'README.md'), 'utf8').split('\n').length <= 420, 'the README is a visual tour of the project: keep it under 420 lines and put the detail in docs/');
 }
 

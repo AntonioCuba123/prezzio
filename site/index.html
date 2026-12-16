@@ -224,16 +224,16 @@ Best rate by profit: 35.0% -&gt; 617.89 per applicant, take-up 62.4%, avg PD of 
     <pre id="c1">npx prezzio 49 --cost 20</pre>
     <button class="copy" data-target="c1" type="button">Copiar</button>
   </div>
-  <p class="small">Simula un precio de $49 con costo unitario de $20. La última línea resume el resultado (el CLI imprime en inglés):</p>
-<pre>Bottom line: at $49.00, about 63% buy and each potential customer is worth $18.37 of profit on average. This rests on your WTP assumption; check it with real customers.</pre>
+  <p class="small">Simula un precio de $49 con costo unitario de $20. La línea «En resumen» da el resultado (con <code>--lang es</code>, o si tu sistema está en español, el CLI imprime en castellano):</p>
+<pre>En resumen: a $49.00 compra cerca del 63% y cada cliente potencial vale $18.37 de ganancia en promedio. Esto depende de tu supuesto de WTP; compruébalo con clientes reales.</pre>
   <p class="small">Ese resultado usa el rango de disposición a pagar por defecto ($30 a $80). Para barrer precios con tu propio supuesto:</p>
   <div class="cmd">
     <pre id="c2">npx prezzio sweep 3 10 --step 0.25 --wtp 3,8 --cost 1.5 --seed 1 --agents 1000 --runs 50</pre>
     <button class="copy" data-target="c2" type="button">Copiar</button>
   </div>
-<pre>Price that maximizes revenue:  $4  ($3.20 per potential customer)
-Price that maximizes profit:   $4.75  ($2.11 per potential customer)
-Spread at $4.75 (profit per potential customer): P10 $2.04 · P50 $2.10 · P90 $2.17</pre>
+<pre>Precio que maximiza el ingreso:   $4  ($3.20 por cliente potencial)
+Precio que maximiza la ganancia: $4.75  ($2.11 por cliente potencial)
+Dispersión a $4.75 (ganancia por cliente potencial): P10 $2.04 · P50 $2.10 · P90 $2.17</pre>
   <p class="small">Cambia <code>--wtp 3,8</code> por lo que crees que pagan tus clientes y <code>--cost</code> por tu costo. Para usarlo seguido, instálalo con <code>npm i -g prezzio</code> y escribe solo <code>prezzio</code>. Todas las opciones: <a href="https://github.com/AntonioCuba123/prezzio/blob/main/docs/reference.md">referencia</a>.</p>
 </section>
 

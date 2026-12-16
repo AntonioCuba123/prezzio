@@ -11,7 +11,7 @@ const LINES = [
   // --- un precio ---
   [/^Price: (\$[\d.,]+)$/, 'Precio: $1'],
   [/^Features: (.*)$/, 'Funcionalidades: $1'],
-  [/^Simulated WTP: (.*)$/, 'WTP simulado (cuánto pagarían): $1'],
+  [/^Simulated WTP: (.*)$/, (m, x) => `WTP simulado (cuánto pagarían): ${x.replace(/^segmented \((\d+) segments?\)/, 'por segmentos ($1 segmentos)').replace(/^observed WTP/, 'observado')}`],
   [/^Runs: (\d+) × (\d+) agents$/, 'Repeticiones: $1 × $2 clientes simulados'],
   [/^PMF Score: ([\d.]+%) mean \((.*)\)$/, 'Puntaje PMF: $1 de media ($2)'],
   [/^PMF Score: (.*)$/, 'Puntaje PMF (quién compra): $1'],
@@ -44,7 +44,7 @@ const LINES = [
   [/^(\s+)(.*?)\s+([\d.]+%) of market · ([\d.]+)% buy$/, (m, s, name, share, buy) => `${s}${name.padEnd(18)} ${share.padStart(6)} del mercado · compra el ${buy}%`],
   [/^Must-have: (.*)$/, (m, x) => `Indispensables: ${x.replace(/\(offered\)/g, '(lo ofreces)').replace(/\(NOT offered\)/g, '(NO lo ofreces)')}`],
   [/^\s+(\d+) of (\d+) agents \((.*)\) need a must-have you do not offer: they never buy$/, '  $1 de $2 clientes simulados ($3) necesitan un indispensable que no ofreces: nunca compran'],
-  [/^\s+Using an alternative: (.*)% buy · others: (.*)$/, (m, a, o) => `  Usan una alternativa: compra el ${a}% · los demás: ${o === 'none' ? 'ninguno' : o.replace('% buy', '% compra')}`],
+  [/^\s+Using an alternative: (.*)% buy · others: (.*)$/, (m, a, o) => `  Usan una alternativa: compra el ${a}% · los demás: ${o === 'none' ? 'ninguno' : o.replace(/^([\d.]+)% buy/, 'compra el $1%')}`],
   [/^Alternative: (\d+)% of customers use one today; switching costs (.*)$/, (m, s, rest) => `Alternativa: el ${s}% de los clientes usa una hoy; cambiarse cuesta ${rest.replace(' and they stop paying ', ' y dejan de pagar ').replace(' → they face an effective price of ', ' → enfrentan un precio efectivo de ').replace(' (the rest face ', ' (el resto enfrenta ').replace(' → they face the price plus ', ' → enfrentan el precio más ').replace(' → they face the price minus ', ' → enfrentan el precio menos ')}`],
   // --- el cierre de un precio ---
   [/^Bottom line: at (\S+), about (\d+)% of the simulated customers buy, worth (\S+) of revenue per potential customer\. Add --cost to see profit\. This rests on your WTP assumption; check it with real customers\.$/,
@@ -67,7 +67,7 @@ const LINES = [
   [/^Lifetime net profit: (.*) mean \((.*)\); covers the fixed cost in (\d+)% of simulated cohorts$/, 'Ganancia neta en toda la vida: $1 de media ($2); cubre el costo fijo en el $3% de los grupos simulados'],
   // --- barrido de precios ---
   [/^Price sweep (\$[\d.]+–\$[\d.]+) · (\d+) prices · (\d+) runs × (\d+) agents · (.*)$/, (m, r, n, runs, ag, rest) => `Barrido de precios ${r} · ${n} precios · ${runs} repeticiones × ${ag} clientes simulados · ${rest.replace(/ · cost /, ' · costo ').replace(/ · features: /, ' · funcionalidades: ').replace(/^segmented WTP \((\d+) segments\)/, 'WTP por segmentos ($1 segmentos)').replace(/^lognormal WTP P5–P95/, 'WTP lognormal P5–P95')}`],
-  [/^\s+Price\s+PMF\s+Revenue.*$/, (l) => fit(l, [['Price', 'Precio'], ['Revenue', 'Ingreso'], ['Profit', 'Ganancia'], ['BE units', 'Equilibrio'], ['Net profit', 'Gan. neta'], ['Rival', 'Rival']]).replace('Bar: profit', 'Barra: ganancia').replace('Bar: revenue', 'Barra: ingreso')],
+  [/^\s+Price\s+PMF\s+Revenue.*$/, (l) => fit(l, [['Price', 'Precio'], ['Revenue', 'Ingreso'], ['Profit', 'Ganancia'], ['BE units', 'Equilib.'], ['Net profit', 'Gan. neta'], ['P\\(BE\\)', 'P(eq.)'], ['Rival', 'Rival']]).replace('Bar: profit', 'Barra: ganancia').replace('Bar: revenue', 'Barra: ingreso')],
   [/^Price that maximizes revenue:\s+(\$[\d.]+)\s+\((.*) per potential customer\)$/, 'Precio que maximiza el ingreso:   $1  ($2 por cliente potencial)'],
   [/^Price that maximizes profit:\s+(\$[\d.]+)\s+\((.*) per potential customer\)$/, 'Precio que maximiza la ganancia: $1  ($2 por cliente potencial)'],
   [/^Price that maximizes lifetime profit: (\$[\d.]+)\s+\((.*) per potential customer over (\d+) months; LTV (.*) per buyer\)$/, 'Precio que maximiza la ganancia en toda la vida del cliente: $1  ($2 por cliente potencial en $3 meses; LTV $4 por comprador)'],
@@ -101,7 +101,8 @@ const SUFFIXES = [
   [/◀ max revenue/g, '◀ máx. ingreso'], [/◀ max profit/g, '◀ máx. ganancia'], [/◀ max lifetime profit/g, '◀ máx. ganancia de vida'],
   [/◀ best worst case/g, '◀ mejor peor caso'], [/◀ least regret/g, '◀ menor arrepentimiento'],
   [/<- max volume/, '<- máx. volumen'], [/<- max profit/, '<- máx. ganancia'],
-  [/(\s)never(\s*)$/, '$1nunca$2']
+  [/(\s)never(\s*)$/, '$1nunca$2'],
+  [/ · near-optimal /, ' · casi óptimo ']
 ];
 
 module.exports = { LINES, SUFFIXES, fit, w };

@@ -410,9 +410,10 @@ TOOLS.rate_calibrate = {
   }
 };
 
+const { localize } = require('./mcp-es');
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
-const ok = (id, result) => send({ jsonrpc: '2.0', id, result });
-const fail = (id, code, message) => send({ jsonrpc: '2.0', id, error: { code, message } });
+const ok = (id, result) => send({ jsonrpc: '2.0', id, result: localize(result) });
+const fail = (id, code, message) => send({ jsonrpc: '2.0', id, error: { code, message: localize(message) } });
 
 function handle(msg) {
   const { id, method, params } = msg;
@@ -435,10 +436,10 @@ function handle(msg) {
       if (!tool) return fail(id, -32602, `Unknown tool: ${params && params.name}`);
       try {
         const out = tool.run((params && params.arguments) || {});
-        return ok(id, { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] });
+        return ok(id, { content: [{ type: 'text', text: JSON.stringify(localize(out), null, 2) }] });
       } catch (e) {
         if (!(e instanceof InputError) && !(e instanceof RangeError) && !(e instanceof TypeError)) throw e;
-        return ok(id, { isError: true, content: [{ type: 'text', text: e.message }] });
+        return ok(id, { isError: true, content: [{ type: 'text', text: localize(e.message) }] });
       }
     }
     default: return fail(id, -32601, `Method not found: ${method}`);

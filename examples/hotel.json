@@ -1,5 +1,5 @@
 {
-  "_comment": "A demo market with three guest segments. Every number is made up: replace the shares, the WTP ranges and the cost with what you know about your guests.",
+  "_comment": "Un mercado de demostración con tres segmentos de huéspedes. Todos los números son inventados: cambia las partes, los rangos de WTP y el costo por lo que sabes de tus huéspedes.",
   "cost": 100,
   "marketSize": 50,
   "sweep": { "min": 120, "max": 300, "step": 10 },

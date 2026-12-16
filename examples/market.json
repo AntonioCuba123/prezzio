@@ -1,5 +1,5 @@
 {
-  "_comment": "Example market with three customer segments. The numbers are made up: replace them with what you know about your customers.",
+  "_comment": "Mercado de ejemplo con tres segmentos de clientes. Los números son inventados: cámbialos por lo que sabes de tus clientes.",
   "cost": 20,
   "fixedCost": 5000,
   "marketSize": 1000,
