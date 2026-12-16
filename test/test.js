@@ -1115,7 +1115,7 @@ assert.deepStrictEqual(Object.keys(computeEconomics({ price: 10, marketSize: 100
 {
   const fsd = require('fs'), pathd = require('path'), { spawnSync } = require('child_process');
   const root = pathd.join(__dirname, '..');
-  const slugOf = h => h.replace(/`/g, '').toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+  const slugOf = h => h.replace(/`/g, '').toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-'); // como GitHub: conserva las letras con tilde
   const files = ['README.md', ...fsd.readdirSync(pathd.join(root, 'docs')).filter(f => f.endsWith('.md')).map(f => 'docs/' + f)];
   for (const f of files) {
     const text = fsd.readFileSync(pathd.join(root, f), 'utf8');
