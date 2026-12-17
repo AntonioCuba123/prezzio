@@ -1,7 +1,7 @@
 {
   // Static landing page served by Cloudflare Workers static assets (no Worker code).
-  // Name "prezzio" deploys to prezzio.acuba0103.workers.dev, the address already shared.
-  "name": "prezzio",
+  // Name "prezzio-landing" deploys to prezzio-landing.acuba0103.workers.dev; the playbook lives in website/ as the "prezzio" Worker.
+  "name": "prezzio-landing",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site" }
 }
