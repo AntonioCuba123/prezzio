@@ -91,6 +91,7 @@ CORRIDA Y RESULTADOS
   --config ARCHIVO.json              lee opciones (segmentos de mercado, temporadas) de un archivo JSON; lo que escribas en el comando manda
   --format table|json|csv            formato del resultado (por defecto: table)
   --json                             igual que --format json
+  --per-run                          sweep con --json: agrega el resultado de cada corrida por precio (perRun), para calcular probabilidades entre corridas
   -q, --quiet                        oculta las líneas "Tip:" (los errores y avisos se siguen mostrando)
   --lang es|en                       idioma de la ayuda, los resultados, los errores y las lecciones (por defecto, el de tu sistema; también PREZZIO_LANG=es)
 

@@ -61,6 +61,7 @@ CORRIDA Y RESULTADOS
   --seed N              semilla: con el mismo número sale el mismo resultado
   --format table|json   formato del resultado (por defecto table)
   --json                igual que --format json
+  --per-run             barrido con --json: agrega la utilidad de cada corrida en cada tasa (perRun), para calcular probabilidades entre corridas
   -q, --quiet           se acepta para usarlo en un script junto con prezzio; prezzio-credit no muestra tips
   --lang es|en          idioma de esta ayuda (por defecto, el de tu sistema; también PREZZIO_LANG=es)
 

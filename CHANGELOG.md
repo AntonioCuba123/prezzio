@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **`--per-run`**: with `prezzio sweep --json` and `prezzio-credit --json`, the result also carries what each simulated run produced (`perRun`): per price the expected profit and revenue of each cohort, per rate the profit per applicant of each pool. It lets a caller compute probabilities across runs (for example the share of runs in which one price or rate beats another). Off by default, and then every output is the same as before (checked in `test/per-run.test.js`: the rest of the result is deep-equal with and without it). It needs `--json`, and does not apply to `stress`, `losses` or the MCP tools yet. In the library: the option `perRun` of `sweepPrices` and `sweepRates`.
+
 ## 2.14.0
 
 ### Added

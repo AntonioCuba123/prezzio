@@ -23,6 +23,8 @@ function parseCommandLine() {
       opts.smooth = true;
     } else if (a === '--wtp-by-coverage') {
       opts['wtp-by-coverage'] = true;
+    } else if (a === '--per-run') {
+      opts['per-run'] = true;
     } else if (a === '-h' || a === '--help') {
       showHelp(positional[0]);
     } else if (a === '--version') {
@@ -32,7 +34,7 @@ function parseCommandLine() {
     } else if (a === '-q' || a === '--quiet') {
       opts.quiet = true;
     } else if (looksLikeOption(a)) {
-      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--help', '--version', '--json', '--quiet', '--no-color', '--color', '--lang']) });
+      fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--smooth', '--wtp-by-coverage', '--per-run', '--help', '--version', '--json', '--quiet', '--no-color', '--color', '--lang']) });
     } else {
       positional.push(a);
     }

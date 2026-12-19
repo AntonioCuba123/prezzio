@@ -11,6 +11,10 @@ module.exports = function sweep(ctx, printers) {
   if (maxPrice <= minPrice) fail('<max> must be greater than <min>');
   const runs = opts.runs !== undefined ? num(opts.runs, '--runs', { integer: true }) : 100;
   const step = opts.step !== undefined ? num(opts.step, '--step') : undefined;
+  if (opts['per-run']) { // only the plain sweep carries perRun: the grids and seasons would drop it without a word
+    if (format !== 'json') fail('--per-run needs --format json (or --json)');
+    if (ctx.seasons !== undefined || rivalGrid || opts['wtp-grid'] !== undefined) fail('--per-run works with a plain price sweep, not with seasons, several --rival-reaction rules or --wtp-grid');
+  }
 
   // ---- "seasons" in --config: the best price in each season and for the whole year ----
   if (ctx.seasons !== undefined) {
@@ -56,7 +60,7 @@ module.exports = function sweep(ctx, printers) {
 
   let res;
   try {
-    res = sweepPrices({ ...marketOpts, minPrice, maxPrice, step, runs, numAgents, seed, unitCost, fixedCost, marketSize, persona, featuresOffered: features, wtpSamples, wtpSmoothing, wtpDistribution, segments });
+    res = sweepPrices({ ...marketOpts, minPrice, maxPrice, step, runs, numAgents, seed, unitCost, fixedCost, marketSize, persona, featuresOffered: features, wtpSamples, wtpSmoothing, wtpDistribution, segments, perRun: Boolean(opts['per-run']) });
   } catch (e) {
     fail(e.message);
   }

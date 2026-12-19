@@ -181,12 +181,16 @@ function sweepRates(min, max, options = {}) {
 
   const rows = rates.map(rate => ({ rate }));
   const keys = ['approvalRate', 'takeUp', 'takeUpOfApproved', 'avgPd', 'interestPerApplicant', 'fundingPerApplicant', 'lossPerApplicant', 'opexPerApplicant', 'profitPerApplicant', 'volumePerApplicant', 'loansPerApplicant', 'loansPerBorrower', 'totalProfit'];
+  const perRun = options.perRun ? [] : null; // opt-in: profit of each run at each rate, rows in the order of `rows`
   for (let k = 0; k < runs; k++) {
     const pool = createApplicants({ ...options, seed: options.seed !== undefined ? options.seed + k : undefined });
+    const profits = [];
     rates.forEach((rate, j) => {
       const ev = evaluateRate(rate, pool, c);
       for (const key of keys) if (ev[key] !== undefined) rows[j][key] = (rows[j][key] || 0) + ev[key] / runs;
+      profits.push(ev.profitPerApplicant);
     });
+    if (perRun) perRun.push(profits);
   }
   const best = by => rows.reduce((b, r) => (r[by] > b[by] ? r : b), rows[0]);
   const optimalProfit = best('profitPerApplicant');
@@ -197,7 +201,9 @@ function sweepRates(min, max, options = {}) {
     profitable: optimalProfit.profitPerApplicant > 0,
     cappedAt: c.rateCap !== undefined && c.rateCap < max ? c.rateCap : undefined,
     // The optimum sitting on the edge of the sweep means the range is too narrow (or the cap binds)
-    optimumAtEdge: optimalProfit.rate === rows[0].rate || optimalProfit.rate === rows[rows.length - 1].rate
+    optimumAtEdge: optimalProfit.rate === rows[0].rate || optimalProfit.rate === rows[rows.length - 1].rate,
+    // Only with `perRun: true`. profitPerApplicant[run][i] is the profit of run `run` at rows[i].rate. Same pools as the average.
+    ...(perRun && { perRun: { profitPerApplicant: perRun } })
   };
 }
 
