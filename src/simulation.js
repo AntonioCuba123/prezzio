@@ -820,7 +820,7 @@ function runMonteCarlo(config = {}) {
  * @returns {{points: object[], best: {revenue: object, profit?: object}, plateau: object, runs: number}}
  */
 function sweepPrices(options = {}) {
-  const { minPrice, maxPrice, runs = 100, seed = 1, numAgents = 30, unitCost, fixedCost, marketSize, ...rest } = options;
+  const { minPrice, maxPrice, runs = 100, seed = 1, numAgents = 30, unitCost, fixedCost, marketSize, perRun = false, ...rest } = options;
   if (!Number.isFinite(minPrice) || minPrice <= 0) throw new RangeError(`invalid minPrice: ${minPrice}. Must be a number greater than 0`);
   if (!Number.isFinite(maxPrice) || maxPrice <= minPrice) throw new RangeError(`invalid maxPrice: ${maxPrice}. Must be greater than minPrice (${minPrice})`);
   const step = options.step === undefined ? (maxPrice - minPrice) / 20 : options.step;
@@ -865,6 +865,8 @@ function sweepPrices(options = {}) {
       range.expectedProfit = spread(rates.map(x => (price - unitCost) * x), sig);
     }
     point.range = range;
+    // Only with `perRun: true`: the value of each simulated cohort (same cohorts as the average and the range)
+    if (perRun) point.perRun = { ...(unitCost !== undefined && { expectedProfit: rates.map(x => sig((price - unitCost) * x)) }), expectedRevenue: rates.map(x => sig(price * x)) };
     if (segTotals.size) point.segments = [...segTotals].map(([name, v]) => ({ name, pmfScore: round2(v.agents ? v.buys / v.agents * 100 : 0) }));
     Object.assign(point, computeEconomics({ price, unitCost, fixedCost, marketSize, buyRate }));
     if (point.expectedNetProfit !== undefined) {

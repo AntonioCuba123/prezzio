@@ -54,9 +54,10 @@ module.exports = function sweep(ctx, printers) {
     return;
   }
 
+  if (opts['per-run'] && format !== 'json') fail('--per-run needs --format json (or --json)');
   let res;
   try {
-    res = sweepPrices({ ...marketOpts, minPrice, maxPrice, step, runs, numAgents, seed, unitCost, fixedCost, marketSize, persona, featuresOffered: features, wtpSamples, wtpSmoothing, wtpDistribution, segments });
+    res = sweepPrices({ ...marketOpts, minPrice, maxPrice, step, runs, numAgents, seed, unitCost, fixedCost, marketSize, persona, featuresOffered: features, wtpSamples, wtpSmoothing, wtpDistribution, segments, perRun: Boolean(opts['per-run']) });
   } catch (e) {
     fail(e.message);
   }

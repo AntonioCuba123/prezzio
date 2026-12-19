@@ -29,6 +29,7 @@ function run() {
     if (looksLikeNumber(first)) fail(`The price must be a number greater than 0 (got "${first}")`, { hint: 'Write it as a plain number, for example 49 or 49.50' });
     fail(`Unknown command: ${first}`, { hint: suggestion(first, Object.keys(COMMANDS), true) });
   }
+  if (opts['per-run'] && first !== 'sweep') fail('--per-run works with prezzio sweep <min> <max> --format json');
   if (seasons !== undefined && first !== 'sweep') fail('"seasons" in the config works with prezzio sweep <min> <max> (or a "sweep" key in the config)');
   const ctx = { ...buildContext({ positional, opts, segments }), seasons };
   if (ctx.format === 'json' || ctx.format === 'csv') i18n.setStdout(false);

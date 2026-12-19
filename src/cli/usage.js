@@ -46,6 +46,7 @@ RUN AND OUTPUT
   --config FILE.json                 read options (market segments, seasons) from a JSON file; flags override it
   --format table|json|csv            output format (default: table)
   --json                             same as --format json
+  --per-run                          sweep with --json: add each run's result per price (perRun), to compute probabilities across runs
   -q, --quiet                        hide the "Tip:" lines on stderr (errors and warnings still print)
   --lang es|en                       language of this help (default: your system's; also PREZZIO_LANG=es)
 

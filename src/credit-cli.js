@@ -69,6 +69,7 @@ RUN AND OUTPUT
   --seed N              reproducible result
   --format table|json   output (default table)
   --json                same as --format json
+  --per-run             sweep with --json: add each run's profit at each rate (perRun), to compute probabilities across runs
   -q, --quiet           accepted so a script can use it with prezzio; prezzio-credit prints no tips
   --lang es|en          language of this help (default: your system's; also PREZZIO_LANG=es)
 
@@ -95,10 +96,11 @@ for (let i = 0; i < args.length; i++) {
   if (a === '-h' || a === '--help') { console.log(style.helpText(HELP)); process.exit(0); }
   if (a === '--version') showVersion();
   if (a === '--json') { jsonFlag = true; continue; }
+  if (a === '--per-run') { o['per-run'] = true; continue; }
   if (a === '-q' || a === '--quiet') continue; // prezzio-credit prints no tips: accepted so one script can call both tools
   if (a === '--scenario') { if (args[i + 1] === undefined) fail('Missing value for --scenario'); (o.scenarioList = o.scenarioList || []).push(args[++i]); continue; }
   if (WITH_VALUE.has(a)) { if (args[i + 1] === undefined) fail(`Missing value for ${a}`); o[a.slice(2)] = args[++i]; }
-  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--json', '--quiet', '--no-color', '--color', '--lang']) });
+  else if (looksLikeOption(a)) fail(`Unknown option: ${a}`, { hint: optionHint(a, [...WITH_VALUE, '--scenario', '--help', '--version', '--json', '--per-run', '--quiet', '--no-color', '--color', '--lang']) });
   else pos.push(a);
 }
 if (jsonFlag) {
@@ -120,6 +122,7 @@ if (pos[0] !== undefined && !['stress', 'losses'].includes(pos[0]) && !Number.is
 const stress = pos[0] === 'stress', losses = pos[0] === 'losses';
 if (stress || losses) pos.shift();
 if (pos.length !== 2) fail('Give the minimum and maximum annual rate in %', { hint: 'For example: prezzio-credit 15 70' });
+if (o['per-run'] && (stress || losses)) fail('--per-run belongs to the plain rate sweep: prezzio-credit <min> <max> --json --per-run');
 if (!stress && (o.sample !== undefined || o.range !== undefined)) fail('--sample and --range belong to: prezzio-credit stress <min> <max>');
 if (stress && (o.sample === undefined) !== (o.range === undefined)) fail('--sample N and --range need each other: --sample 50 --range "funding=8:14,pd=3:9"');
 if (stress && o.sample !== undefined && (o.scenarios !== undefined || o.scenarioList)) fail('--sample --range replaces --scenarios and --scenario: use one or the other');
@@ -162,6 +165,10 @@ if (o.format === 'json') { style.setPlain(true); require('./cli/i18n').setStdout
 if (stress) { runStress(); return; }
 if (losses) { runLosses(); return; }
 
+if (o['per-run']) {
+  if (o.format !== 'json') fail('--per-run needs --format json (or --json)');
+  opts.perRun = true;
+}
 let res;
 try { res = sweepRates(min, max, opts); } catch (e) { fail(e.message); }
 if (o.format === 'json') { console.log(JSON.stringify(res, null, 2)); return; }
