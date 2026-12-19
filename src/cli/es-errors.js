@@ -7,6 +7,10 @@ function rule([en, es]) {
 }
 
 const CLI = [
+  ['--per-run works with prezzio sweep <min> <max> --format json', '--per-run funciona con prezzio sweep <mín> <máx> --format json'],
+  ['--per-run needs --format json (or --json)', '--per-run necesita --format json (o --json)'],
+  ['--per-run works with a plain price sweep, not with seasons, several --rival-reaction rules or --wtp-grid', '--per-run funciona con un barrido de precios simple, no con temporadas, varias reglas de --rival-reaction ni --wtp-grid'],
+  ['--per-run belongs to the plain rate sweep: prezzio-credit <min> <max> --json --per-run', '--per-run es del barrido simple de tasas: prezzio-credit <mín> <máx> --json --per-run'],
   ['Missing value for {}', 'Falta el valor de {1}'],
   ['--json cannot be combined with --format {}', '--json no se puede combinar con --format {1}'],
   ['Cannot read config {}: {}', 'No se puede leer la configuración {1}: {2}'],

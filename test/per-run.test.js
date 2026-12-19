@@ -66,6 +66,42 @@ test('CLI de credito: --per-run sin --json, o con stress, es un error claro', ()
   assert.match(stress.stderr, /--per-run belongs to the plain rate sweep/);
 });
 
+test('CLI de precio: --per-run con --wtp-grid, reglas de rival o temporadas es un error, con o sin --json', () => {
+  const base = ['sweep', '3', '5', '--wtp-grid', '3,8;4,9', '--cost', '2.5', '--runs', '1', '--per-run'];
+  const conJson = run('cli.js', [...base, '--json']);
+  assert.notStrictEqual(conJson.status, 0);
+  assert.match(conJson.stderr, /--per-run works with a plain price sweep/);
+  const sinJson = run('cli.js', base); // el formato se valida primero: tampoco pasa en silencio sin --json
+  assert.notStrictEqual(sinJson.status, 0);
+  assert.match(sinJson.stderr, /--per-run needs --format json/);
+  const rival = run('cli.js', ['sweep', '3', '5', '--wtp', '3,8', '--cost', '2.5', '--rival-reaction', 'cuts;follow:1', '--incumbent-price', '4', '--current-price', '4', '--runs', '1', '--per-run', '--json']);
+  assert.notStrictEqual(rival.status, 0);
+  assert.match(rival.stderr, /--per-run works with a plain price sweep/);
+});
+
+test('CLI de credito: --per-run con calibrate es un error claro', () => {
+  const csv = path.join(require('os').tmpdir(), 'per-run-cal.csv');
+  require('fs').writeFileSync(csv, 'rate,applicants,booked,defaulted\n20,1000,400,20\n30,1000,300,30\n40,1000,200,30\n50,1000,150,30\n');
+  const r = run('credit-cli.js', ['calibrate', csv, '--json', '--per-run']);
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.stderr, /--per-run belongs to the plain rate sweep/);
+});
+
+test('con --lang es los errores de --per-run salen en castellano', () => {
+  const casos = [
+    [['5', '--wtp', '3,8', '--per-run'], /--per-run funciona con prezzio sweep <mín> <máx> --format json/],
+    [['sweep', '3', '5', '--wtp', '3,8', '--cost', '2.5', '--per-run'], /--per-run necesita --format json \(o --json\)/],
+    [['sweep', '3', '5', '--wtp-grid', '3,8;4,9', '--cost', '2.5', '--per-run', '--json'], /--per-run funciona con un barrido de precios simple/]
+  ];
+  for (const [args, re] of casos) {
+    const r = run('cli.js', [...args, '--lang', 'es']);
+    assert.notStrictEqual(r.status, 0);
+    assert.match(r.stderr, re);
+  }
+  const c = run('credit-cli.js', ['stress', '15', '40', '--per-run', '--json', '--lang', 'es']);
+  assert.match(c.stderr, /--per-run es del barrido simple de tasas/);
+});
+
 test('CLI de precio: sweep --json --per-run agrega perRun; otros comandos o sin json fallan', () => {
   const base = ['sweep', '3', '5', '--step', '1', '--wtp', '3,8', '--cost', '2.5', '--runs', '4', '--seed', '1', '--json'];
   const con = JSON.parse(run('cli.js', [...base, '--per-run']).stdout);

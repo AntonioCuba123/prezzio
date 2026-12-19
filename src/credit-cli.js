@@ -111,6 +111,7 @@ if (pos[0] === 'help' || (pos.length === 0 && Object.keys(o).length === 0)) { co
 const REPEAT_FLAGS = ['repeat-prob', 'cycles', 'opex-repeat', 'repeat-discount'];
 const TIMING_FLAGS = ['discount', 'prepay'];
 if (pos[0] === 'calibrate') {
+  if (o['per-run']) fail('--per-run belongs to the plain rate sweep: prezzio-credit <min> <max> --json --per-run');
   if (TIMING_FLAGS.some(k => o[k] !== undefined)) fail('--discount and --prepay apply to prezzio-credit and prezzio-credit stress, not to calibrate');
   if (REPEAT_FLAGS.some(k => o[k] !== undefined)) fail('--repeat-prob, --cycles, --opex-repeat and --repeat-discount apply to prezzio-credit and prezzio-credit stress, not to calibrate');
   runCalibrate(); return;
